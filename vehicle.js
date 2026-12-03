@@ -18,7 +18,7 @@
     "I once debugged code all night during an LSU game week.",
     "Vexel is a full-stack web app, live in beta.",
     "Summer 2024: administrative assistant, MAC-RE LLC, Metairie.",
-    "Earned: AWS Certified Cloud Practitioner (CLF-C02, Nov 25, 2026), SAFe Scrum Master, and Gemini for University Students (Google).",
+    "Earned: AWS Certified Cloud Practitioner (CLF-C02, Nov 25, 2026), Certified AI-Empowered SAFe Scrum Master (Nov 29, 2026), and Gemini for University Students (Google). Training: AWS Cloud Quest: Cloud Practitioner.",
     "In progress: CompTIA Network+, ISC2 CISSP, and ISACA CISA.",
     "Other sites and projects: github.com/colinlee05. LinkedIn: colinlee05."
   ];
