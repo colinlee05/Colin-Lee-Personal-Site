@@ -1399,6 +1399,11 @@
     ig: "https://instagram.com/colinlee.05",
     in: "https://www.linkedin.com/in/colinlee05",
     gh: "https://github.com/colinlee05",
+    "aws-clf": "https://www.credly.com/badges/da5423d9-74b4-4bf0-814e-3b3500098199",
+    safe: "https://www.credly.com/badges/8e380a6c-4367-497d-9293-e8f3838d88eb",
+    "aws-quest": "https://www.credly.com/badges/6f6bb670-3bd4-4b48-9011-7e6a803862a3",
+    credly: "https://www.credly.com/users/colinlee",
+    gemini: "https://edu.google.accredible.com/134ab0dc-c5d7-4312-8ba9-29889ebc129a#acc.Pk16qjNr",
   };
 
   function say(text) {
@@ -1464,16 +1469,23 @@
       return "";
     },
     certs: function () {
-      return [
-        "Earned:",
-        "  AWS Certified Cloud Practitioner, CLF-C02, passed Nov 25, 2026",
-        "  SAFe Scrum Master, Scaled Agile",
-        "  Gemini for University Students (Google)",
-        "In progress:",
-        "  CompTIA Network+",
-        "  ISC2 CISSP",
-        "  ISACA CISA",
-      ].join("\n");
+      say("Earned:");
+      say("  AWS Certified Cloud Practitioner, CLF-C02, passed Nov 25, 2026");
+      sayLink("  ", "aws-clf");
+      say("  Certified AI-Empowered SAFe Scrum Master, issued Nov 29, 2026");
+      sayLink("  ", "safe");
+      say("  Gemini for University Students (Google)");
+      sayLink("  ", "gemini");
+      say("Training:");
+      say("  AWS Cloud Quest: Cloud Practitioner");
+      sayLink("  ", "aws-quest");
+      say("Verify on Credly");
+      sayLink("  ", "credly");
+      say("In progress:");
+      say("  CompTIA Network+");
+      say("  ISC2 CISSP");
+      say("  ISACA CISA");
+      return "";
     },
     contact: function () {
       say("GitHub");

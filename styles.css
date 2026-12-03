@@ -761,6 +761,27 @@ html:not(.scene) .colophon { padding: 36px 8px 12px; }
     gap: 12px;
 }
 
+.badges-training {
+    grid-template-columns: minmax(140px, 220px);
+    margin-bottom: 14px;
+}
+
+.badge-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.badge-link:hover .badge,
+.badge-link:focus-visible .badge {
+    border-color: rgba(243, 239, 230, 0.85);
+}
+
+.badge-link:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+}
+
 .badge {
     margin: 0;
     padding: 12px 10px 14px;
@@ -802,6 +823,42 @@ html:not(.scene) .colophon { padding: 36px 8px 12px; }
     font-size: 12px;
     line-height: 1.35;
     color: var(--muted);
+}
+
+.badge-training {
+    padding: 8px 8px 10px;
+    border-style: dashed;
+    border-color: rgba(243, 239, 230, 0.22);
+}
+
+.badge-training svg {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 4px;
+}
+
+.badge-training .badge-name { font-size: 12px; }
+
+.credly-note {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.credly-note a {
+    font-family: var(--mono);
+    font-size: 12px;
+}
+
+.badge-verify {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .term {
