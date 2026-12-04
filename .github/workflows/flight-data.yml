@@ -35,4 +35,4 @@ jobs:
           cp "$RUNNER_TEMP/flight.json" "$dir/flight.json"
           git -C "$dir" add flight.json
           git -C "$dir" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Update observed flight"
-          git -C "$dir" -c "http.extraheader=AUTHORIZATION: bearer ${TOKEN}" push --force "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:flight-data
+          git -C "$dir" push --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:flight-data
