@@ -1,16 +1,23 @@
 /* Cloudflare Worker. GET /api/flight
-   Reads public ADS-B data from adsb.lol (free, no key, ODbL) at the edge,
-   where CORS does not apply, and answers the site with one cruising flight
-   from an airline that has committed to Starlink. */
+   The reliable copy is flight.json on the orphan branch flight-data,
+   published by GitHub Actions from a normal runner IP. A direct ADS-B
+   read is only the fallback when that file is missing or older than
+   30 minutes, because these APIs refuse Cloudflare's edge. */
 
+var DATA_URL = "https://raw.githubusercontent.com/colinlee05/Colin-Lee-Personal-Site/flight-data/flight.json";
+var MAX_AGE_MS = 30 * 60 * 1000;
 var PREFIXES = ["UAL", "ASA", "HAL", "QTR", "WJA", "BTI"];
 var POINTS = [
-  "https://api.adsb.lol/v2/point/29.98/-95.34/250",
-  "https://api.adsb.lol/v2/point/41.98/-87.90/250",
-  "https://api.adsb.lol/v2/point/47.45/-122.31/250"
+  [29.98, -95.34],
+  [41.98, -87.9],
+  [47.45, -122.31]
+];
+var SOURCES = [
+  function (lat, lon) { return "https://api.adsb.lol/v2/point/" + lat + "/" + lon + "/250"; },
+  function (lat, lon) { return "https://opendata.adsb.fi/api/v2/lat/" + lat + "/lon/" + lon + "/dist/250"; },
+  function (lat, lon) { return "https://api.airplanes.live/v2/point/" + lat + "/" + lon + "/250"; }
 ];
 var ALLOWED = { "https://colinlee.me": true, "https://www.colinlee.me": true };
-var EMPTY = function () { return { callsign: null, alt_ft: null, lat: null, lon: null, ts: Date.now() }; };
 
 function corsHeaders(request) {
   var origin = request.headers.get("Origin") || "";
@@ -29,9 +36,21 @@ function json(request, body) {
   return new Response(JSON.stringify(body), { status: 200, headers: headers });
 }
 
+function empty() {
+  return { callsign: null, alt_ft: null, lat: null, lon: null, ts: Date.now() };
+}
+
+function list(data) {
+  if (!data) return [];
+  if (Array.isArray(data.ac)) return data.ac;
+  if (Array.isArray(data.aircraft)) return data.aircraft;
+  return [];
+}
+
 function pick(aircraft) {
   var best = null;
-  for (var i = 0; i < aircraft.length; i++) {
+  var i;
+  for (i = 0; i < aircraft.length; i++) {
     var a = aircraft[i];
     if (!a) continue;
     var callsign = String(a.flight || "").replace(/\s+/g, "");
@@ -40,7 +59,7 @@ function pick(aircraft) {
     if (typeof alt !== "number" || alt < 25000 || a.lat == null || a.lon == null) continue;
     if (!best || alt > best.alt) best = { callsign: callsign, alt: alt, lat: a.lat, lon: a.lon };
   }
-  if (!best) return EMPTY();
+  if (!best) return null;
   return {
     callsign: best.callsign,
     alt_ft: Math.round(best.alt / 100) * 100,
@@ -48,6 +67,62 @@ function pick(aircraft) {
     lon: Math.round(best.lon * 100) / 100,
     ts: Date.now()
   };
+}
+
+function freshCopy(body) {
+  if (!body || typeof body.ts !== "number") return null;
+  if (Date.now() - body.ts > MAX_AGE_MS) return null;
+  if (!body.callsign) return emptyTs(body.ts);
+  return {
+    callsign: String(body.callsign),
+    alt_ft: body.alt_ft,
+    lat: body.lat,
+    lon: body.lon,
+    ts: body.ts
+  };
+}
+
+function emptyTs(ts) {
+  return { callsign: null, alt_ft: null, lat: null, lon: null, ts: ts };
+}
+
+async function readPublished() {
+  try {
+    var r = await fetch(DATA_URL, {
+      headers: {
+        accept: "application/json",
+        "user-agent": "colinlee.me flight proxy"
+      },
+      signal: AbortSignal.timeout(2000)
+    });
+    if (!r.ok) return null;
+    return freshCopy(await r.json());
+  } catch (e) {
+    return null;
+  }
+}
+
+async function readDirect() {
+  var deadline = Date.now() + 2500;
+  var s;
+  var i;
+  for (s = 0; s < SOURCES.length && Date.now() < deadline; s++) {
+    for (i = 0; i < POINTS.length && Date.now() < deadline; i++) {
+      try {
+        var r = await fetch(SOURCES[s](POINTS[i][0], POINTS[i][1]), {
+          headers: {
+            accept: "application/json",
+            "user-agent": "colinlee.me flight proxy"
+          },
+          signal: AbortSignal.timeout(900)
+        });
+        if (!r.ok) continue;
+        var flight = pick(list(await r.json()));
+        if (flight) return flight;
+      } catch (e) {}
+    }
+  }
+  return null;
 }
 
 export default {
@@ -67,16 +142,8 @@ export default {
       return new Response(cached.body, { status: cached.status, headers: h });
     }
 
-    var payload = EMPTY();
-    for (var i = 0; i < POINTS.length && !payload.callsign; i++) {
-      try {
-        var r = await fetch(POINTS[i], { headers: { "accept": "application/json", "user-agent": "colinlee.me flight proxy" } });
-        if (!r.ok) continue;
-        var d = await r.json();
-        payload = pick((d && d.ac) || []);
-      } catch (e) {}
-    }
-
+    var published = await readPublished();
+    var payload = published || await readDirect() || empty();
     var response = json(request, payload);
     ctx.waitUntil(cache.put(cacheKey, response.clone()));
     return response;

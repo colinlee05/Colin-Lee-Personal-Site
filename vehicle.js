@@ -3961,10 +3961,8 @@
     ctx.strokeRect(sat.x + 8, sat.y - 2, 8, 4);
     ctx.font = "11px IBM Plex Mono, ui-monospace, monospace";
     ctx.fillStyle = INK;
-    var live = window.LiveFlight && window.LiveFlight.flight;
-    var lines = live && live.line1
-      ? [live.line1, live.line2 || "Starlink-equipped airline"]
-      : ["Starlink Aviation · 35,000 ft"];
+    var lines = (window.LiveFlight && typeof window.LiveFlight.lines === "function" && window.LiveFlight.lines())
+      || ["Starlink Aviation · 35,000 ft"];
     var labelSize = 11;
     ctx.font = labelSize + "px IBM Plex Mono, ui-monospace, monospace";
     var widest = 0;
