@@ -1710,7 +1710,39 @@
 
   /* ---------- boot ---------- */
 
-  window.LiveFlight = { flight: null };
+  var FLIGHT_LIVE_MS = 4 * 60 * 1000;
+  var FLIGHT_MAX_MS = 30 * 60 * 1000;
+
+  function flightAge(flight) {
+    var ts = flight && Number(flight.ts);
+    if (!ts || !isFinite(ts)) return null;
+    return Date.now() - ts;
+  }
+
+  function flightLines(flight) {
+    if (!flight || !flight.callsign || flight.altFt == null) return null;
+    var age = flightAge(flight);
+    if (age == null || age > FLIGHT_MAX_MS || age < -60 * 1000) return null;
+    var alt = Number(flight.altFt);
+    if (!isFinite(alt)) return null;
+    var where = placeName(Number(flight.lat), Number(flight.lon));
+    var line1 = String(flight.callsign) + " at " + alt.toLocaleString("en-US") + " ft";
+    var line2;
+    if (age >= FLIGHT_LIVE_MS) {
+      var mins = Math.max(1, Math.round(age / 60000));
+      line2 = "observed " + mins + " min ago";
+      if (where) line2 += " · near " + where;
+    } else {
+      line1 = "Live: " + line1;
+      line2 = (where ? "near " + where + " · " : "") + "Starlink-equipped airline";
+    }
+    return [line1, line2];
+  }
+
+  window.LiveFlight = {
+    flight: null,
+    lines: function () { return flightLines(this.flight); }
+  };
 
   function rememberFlight(flight) {
     window.LiveFlight.flight = flight;
@@ -1729,7 +1761,8 @@
   function loadLiveFlight() {
     try {
       var cached = JSON.parse(sessionStorage.getItem("live-flight") || "null");
-      if (cached && cached.flight && cached.flight.callsign && Date.now() - cached.at < 90000) {
+      var age = cached && flightAge(cached.flight);
+      if (cached && cached.flight && cached.flight.callsign && Date.now() - cached.at < 90000 && age != null && age <= FLIGHT_MAX_MS) {
         window.LiveFlight.flight = cached.flight;
         return;
       }
@@ -1745,14 +1778,14 @@
         if (!data || !data.callsign || data.alt_ft == null) return;
         var alt = Number(data.alt_ft);
         if (!isFinite(alt)) return;
-        var where = placeName(Number(data.lat), Number(data.lon));
+        var observed = Number(data.ts);
+        if (!isFinite(observed) || Date.now() - observed > FLIGHT_MAX_MS) return;
         rememberFlight({
           callsign: String(data.callsign),
           altFt: alt,
           lat: Number(data.lat),
           lon: Number(data.lon),
-          line1: "Live: " + String(data.callsign) + " at " + alt.toLocaleString("en-US") + " ft",
-          line2: (where ? "near " + where + " · " : "") + "Starlink-equipped airline"
+          ts: observed
         });
       })
       .catch(function () { /* the inset keeps its generic caption */ })

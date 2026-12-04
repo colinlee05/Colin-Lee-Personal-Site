@@ -1,0 +1,38 @@
+name: Publish flight
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flight-data
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch a cruising flight
+        run: node worker/publish-flight.js "$RUNNER_TEMP/flight.json"
+
+      - name: Publish the flight-data branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/flight-orphan"
+          rm -rf "$dir"
+          mkdir "$dir"
+          git -C "$dir" init -q
+          git -C "$dir" checkout -q --orphan flight-data
+          cp "$RUNNER_TEMP/flight.json" "$dir/flight.json"
+          git -C "$dir" add flight.json
+          git -C "$dir" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Update observed flight"
+          git -C "$dir" -c "http.extraheader=AUTHORIZATION: bearer ${TOKEN}" push --force "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:flight-data
