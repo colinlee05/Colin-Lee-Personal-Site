@@ -39,24 +39,24 @@
   };
   var STACK = ["experience", "resume", "projects", "skills", "resources"];
   var BEATS = [
-    [0, "Ship quick-disconnect swinging clear."],
-    [1.15, "Liftoff."],
-    [3.8, "Hot staging."],
-    [5.3, "Booster boostback."],
-    [7.7, "Chopsticks closing on the booster."],
-    [8.4, "Booster caught."],
-    [10.6, "Ship on orbit."],
-    [12.8, "Starlink deploy."],
-    [15.2, "Downlink to the house and the airliner."],
-    [17.6, "Reentry. Belly flop."],
-    [21.6, "Flip."],
-    [24.2, "Landing burn."],
-    [26.1, "Ship caught."],
-    [27.4, "Back on the pad."]
+    [0.08, "Ship quick-disconnect swinging clear."],
+    [0.72, "Liftoff."],
+    [2.42, "Hot staging."],
+    [3.15, "Booster boostback."],
+    [4.5, "Chopsticks closing on the booster."],
+    [5.05, "Booster caught."],
+    [5.4, "Ship on orbit."],
+    [7.2, "Starlink deploy."],
+    [9.2, "Downlink to the house and the airliner."],
+    [11.55, "Reentry. Belly flop."],
+    [12.85, "Flip."],
+    [13.7, "Landing burn."],
+    [15.35, "Ship caught."],
+    [18.05, "Back on the pad."]
   ];
-  var A0 = -0.9;
-  var A1 = -3.05;
-  var FILM = 28;
+  var A0 = -0.45;
+  var A1 = -2.55;
+  var FILM = 20.4;
 
   var M = null;
   var mode = "idle";
@@ -76,6 +76,14 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, u) { return a + (b - a) * u; }
   function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function easeIn(u) { u = clamp(u, 0, 1); return u * u; }
+  function easeOut(u) { u = clamp(u, 0, 1); return 1 - (1 - u) * (1 - u); }
+  function easeIO(u) {
+    u = clamp(u, 0, 1);
+    return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  }
+  function snap(u) { u = clamp(u, 0, 1); return 1 - Math.pow(1 - u, 4); }
+  function seg(t, a, b) { return clamp((t - a) / ((b - a) || 1), 0, 1); }
   function sample(t, list, ease) {
     if (t <= list[0][0]) return list[0][1];
     var last = list[list.length - 1];
@@ -112,119 +120,165 @@
     t = clamp(t, 0, FILM);
     var m = M;
     var cx = m.rocketCx;
-    var up = keys(t, [[0, 0], [0.4, 0], [1.2, -42], [2.5, -68], [3.75, -84]]);
-    var sepShip = m.restShipY - 84;
-    var sepBoost = m.restBoostY - 84;
+    var ascent = m.mobile ? 78 : 108;
+    var lift = t < 0.72 ? 0 : easeIn(seg(t, 0.72, 2.42));
+    var up = -ascent * lift;
+    var sepShipY = m.restShipY - ascent;
+    var sepBoostY = m.restBoostY - ascent;
     var e0 = ellipseState(A0);
+    var e1 = ellipseState(A1);
+    var sc = m.orbitScale;
+    var bellyX = cx + (m.mobile ? 136 : 96);
+    var bellyY = m.towerTop + (m.mobile ? 6 : 78);
     var p = {
       shipX: cx, shipY: m.restShipY + up, shipRot: 0, shipScale: 1,
       boostX: cx, boostY: m.restBoostY + up, boostRot: 0,
-      carriageY: m.carriageRest, armGap: m.gapOpen, armReach: 0.5,
-      qd: m.qdRest, plumeS: 0, plumeB: 0, deluge: 0,
+      carriageY: m.carriageRest, armGap: m.gapOpen, armReach: 0,
+      qd: m.qdRest, plumeS: 0, plumeB: 0, deluge: 0, hot: 0,
       earth: 0, earthScale: 0.62, door: 0, link: 0, satT: 0, satOp: 0
     };
-    if (t > 3.75) {
-      p.boostX = lin(t, [[3.75, cx], [5.2, cx + (m.mobile ? 16 : 28)], [6.5, cx + (m.mobile ? 34 : 52)], [7.35, cx + 6], [8.1, cx]]);
-      p.boostY = lin(t, [[3.75, sepBoost], [5.2, sepBoost - 8], [6.45, m.catchBoostY - (m.mobile ? 36 : 64)], [7.45, m.catchBoostY - 16], [8.1, m.catchBoostY]]);
-      p.boostRot = lin(t, [[3.75, 0], [5.15, 28], [6.35, 150], [7.35, 292], [8.1, 360]]);
-    }
-    if (t <= 3.75) {
-      /* stacked */
-    } else if (t <= 5.2) {
-      var u = smooth((t - 3.75) / 1.45);
-      p.shipX = cx;
-      p.shipY = lerp(sepShip, sepShip - (m.mobile ? 46 : 78), u);
-      p.shipScale = 1;
-      p.shipRot = 0;
-    } else if (t < 10.45) {
-      var u2 = smooth((t - 5.2) / 5.25);
-      var pulled = sepShip - (m.mobile ? 46 : 78);
-      p.shipX = lerp(cx, e0.x, u2);
-      p.shipY = lerp(pulled, e0.y, u2);
-      p.shipRot = lerp(0, e0.rot, u2);
-      p.shipScale = lerp(1, m.mobile ? 0.5 : 0.46, u2);
-    } else if (t <= 16.5) {
-      var u3 = smooth((t - 10.45) / 6.05);
-      var es = ellipseState(A0 + (A1 - A0) * u3);
+
+    if (t >= 2.42 && t < 4.9) {
+      var uClimb = easeOut(seg(t, 2.42, 4.9));
+      var kick = m.mobile ? 70 * easeOut(Math.min(1, uClimb * 5)) * (1 - uClimb) : 0;
+      p.shipX = lerp(cx, e0.x, uClimb) + kick;
+      p.shipY = lerp(sepShipY, e0.y, uClimb);
+      p.shipRot = lerp(0, e0.rot, uClimb);
+      p.shipScale = lerp(1, sc, uClimb);
+    } else if (t >= 4.9 && t < 11.55) {
+      var es = ellipseState(A0 + (A1 - A0) * seg(t, 4.9, 11.55));
       p.shipX = es.x;
       p.shipY = es.y;
       p.shipRot = es.rot;
-      p.shipScale = m.mobile ? 0.5 : 0.44;
-    } else {
-      var exit = ellipseState(A1);
-      var bellyX = cx + (m.mobile ? 8 : 16);
-      var bellyY = m.towerTop + (m.mobile ? 18 : 30);
-      var midY = (bellyY + m.caughtShipY) * 0.5;
-      if (t <= 20.4) {
-        var u4 = smooth((t - 16.5) / 3.9);
-        p.shipX = lerp(exit.x, bellyX, u4);
-        p.shipY = lerp(exit.y, bellyY, u4);
-        p.shipRot = lerp(exit.rot, 90, u4);
-        p.shipScale = lerp(m.mobile ? 0.5 : 0.44, 1, u4);
-      } else if (t <= 23.3) {
-        var u5 = smooth((t - 20.4) / 2.9);
-        p.shipX = lerp(bellyX, cx, u5);
-        p.shipY = lerp(bellyY, midY, u5);
-        p.shipRot = 90;
-        p.shipScale = 1;
-      } else {
-        var u6 = smooth((t - 23.3) / 2.5);
-        p.shipX = cx;
-        p.shipY = lerp(midY, m.caughtShipY, u6);
-        p.shipRot = lerp(90, 0, u6);
-        p.shipScale = 1;
-      }
+      p.shipScale = sc;
+    } else if (t >= 11.55 && t < 12.85) {
+      var uBelly = easeIn(seg(t, 11.55, 12.85));
+      p.shipX = lerp(e1.x, bellyX, uBelly);
+      p.shipY = lerp(e1.y, bellyY, uBelly);
+      p.shipRot = lerp(e1.rot, 90, uBelly);
+      p.shipScale = lerp(sc, 1, uBelly);
+    } else if (t >= 12.85 && t < 13.62) {
+      var uFlip = seg(t, 12.85, 13.62);
+      var drop = m.mobile ? 26 : 42;
+      var slide = easeIn(Math.max(0, (uFlip - 0.42) / 0.58));
+      p.shipX = lerp(bellyX, cx, slide);
+      p.shipY = bellyY + drop * easeIn(uFlip);
+      p.shipRot = lerp(90, 6, snap(uFlip));
+      p.shipScale = 1;
+    } else if (t >= 13.62 && t < 15.35) {
+      var drop2 = m.mobile ? 26 : 42;
+      var fromY = bellyY + drop2;
+      var uLand = easeOut(seg(t, 13.62, 15.35));
+      p.shipX = cx;
+      p.shipY = lerp(fromY, m.caughtShipY, uLand);
+      p.shipRot = lerp(6, 0, snap(seg(t, 13.62, 14.2)));
+      p.shipScale = 1;
+    } else if (t >= 15.35) {
+      p.shipX = cx;
+      p.shipY = m.caughtShipY;
+      p.shipRot = 0;
+      p.shipScale = 1;
     }
 
-    p.carriageY = keys(t, [
-      [0, m.carriageRest], [6.5, m.carriageRest],
-      [7.9, m.catchBoostY - m.boostH / 2 + m.pinBoost],
-      [8.7, m.catchBoostY - m.boostH / 2 + m.pinBoost],
-      [11.35, m.restBoostY - m.boostH / 2 + m.pinBoost],
-      [13.1, m.shipCatchCarriage], [28, m.shipCatchCarriage]
-    ]);
-    p.armGap = keys(t, [
-      [0, m.gapOpen], [7.35, m.gapOpen], [8.15, m.gapClosed],
-      [10.6, m.gapClosed], [11.3, m.gapOpen], [24.4, m.gapOpen],
-      [25.7, m.gapClosed], [28, m.gapClosed]
-    ]);
-    p.armReach = keys(t, [
-      [0, 0.5], [7.2, 0.5], [8.05, 1], [10.55, 1],
-      [11.25, 0.5], [24.3, 0.5], [25.55, 1], [28, 1]
-    ]);
-    if (t >= 8.1 && t < 11.4) {
-      var bounce = catchBounce(t, 8.35);
-      p.carriageY += bounce;
+    if (t >= 2.5 && t < 5.05) {
+      var uArc = seg(t, 2.5, 5.05);
+      var arcX = m.mobile ? 176 : 210;
+      var arcY = m.mobile ? 28 : 36;
+      p.boostX = cx + Math.sin(uArc * Math.PI) * arcX;
+      p.boostY = lerp(sepBoostY, m.catchBoostY, easeIn(uArc)) - Math.sin(uArc * Math.PI) * arcY;
+      p.boostRot = easeIO(uArc) * 360;
+    }
+
+    var boostRail = m.catchBoostY - m.boostH / 2 + m.pinBoost;
+    var restRail = m.carriageRest;
+    if (t < 4.35) {
+      p.carriageY = restRail;
+      p.armGap = m.gapOpen;
+      p.armReach = 0;
+    } else if (t < 5.05) {
+      var uClose = easeOut(seg(t, 4.35, 5.05));
+      p.carriageY = lerp(restRail, boostRail, uClose);
+      p.armGap = lerp(m.gapOpen, 0, uClose);
+      p.armReach = lerp(0, 1, uClose);
+    } else if (t < 6.15) {
+      var bnc = catchBounce(t, 5.12);
+      p.carriageY = boostRail + bnc;
+      p.armGap = 0;
+      p.armReach = 1;
       p.boostX = cx;
       p.boostRot = 0;
       p.boostY = p.carriageY + m.boostH / 2 - m.pinBoost;
-    } else if (t >= 11.4) {
+    } else if (t < 8.35) {
+      var uDown = easeIn(seg(t, 6.15, 8.35));
+      p.carriageY = lerp(boostRail, restRail, uDown);
+      p.armGap = 0;
+      p.armReach = 1;
       p.boostX = cx;
-      p.boostY = m.restBoostY;
       p.boostRot = 0;
-    }
-    if (t >= 25.85) {
-      var bounce2 = catchBounce(t, 26.05);
+      p.boostY = p.carriageY + m.boostH / 2 - m.pinBoost;
+    } else if (t < 9.15) {
+      var uRel = easeOut(seg(t, 8.35, 9.15));
+      p.carriageY = restRail;
+      p.armGap = lerp(0, m.gapOpen, uRel);
+      p.armReach = lerp(1, 0.08, uRel);
+      p.boostX = cx;
+      p.boostRot = 0;
+      p.boostY = m.restBoostY;
+    } else if (t < 13.05) {
+      var uRise = easeIO(seg(t, 9.15, 11.8));
+      p.carriageY = lerp(restRail, m.shipCatchCarriage, uRise);
+      p.armGap = m.gapOpen;
+      p.armReach = 0.08;
+      p.boostX = cx;
+      p.boostRot = 0;
+      p.boostY = m.restBoostY;
+    } else if (t < 15.35) {
+      var uGrab = easeOut(seg(t, 13.2, 15.05));
+      p.carriageY = m.shipCatchCarriage;
+      p.armGap = lerp(m.gapOpen, 0, uGrab);
+      p.armReach = lerp(0.08, 1, uGrab);
+      p.boostX = cx;
+      p.boostRot = 0;
+      p.boostY = m.restBoostY;
+    } else {
+      var bnc2 = catchBounce(t, 15.42);
+      p.carriageY = m.shipCatchCarriage + bnc2;
+      p.armGap = 0;
+      p.armReach = 1;
       p.shipX = cx;
-      p.shipY = m.caughtShipY + bounce2;
+      p.shipY = m.caughtShipY + bnc2;
       p.shipRot = 0;
       p.shipScale = 1;
-      p.carriageY = m.shipCatchCarriage + bounce2;
-      p.armGap = m.gapClosed;
+      p.boostX = cx;
+      p.boostRot = 0;
+      p.boostY = m.restBoostY;
     }
 
-    p.qd = keys(t, [[0, m.qdRest], [0.12, m.qdRest], [0.85, m.qdRest - 70], [28, m.qdRest - 70]]);
-    p.plumeB = keys(t, [[0, 0], [0.35, 0], [0.95, 1], [3.45, 0.85], [4.15, 0], [5.55, 0], [6.05, 0.8], [7.05, 0.15], [7.45, 0.85], [8.2, 0.3], [8.65, 0], [28, 0]]);
-    p.plumeS = keys(t, [[0, 0], [3.55, 0], [4.15, 1], [6.4, 0.4], [8.6, 0], [20.2, 0], [21.4, 0.45], [23.6, 0.95], [25.6, 0.55], [26.25, 0], [28, 0]]);
-    p.deluge = keys(t, [[0, 0], [0.4, 0], [0.95, 1], [2.7, 0.8], [3.55, 0], [28, 0]]);
-    p.earth = keys(t, [[0, 0], [9.5, 0], [11.15, 1], [16.4, 1], [18.3, 0], [28, 0]]);
-    p.earthScale = keys(t, [[0, 0.6], [9.5, 0.6], [11.15, 1], [16.4, 1], [18.3, 0.6], [28, 0.6]]);
-    p.door = keys(t, [[0, 0], [12.5, 0], [13.25, 1], [15.4, 1], [16.15, 0], [28, 0]]);
-    p.satT = keys(t, [[0, 0], [12.7, 0], [15.5, 1], [28, 1]]);
-    p.satOp = keys(t, [[0, 0], [12.7, 0], [13.3, 1], [16.7, 1], [18.15, 0], [28, 0]]);
-    p.link = keys(t, [[0, 0], [15.05, 0], [16.05, 1], [17.45, 1], [18.25, 0], [28, 0]]);
+    p.qd = t < 0.08 ? m.qdRest : lerp(m.qdRest, m.qdRest - 72, easeOut(seg(t, 0.08, 0.62)));
+    if (t >= 0.7 && t < 2.55) p.plumeB = t < 0.95 ? seg(t, 0.7, 0.95) : 1;
+    else if (t >= 3.05 && t < 4.65) p.plumeB = 0.35 + 0.6 * Math.sin(seg(t, 3.05, 4.65) * Math.PI);
+    else if (t >= 4.65 && t < 5.3) p.plumeB = lerp(0.95, 0, seg(t, 4.75, 5.3));
+    if (t >= 2.35 && t < 4.5) p.plumeS = t < 2.62 ? seg(t, 2.35, 2.62) : lerp(1, 0, seg(t, 3.5, 4.5));
+    else if (t >= 12.75 && t < 13.7) p.plumeS = 0.45 * seg(t, 12.75, 13.2);
+    else if (t >= 13.55 && t < 15.55) p.plumeS = t < 15.2 ? 1 : lerp(1, 0, seg(t, 15.2, 15.55));
+    if (t >= 0.62 && t < 2.95) p.deluge = t < 0.88 ? seg(t, 0.62, 0.88) : t < 2.35 ? 1 : lerp(1, 0, seg(t, 2.35, 2.95));
+    if (t >= 2.32 && t < 3.2) p.hot = Math.sin(seg(t, 2.32, 3.2) * Math.PI);
+    p.earth = t < 4.5 ? 0 : t < 5.25 ? seg(t, 4.5, 5.25) : t < 11.15 ? 1 : t < 11.75 ? lerp(1, 0, seg(t, 11.15, 11.75)) : 0;
+    p.earthScale = 0.62 + 0.38 * p.earth;
+    p.door = t < 7.25 ? 0 : t < 7.7 ? seg(t, 7.25, 7.7) : t < 8.85 ? 1 : t < 9.3 ? lerp(1, 0, seg(t, 8.85, 9.3)) : 0;
+    p.satT = t < 7.2 ? 0 : easeOut(seg(t, 7.2, 9.05));
+    p.satOp = t < 7.2 ? 0 : t < 7.55 ? seg(t, 7.2, 7.55) : t < 10.7 ? 1 : t < 11.35 ? lerp(1, 0, seg(t, 10.7, 11.35)) : 0;
+    p.link = t < 9.2 ? 0 : t < 10.05 ? seg(t, 9.2, 10.05) : t < 11.15 ? 1 : t < 11.6 ? lerp(1, 0, seg(t, 11.15, 11.6)) : 0;
     p.t = t;
     return p;
+  }
+
+  function flicker(node, amount, t, phase) {
+    if (!node) return;
+    var wob = 0.74 + 0.26 * Math.abs(Math.sin(t * 36 + phase));
+    var y = node.getAttribute("data-y") || "0";
+    node.setAttribute("transform", "translate(0 " + y + ") scale(" + (0.7 + 0.3 * wob) + " " + ((0.18 + amount) * wob) + ")");
+    node.setAttribute("opacity", amount < 0.03 ? "0" : String(Math.min(1, 0.4 + amount * 0.6)));
   }
 
   function doorWorld(p) {
@@ -244,22 +298,32 @@
     if (!ship || !boost) return;
     ship.setAttribute("transform", "translate(" + p.shipX + " " + p.shipY + ") rotate(" + p.shipRot + ") scale(" + p.shipScale + ")");
     boost.setAttribute("transform", "translate(" + p.boostX + " " + p.boostY + ") rotate(" + p.boostRot + ")");
-    var ps = byId("plume-ship");
-    var pb = byId("plume-boost");
-    ps.setAttribute("transform", "translate(0 " + ps.getAttribute("data-y") + ") scale(1 " + (0.3 + p.plumeS) + ")");
-    pb.setAttribute("transform", "translate(0 " + pb.getAttribute("data-y") + ") scale(1 " + (0.3 + p.plumeB) + ")");
-    ps.setAttribute("opacity", p.plumeS < 0.04 ? "0" : String(Math.min(1, p.plumeS)));
-    pb.setAttribute("opacity", p.plumeB < 0.04 ? "0" : String(Math.min(1, p.plumeB)));
-    var pull = (1 - p.armReach) * M.armLen * 0.32;
-    byId("arm-far").setAttribute("transform", "translate(" + (M.armAnchor + M.towerDepth * 0.85 - pull) + " " + (p.carriageY - p.armGap) + ")");
-    byId("arm-near").setAttribute("transform", "translate(" + (M.armAnchor - pull) + " " + (p.carriageY + p.armGap) + ")");
+    flicker(byId("plume-ship"), p.plumeS, p.t, 0.4);
+    flicker(byId("plume-boost"), p.plumeB, p.t, 1.7);
+    var armX = M.armAnchor - (1 - p.armReach) * M.armLen * 0.78;
+    var nearY = p.carriageY + p.armGap;
+    var farY = p.carriageY - Math.max(p.armGap, 3.2);
+    byId("arm-far").setAttribute("transform", "translate(" + (armX + M.towerDepth * 0.65) + " " + farY + ")");
+    byId("arm-near").setAttribute("transform", "translate(" + armX + " " + nearY + ")");
     byId("collar").setAttribute("transform", "translate(0 " + p.carriageY + ")");
+    byId("pins-ship").setAttribute("transform", ship.getAttribute("transform"));
+    byId("pins-boost").setAttribute("transform", boost.getAttribute("transform"));
+    var hs = byId("hotstage");
+    var pulse = 0.72 + 0.5 * Math.abs(Math.sin(p.t * 31));
+    hs.setAttribute("transform", "translate(" + p.boostX + " " + (p.boostY - M.boostH / 2) + ") rotate(" + p.boostRot + ") scale(" + (0.55 + p.hot * pulse) + ")");
+    hs.setAttribute("opacity", p.hot < 0.03 ? "0" : String(Math.min(1, p.hot)));
     var qd = byId("qd");
     qd.setAttribute("transform", "translate(" + qd.getAttribute("data-hx") + " " + qd.getAttribute("data-hy") + ") rotate(" + p.qd + ")");
     var earth = byId("earth");
     earth.setAttribute("transform", "translate(" + M.earth.x + " " + M.earth.y + ") scale(" + p.earthScale + ")");
     earth.setAttribute("opacity", String(p.earth));
     byId("deluge").setAttribute("opacity", p.deluge < 0.04 ? "0" : String(p.deluge));
+    var steam = byId("steam");
+    if (steam) steam.setAttribute("opacity", p.deluge < 0.04 ? "0" : String(p.deluge * (0.35 + 0.65 * Math.abs(Math.sin(p.t * 9)))));
+    var sparks = svg.querySelectorAll(".flame, .spray, .steam");
+    for (var s = 0; s < sparks.length; s++) {
+      sparks[s].style.strokeDashoffset = String(-((p.t * (80 + (s % 6) * 28)) % 480));
+    }
     var door = byId("door");
     door.setAttribute("transform", "translate(" + door.getAttribute("data-x") + " " + door.getAttribute("data-y") + ") rotate(" + (-68 * p.door) + ")");
     var origin = doorWorld(p);
@@ -496,7 +560,7 @@
     flightNote.style.left = jet.x + "px";
     flightNote.style.top = jet.y + "px";
     flightNote.style.maxWidth = (M.mobile ? 148 : 250) + "px";
-    var cap = vbToClient(M.mobile ? 12 : 18, M.mobile ? 176 : 86);
+    var cap = vbToClient(M.mobile ? 12 : 18, M.mobile ? M.ground + 18 : 86);
     caption.style.left = cap.x + "px";
     caption.style.top = cap.y + "px";
     if (mobile) {
@@ -1087,7 +1151,7 @@
 
   window.__seek = function (sec) {
     mode = "idle";
-    if (sec > 0.04 && sec < 27.85) html.classList.add("mission");
+    if (sec > 0.04 && sec < FILM - 0.2) html.classList.add("mission");
     else html.classList.remove("mission");
     lastBeat = "";
     apply(poseAt(sec));

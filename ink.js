@@ -1,5 +1,5 @@
-/* Technical-ink plate. Every landmark, the tower, and the vehicle are drawn once.
-   The mission only changes transforms and the opacity of effects. */
+/* Technical-ink plate. Landmarks, the tower, and the vehicle are drawn once.
+   The mission changes transforms, effect opacity, and plume dash offset. */
 (function (global) {
   var NS = "http://www.w3.org/2000/svg";
   var INK = "#f4f1ea";
@@ -65,20 +65,18 @@
     var bellBottom = ground - 50;
     var restBoostY = bellBottom - boostH / 2;
     var restShipY = restBoostY - boostH / 2 - shipH / 2;
-    var armThick = 28;
-    var gapOpen = rocketW * 0.55 + armThick * 0.55 + 30;
-    var gapClosed = rocketW * 0.5 + armThick * 0.42;
+    var armThick = 26;
+    var gapOpen = armThick + 18;
+    var gapClosed = 0;
     var pinBoost = boostH * 0.105;
     var pinShip = shipH * 0.30;
     var catchBoostTop = towerTop + towerH * 0.06;
     var catchBoostY = catchBoostTop + boostH / 2;
-    var carriageShip = towerTop + towerH * 0.16;
-    var caughtShipY = carriageShip - shipH / 2 + pinShip;
+    var noseClear = towerTop + 14;
+    var caughtShipY = noseClear + shipH / 2;
     var boostTop = restBoostY - boostH / 2;
-    if (caughtShipY + shipH / 2 > boostTop - 8) {
-      caughtShipY = boostTop - 8 - shipH / 2;
-      carriageShip = caughtShipY - shipH / 2 + pinShip;
-    }
+    if (caughtShipY + shipH / 2 > boostTop - 10) caughtShipY = boostTop - 10 - shipH / 2;
+    var carriageShip = caughtShipY - shipH / 2 + pinShip;
     return {
       mobile: false, w: W, h: H, ground: ground,
       towerX: towerX, towerW: towerW, towerH: towerH, towerTop: towerTop, towerDepth: 18, towerDy: 6,
@@ -88,15 +86,17 @@
       pinBoost: pinBoost, pinShip: pinShip,
       armThick: armThick, gapOpen: gapOpen, gapClosed: gapClosed,
       armAnchor: towerX + towerW,
-      armLen: rocketCx + rocketW * 0.72 - (towerX + towerW),
-      carriageRest: restBoostY - boostH * 0.28,
+      armLen: rocketCx - rocketW * 0.5 - 2 - (towerX + towerW),
+      carriageRest: restBoostY - boostH / 2 + pinBoost,
       house: { x: 18, w: 196, h: 132 },
       stadium: { x: 228, w: 348, h: 196 },
       memorial: { x: 590, w: 48, h: 248 },
       badges: { x: 648, y: ground - 86, w: 78, h: 82 },
       computer: { x: 1168, w: 156, h: 108 },
       jet: { x: 292, y: 102, w: 268, h: 86 },
-      earth: { x: 1164, y: 176, r: 48, orbitRx: 82, orbitRy: 52 },
+      earth: { x: 1148, y: 228, r: 40, orbitRx: 108, orbitRy: 92 },
+      linkY: 198,
+      orbitScale: 0.3,
       moon: { x: 1336, y: 96, r: 16 },
       dish: null,
       dockY: null,
@@ -117,19 +117,17 @@
     var bellBottom = ground - 42;
     var restBoostY = bellBottom - boostH / 2;
     var restShipY = restBoostY - boostH / 2 - shipH / 2;
-    var armThick = 15;
-    var gapOpen = rocketW * 0.55 + armThick * 0.5 + 14;
-    var gapClosed = rocketW * 0.48 + armThick * 0.4;
+    var armThick = 14;
+    var gapOpen = armThick + 12;
+    var gapClosed = 0;
     var pinBoost = boostH * 0.105;
     var pinShip = shipH * 0.30;
     var catchBoostY = towerTop + 16 + boostH / 2;
-    var carriageShip = towerTop + 14 + gapOpen + armThick * 0.5;
-    var caughtShipY = carriageShip - shipH / 2 + pinShip;
+    var noseClear = towerTop + 10;
+    var caughtShipY = noseClear + shipH / 2;
     var boostTop = restBoostY - boostH / 2;
-    if (caughtShipY + shipH / 2 > boostTop - 5) {
-      caughtShipY = boostTop - 5 - shipH / 2;
-      carriageShip = caughtShipY - shipH / 2 + pinShip;
-    }
+    if (caughtShipY + shipH / 2 > boostTop - 6) caughtShipY = boostTop - 6 - shipH / 2;
+    var carriageShip = caughtShipY - shipH / 2 + pinShip;
     return {
       mobile: true, w: W, h: H, ground: ground,
       towerX: towerX, towerW: towerW, towerH: towerH, towerTop: towerTop, towerDepth: 9, towerDy: 3,
@@ -139,16 +137,18 @@
       pinBoost: pinBoost, pinShip: pinShip,
       armThick: armThick, gapOpen: gapOpen, gapClosed: gapClosed,
       armAnchor: towerX + towerW,
-      armLen: rocketCx + rocketW * 0.7 - (towerX + towerW),
-      carriageRest: restBoostY - boostH * 0.26,
+      armLen: rocketCx - rocketW * 0.5 - 1.5 - (towerX + towerW),
+      carriageRest: restBoostY - boostH / 2 + pinBoost,
       house: { x: 2, w: 50, h: 44 },
       stadium: { x: 78, w: 74, h: 58 },
       memorial: { x: 54, w: 20, h: 78 },
       badges: { x: 0, y: 0, w: 0, h: 0 },
       computer: { x: 322, w: 60, h: 48 },
-      jet: { x: 8, y: 88, w: 132, h: 44 },
-      earth: { x: 248, y: 168, r: 32, orbitRx: 56, orbitRy: 36 },
-      moon: { x: 348, y: 102, r: 10 },
+      jet: { x: 6, y: 74, w: 112, h: 36 },
+      earth: { x: 300, y: 206, r: 18, orbitRx: 56, orbitRy: 44 },
+      linkY: 228,
+      orbitScale: 0.32,
+      moon: { x: 352, y: 96, r: 9 },
       dish: null,
       dockY: ground + 78,
       footerY: ground + 8
@@ -182,17 +182,30 @@
     ellipse(g, x, rim, rw, Math.max(0.7, rw * 0.32), sw);
   }
 
+  function flame(g, d, sw, dash) {
+    var p = path(g, d, sw);
+    p.setAttribute("class", "flame");
+    p.setAttribute("stroke-dasharray", dash);
+    return p;
+  }
+
   function drawPlume(g, w, len, S) {
-    var xs = [-0.42, -0.3, -0.18, -0.08, 0, 0.08, 0.18, 0.3, 0.42];
-    var i, x, reach, bow;
-    for (i = 0; i < xs.length; i++) {
-      x = xs[i] * w;
-      reach = len * (0.55 + (1 - Math.abs(xs[i]) * 1.6) * 0.5);
-      bow = (1 - Math.abs(xs[i])) * w * 0.16;
-      path(g, "M" + n(x) + " 0C" + n(x + bow) + " " + n(reach * 0.28) + " " + n(x * 0.35) + " " + n(reach * 0.7) + " " + n(x * 0.12) + " " + n(reach), S.f);
+    var i, u, x, reach, bow, dash;
+    for (i = 0; i < 15; i++) {
+      u = (i + 0.5) / 15 - 0.5;
+      x = u * w * 1.85;
+      reach = len * (0.55 + (1 - Math.min(1, Math.abs(u) * 1.55)) * 0.7);
+      bow = u * w * 0.55;
+      dash = (2.4 + (i % 3) * 0.6) + " " + (1.8 + (i % 4) * 0.5);
+      flame(g, "M" + n(x) + " 0C" + n(x + bow) + " " + n(reach * 0.22) + " " + n(x * 0.42) + " " + n(reach * 0.62) + " " + n(x * 0.1) + " " + n(reach), S.f, dash);
     }
-    path(g, "M" + n(-w * 0.08) + " 0C" + n(-w * 0.02) + " " + n(len * 0.2) + " 0 " + n(len * 0.45) + " 0 " + n(len * 0.62), S.m);
-    path(g, "M" + n(w * 0.08) + " 0C" + n(w * 0.02) + " " + n(len * 0.2) + " 0 " + n(len * 0.45) + " 0 " + n(len * 0.62), S.m);
+    for (i = 1; i <= 4; i++) {
+      var y = len * (0.12 + i * 0.14);
+      var rw = w * (0.2 - i * 0.03);
+      path(g, "M" + n(-rw) + " " + n(y) + "L0 " + n(y + len * 0.07) + "L" + n(rw) + " " + n(y), S.f);
+    }
+    flame(g, "M" + n(-w * 0.06) + " 0C" + n(-w * 0.02) + " " + n(len * 0.18) + " 0 " + n(len * 0.4) + " 0 " + n(len * 0.7), S.m, "2.4 5");
+    flame(g, "M" + n(w * 0.06) + " 0C" + n(w * 0.02) + " " + n(len * 0.18) + " 0 " + n(len * 0.4) + " 0 " + n(len * 0.7), S.m, "2.4 6.5");
   }
 
   function shipFlap(g, rootX, y, w, h, side, spanK, chordK, sweepK, sw) {
@@ -222,10 +235,6 @@
     right.push([R, skirt]);
     right.push([R * 0.9, h / 2 - h * 0.008]);
     var left = right.map(function (p) { return [-p[0], p[1]]; }).reverse();
-    var far = group(g, null, S.m);
-    far.setAttribute("opacity", "0.62");
-    shipFlap(far, R, shoulder - h * 0.012, w, h, 1, 0.34, 0.045, 0.028, S.m);
-    shipFlap(far, R, skirt - h * 0.16, w, h, 1, 0.48, 0.07, 0.05, S.m);
     poly(g, right.concat(left), S.o);
     line(g, -R, shoulder, R, shoulder, S.m);
     line(g, -R * 0.9, skirt, R * 0.9, skirt, S.m);
@@ -244,11 +253,8 @@
     }
     ellipse(g, 0, tip + noseL * 0.46, R * 0.34, noseL * 0.11, S.f);
     line(g, R * 0.48, shoulder + 3, R * 0.48, skirt - 2, S.f);
-    shipFlap(g, -R, shoulder - h * 0.01, w, h, -1, 0.5, 0.05, 0.032, S.o);
-    shipFlap(g, -R, skirt - h * 0.18, w, h, -1, 0.72, 0.085, 0.055, S.o);
-    var lug = Math.max(2, w * 0.09);
-    rect(g, -R - lug * 0.25, -h / 2 + m.pinShip - lug * 0.3, lug, lug * 0.62, S.m);
-    rect(g, R - lug * 0.75, -h / 2 + m.pinShip - lug * 0.3, lug, lug * 0.62, S.m);
+    shipFlap(g, R, shoulder - h * 0.01, w, h, 1, 0.62, 0.055, 0.034, S.o);
+    shipFlap(g, R, skirt - h * 0.18, w, h, 1, 0.86, 0.09, 0.058, S.o);
     var door = group(g, "door", S.m);
     var dw = w * 0.26, dh = h * 0.055;
     rect(door, 0, 0, dw, dh, S.m);
@@ -267,7 +273,7 @@
       bellMouth(eng, spec[0] * R, yEng + (1 - spec[2]) * eLen * 0.35, spec[1] * R, eLen * spec[2], S.m);
     }
     var plume = group(g, "plume-ship", S.f);
-    drawPlume(plume, w * 0.85, h * 0.26, S);
+    drawPlume(plume, w * 0.95, h * 0.42, S);
     plume.setAttribute("opacity", "0");
     plume.setAttribute("data-y", n(h / 2));
     return g;
@@ -290,9 +296,6 @@
     var ringH = Math.max(6, h * (2.2 / 71));
     var bodyTop = top + ringH;
     var skirt = h / 2 - h * (6.5 / 71);
-    var far = group(g, null, S.m);
-    far.setAttribute("opacity", "0.55");
-    gridFin(far, R * 0.05, bodyTop + h * 0.012, w * 0.42, h * 0.055, S, m.mobile);
     rect(g, -R * 1.12, top, R * 2.24, ringH, S.o);
     var slots = m.mobile ? 6 : 9, i, sx;
     for (i = 0; i < slots; i++) {
@@ -308,12 +311,8 @@
     line(g, -R * 0.62, bodyTop + h * 0.08, -R * 0.62, skirt - 2, S.m);
     line(g, R * 0.62, bodyTop + h * 0.08, R * 0.62, skirt - 2, S.m);
     line(g, -R * 0.28, bodyTop + 2, -R * 0.28, skirt, S.f);
-    gridFin(g, -R - w * 0.08, bodyTop + h * 0.008, w * 0.55, h * 0.062, S, m.mobile);
-    gridFin(g, R - w * 0.02, bodyTop + h * 0.012, w * 0.46, h * 0.055, S, m.mobile);
-    var lug = Math.max(2.2, w * 0.1);
-    var pinY = top + m.pinBoost;
-    rect(g, -R - lug * 0.2, pinY, lug, lug * 0.45, S.m);
-    rect(g, R - lug * 0.8, pinY, lug, lug * 0.45, S.m);
+    gridFin(g, -R + 1.2, bodyTop + h * 0.01, w * 0.34, h * 0.05, S, m.mobile);
+    gridFin(g, R - w * 0.02, bodyTop + h * 0.008, w * 0.58, h * 0.064, S, m.mobile);
     var eng = group(g, null, S.m);
     var eLen = h * 0.055;
     var outer = m.mobile ? 7 : 10;
@@ -328,7 +327,7 @@
       bellMouth(eng, sx, skirt, R * (m.mobile ? 0.13 : 0.11), eLen, S.m);
     }
     var plume = group(g, "plume-boost", S.f);
-    drawPlume(plume, w * 1.05, h * 0.22, S);
+    drawPlume(plume, w * 1.15, h * 0.34, S);
     plume.setAttribute("opacity", "0");
     plume.setAttribute("data-y", n(h / 2));
     return g;
@@ -402,45 +401,68 @@
     var S = ink(m);
     var far = group(farParent, "arm-far", S.o);
     var near = group(nearParent, "arm-near", S.o);
-    arm(far, m.armLen * 0.97, m.armThick, -1, m, S);
-    arm(near, m.armLen, m.armThick, 1, m, S);
+    arm(far, m.armLen * 0.98, m.armThick, m, S);
+    arm(near, m.armLen, m.armThick, m, S);
     var collar = group(nearParent, "collar", S.o);
     collarPath(collar, m, S);
     return { far: far, near: near, collar: collar };
   }
 
-  function arm(g, len, thick, side, m, S) {
-    var tipT = thick * 0.58;
-    var y0 = -thick / 2, y1 = thick / 2;
-    var z0 = -tipT / 2, z1 = tipT / 2;
-    path(g, "M0 " + n(y0) + "L" + n(len) + " " + n(z0) + "L" + n(len) + " " + n(z1) + "L0 " + n(y1) + "Z", S.o);
-    path(g, "M" + n(thick * 0.35) + " " + n(y0 + thick * 0.16) +
-      "L" + n(len - tipT * 0.35) + " " + n(z0 + tipT * 0.2) +
-      "L" + n(len - tipT * 0.35) + " " + n(z1 - tipT * 0.2) +
-      "L" + n(thick * 0.35) + " " + n(y1 - thick * 0.16) + "Z", S.f);
-    var bays = m.mobile ? 3 : 5, i;
-    for (i = 0; i < bays; i++) {
-      var x0 = len * i / bays;
-      var x1 = len * (i + 1) / bays;
-      var a0 = y0 + (z0 - y0) * (i / bays);
-      var a1 = y0 + (z0 - y0) * ((i + 1) / bays);
-      var b0 = y1 + (z1 - y1) * (i / bays);
-      var b1 = y1 + (z1 - y1) * ((i + 1) / bays);
-      if (i % 2 === 0) line(g, x0, a0, x1, b1, S.f);
-      else line(g, x0, b0, x1, a1, S.f);
+  function arm(g, len, thick, m, S) {
+    var tip = thick * 0.58;
+    path(g, "M0 0L" + n(len) + " 0L" + n(len) + " " + n(tip) + "L0 " + n(thick) + "Z", S.o);
+    var bays = m.mobile ? 4 : 7, i, u, x, yb, u2, x2, yb2;
+    for (i = 0; i <= bays; i++) {
+      u = i / bays;
+      x = len * u;
+      yb = thick + (tip - thick) * u;
+      line(g, x, 0.6, x, yb - 0.6, S.f);
+      if (i === bays) continue;
+      u2 = (i + 1) / bays;
+      x2 = len * u2;
+      yb2 = thick + (tip - thick) * u2;
+      line(g, x + 0.4, 1, x2 - 0.4, yb2 - 1, S.f);
+      line(g, x + 0.4, yb - 1, x2 - 0.4, 1, S.f);
     }
-    var inner0 = side > 0 ? y0 : y1;
-    var inner1 = side > 0 ? z0 : z1;
-    var dir = side > 0 ? -1 : 1;
-    line(g, len * 0.42, inner0 + (inner1 - inner0) * 0.42, len - 2, inner1, S.m);
-    var teeth = m.mobile ? 3 : 5;
-    var tooth = Math.max(2.4, thick * 0.22);
+    line(g, thick * 0.45, thick * 0.34, len - tip * 0.45, tip * 0.42, S.f);
+    line(g, len * 0.5, 0, len, 0, S.o);
+    var teeth = m.mobile ? 4 : 6;
+    var tooth = Math.max(2.2, thick * 0.18);
     for (i = 0; i < teeth; i++) {
-      var u = 0.55 + 0.38 * i / Math.max(1, teeth - 1);
-      var tx = len * u;
-      var ty = inner0 + (inner1 - inner0) * u;
-      line(g, tx, ty, tx, ty + dir * tooth, S.m);
+      u = 0.58 + 0.38 * i / Math.max(1, teeth - 1);
+      line(g, len * u, 0, len * u, tooth, S.o);
     }
+  }
+
+  function drawCatchPins(parent, id, m, h, pin) {
+    var S = ink(m);
+    var g = group(parent, id, S.o);
+    var R = m.rocketW / 2;
+    var lug = Math.max(3.5, m.rocketW * 0.2);
+    var rail = -h / 2 + pin;
+    rect(g, -R - lug * 0.78, rail - lug * 0.58, lug, lug * 0.58, S.o);
+    rect(g, R - lug * 0.22, rail - lug * 0.58, lug, lug * 0.58, S.m);
+    return g;
+  }
+
+  function drawHotstage(parent, m) {
+    var S = ink(m);
+    var g = group(parent, "hotstage", S.f);
+    var r = m.rocketW * 0.66;
+    var i, a, x, y;
+    ellipse(g, 0, 0, r, Math.max(2.2, r * 0.3), S.m);
+    for (i = 0; i < 16; i++) {
+      a = (i / 16) * Math.PI * 2;
+      x = Math.cos(a) * r;
+      y = Math.sin(a) * r * 0.3;
+      line(g, x * 0.4, y * 0.4, x * 1.28, y * 1.28, S.f);
+    }
+    for (i = 0; i < 8; i++) {
+      x = (i - 3.5) * r * 0.2;
+      flame(g, "M" + n(x) + " 0C" + n(x * 1.5) + " " + n(-r * 0.55) + " " + n(x * 0.35) + " " + n(-r * 1.15) + " " + n(x * 0.12) + " " + n(-r * 1.7), S.f, (1.8 + (i % 3)) + " " + (3.5 + (i % 4)));
+    }
+    g.setAttribute("opacity", "0");
+    return g;
   }
 
   function collarPath(g, m, S) {
@@ -495,11 +517,23 @@
     var g = group(parent, "olm", S.o);
     var legs = [-0.95, -0.55, -0.18, 0.18, 0.55, 0.95];
     var i, t, x1, x2;
+    var tops = [], feet = [];
     for (i = 0; i < legs.length; i++) {
       t = legs[i];
       x1 = cx + t * rx * 0.92;
-      x2 = cx + t * rx * (m.mobile ? 1.08 : 1.16);
+      x2 = cx + t * rx * (m.mobile ? 1.15 : 1.28);
+      tops.push(x1);
+      feet.push(x2);
       line(g, x1, deck + ry * 0.2, x2, ground, S.o);
+    }
+    var midY = deck + (ground - deck) * 0.55;
+    line(g, feet[0] + (tops[0] - feet[0]) * 0.45, midY, feet[5] + (tops[5] - feet[5]) * 0.45, midY, S.m);
+    var pairs = m.mobile ? [0, 2, 3] : [0, 1, 2, 3, 4];
+    for (i = 0; i < pairs.length; i++) {
+      var a = pairs[i], b = a + 1;
+      var ay = deck + ry * 0.35, by = ground - 1;
+      line(g, tops[a], ay, feet[b], by, S.f);
+      line(g, tops[b], ay, feet[a], by, S.f);
     }
     ellipse(g, cx, deck + ry * 0.55, rx, ry, S.m);
     ellipse(g, cx, deck, rx, ry, S.o);
@@ -519,33 +553,55 @@
     var qdLen = m.rocketW * (m.mobile ? 0.45 : 0.7);
     line(g, cx - rx * 0.2, deck - ry * 0.1, cx - rx * 0.2 - qdLen, deck - ry * 1.3, S.m);
     line(g, cx - rx * 0.05, deck, cx - rx * 0.05 - qdLen * 0.8, deck - ry * 1.05, S.f);
-    var plateW = rx * 1.7;
-    var plateTop = deck + (ground - deck) * 0.42;
-    var plateH = m.mobile ? 8 : 12;
+    var plateW = rx * 1.85;
+    var plateTop = deck + (ground - deck) * 0.38;
+    var plateH = m.mobile ? 9 : 14;
+    var trenchW = plateW * 1.28;
+    rect(g, cx - trenchW / 2, ground - (m.mobile ? 5 : 7), trenchW, m.mobile ? 5 : 7, S.o);
+    line(g, cx - trenchW * 0.28, ground - 1, cx - plateW * 0.22, plateTop + plateH, S.f);
+    line(g, cx + trenchW * 0.28, ground - 1, cx + plateW * 0.22, plateTop + plateH, S.f);
+    line(g, cx - trenchW * 0.08, ground - 1, cx, plateTop + plateH * 0.55, S.f);
+    line(g, cx + trenchW * 0.08, ground - 1, cx, plateTop + plateH * 0.55, S.f);
     rect(g, cx - plateW / 2, plateTop, plateW, plateH, S.o);
-    var channels = m.mobile ? 4 : 7;
+    var channels = m.mobile ? 3 : 6;
     for (i = 1; i < channels; i++) {
       var cy = plateTop + plateH * i / channels;
       line(g, cx - plateW / 2 + 2, cy, cx + plateW / 2 - 2, cy, S.f);
     }
-    var manX = cx - plateW / 2 - m.rocketW * 0.35;
-    line(g, manX, ground, manX, plateTop + plateH * 0.5, S.m);
-    line(g, manX - (m.mobile ? 8 : 16), ground, manX, ground, S.m);
-    line(g, manX, plateTop + plateH * 0.5, cx - plateW / 2, plateTop + plateH * 0.5, S.m);
-    var drops = m.mobile ? 2 : 3;
+    var manX = cx - plateW / 2 - m.rocketW * 0.42;
+    line(g, manX, ground, manX, plateTop + plateH * 0.45, S.m);
+    line(g, manX - (m.mobile ? 10 : 22), ground, manX, ground, S.m);
+    line(g, manX, plateTop + plateH * 0.45, cx - plateW / 2, plateTop + plateH * 0.45, S.m);
+    line(g, cx + plateW / 2, plateTop + plateH * 0.7, cx + plateW / 2 + m.rocketW * 0.28, ground, S.f);
+    var drops = m.mobile ? 3 : 5;
     for (i = 0; i < drops; i++) {
-      var dx = cx - plateW * 0.28 + plateW * 0.22 * i;
-      line(g, dx, plateTop, dx, deck + ry * 0.4, S.f);
+      var dx = cx - plateW * 0.32 + plateW * 0.16 * i;
+      line(g, dx, plateTop, dx, deck + ry * 0.45, S.f);
     }
     var spray = group(g, "deluge", S.f);
-    var jets = m.mobile ? 7 : 11;
+    var jets = m.mobile ? 8 : 13;
     for (i = 0; i < jets; i++) {
-      var sx = cx - plateW * 0.42 + plateW * 0.84 * i / (jets - 1);
-      var spread = (i / (jets - 1) - 0.5) * (m.mobile ? 10 : 18);
-      line(spray, sx, plateTop + plateH, sx + spread, ground + (m.mobile ? 6 : 10), S.f);
-      line(spray, sx, plateTop + plateH, sx + spread * 0.4, ground + 4, S.f);
+      var sx = cx - plateW * 0.46 + plateW * 0.92 * i / (jets - 1);
+      var spread = (i / (jets - 1) - 0.5) * (m.mobile ? 12 : 22);
+      var a = line(spray, sx, plateTop + plateH, sx + spread, ground - 1, S.f);
+      var b = line(spray, sx, plateTop + plateH, sx + spread * 0.45, ground - 2, S.f);
+      a.setAttribute("class", "spray");
+      b.setAttribute("class", "spray");
+      a.setAttribute("stroke-dasharray", "2 3.5");
+      b.setAttribute("stroke-dasharray", "1.4 2.8");
     }
     spray.setAttribute("opacity", "0");
+    var steam = group(g, "steam", S.f);
+    var puffs = m.mobile ? 5 : 8;
+    for (i = 0; i < puffs; i++) {
+      var px = cx - trenchW * 0.38 + trenchW * 0.76 * i / (puffs - 1);
+      var rise = (m.mobile ? 16 : 28) + (i % 3) * 4;
+      var bow = (i % 2 ? 6 : -6);
+      var st = path(steam, "M" + n(px) + " " + n(ground - 2) + "C" + n(px + bow) + " " + n(ground - rise * 0.45) + " " + n(px - bow * 0.4) + " " + n(ground - rise * 0.75) + " " + n(px + bow * 0.2) + " " + n(ground - rise), S.f);
+      st.setAttribute("class", "steam");
+      st.setAttribute("stroke-dasharray", "1.5 3.2");
+    }
+    steam.setAttribute("opacity", "0");
     return g;
   }
 
@@ -562,60 +618,81 @@
     var g = group(parent, "house", S.o);
     g.setAttribute("transform", "translate(" + n(b.x) + " " + n(m.ground - b.h) + ")");
     var w = b.w, h = b.h, i;
-    var eave = h * 0.3;
-    var g2 = h * 0.46;
-    var g1 = h * 0.68;
-    var pier = h * 0.88;
-    var piers = [0.08, 0.28, 0.5, 0.72, 0.9];
+    var porch = h * 0.74;
+    var eave = h * 0.42;
+    var fasciaH = Math.max(2.2, h * 0.045);
+    var fasciaTop = eave - fasciaH;
+    var roofL = w * 0.03;
+    var roofR = w * 0.9;
+    var ridgeL = w * 0.24;
+    var ridgeR = w * 0.66;
+    var ridgeY = h * 0.08;
+    var piers = m.mobile ? [0.12, 0.4, 0.68] : [0.08, 0.26, 0.44, 0.62, 0.8];
     for (i = 0; i < piers.length; i++) {
-      rect(g, w * piers[i], pier, Math.max(1.5, w * 0.028), h - pier, S.m);
-      if (i < piers.length - 1 && !m.mobile) {
-        var ax = w * piers[i] + w * 0.03;
-        var aw = w * (piers[i + 1] - piers[i]) - w * 0.04;
-        path(g, "M" + n(ax) + " " + n(h - 0.4) + "L" + n(ax) + " " + n(pier + (h - pier) * 0.45) +
-          "Q" + n(ax + aw / 2) + " " + n(pier + 1) + " " + n(ax + aw) + " " + n(pier + (h - pier) * 0.45) +
-          "L" + n(ax + aw) + " " + n(h - 0.4), S.f);
+      rect(g, w * piers[i], porch, Math.max(1.4, w * 0.028), h - porch, S.m);
+      if (i < piers.length - 1) {
+        var ax = w * piers[i] + w * 0.04;
+        var aw = w * (piers[i + 1] - piers[i]) - w * 0.05;
+        if (aw > 4) {
+          path(g, "M" + n(ax) + " " + n(h - 0.4) + "L" + n(ax) + " " + n(porch + (h - porch) * 0.42) +
+            "Q" + n(ax + aw / 2) + " " + n(porch + 1) + " " + n(ax + aw) + " " + n(porch + (h - porch) * 0.42) +
+            "L" + n(ax + aw) + " " + n(h - 0.4), S.f);
+        }
       }
     }
-    rect(g, w * 0.1, g1, w * 0.7, pier - g1, S.m);
-    var doorW = w * 0.11, doorH = (pier - g1) * 0.82;
-    rect(g, w * 0.38, pier - doorH, doorW, doorH, S.m);
-    path(g, "M" + n(w * 0.38) + " " + n(pier - doorH) +
-      "Q" + n(w * 0.38 + doorW / 2) + " " + n(pier - doorH - doorH * 0.18) + " " + n(w * 0.38 + doorW) + " " + n(pier - doorH), S.f);
-    shutter(g, w * 0.16, g1 + (pier - g1) * 0.16, w * 0.13, (pier - g1) * 0.5, S);
-    shutter(g, w * 0.56, g1 + (pier - g1) * 0.16, w * 0.13, (pier - g1) * 0.5, S);
-    var cols = m.mobile ? [0.1, 0.38, 0.66] : [0.1, 0.26, 0.42, 0.58, 0.74];
-    for (i = 0; i < cols.length; i++) line(g, w * cols[i], g2, w * cols[i], h - 0.6, S.o);
-    line(g, w * 0.06, g2, w * 0.86, g2, S.m);
-    line(g, w * 0.06, g2 + Math.max(2, h * 0.025), w * 0.86, g2 + Math.max(2, h * 0.025), S.f);
-    line(g, w * 0.06, g1, w * 0.86, g1, S.m);
+    rect(g, roofL, eave, roofR - roofL, porch - eave, S.o);
+    var cols = m.mobile ? [0.12, 0.4, 0.68] : [0.1, 0.24, 0.38, 0.52, 0.66, 0.8];
+    for (i = 0; i < cols.length; i++) line(g, w * cols[i], fasciaTop + fasciaH, w * cols[i], porch, S.o);
+    line(g, roofL, porch, roofR, porch, S.m);
+    rect(g, roofL - w * 0.015, fasciaTop, (roofR - roofL) + w * 0.03, fasciaH, S.o);
+    var doorW = w * 0.1, doorH = (porch - eave) * 0.72;
+    rect(g, w * 0.4, porch - doorH, doorW, doorH, S.m);
+    path(g, "M" + n(w * 0.4) + " " + n(porch - doorH) +
+      "Q" + n(w * 0.4 + doorW / 2) + " " + n(porch - doorH - doorH * 0.22) + " " + n(w * 0.4 + doorW) + " " + n(porch - doorH), S.f);
+    shutter(g, w * 0.16, eave + (porch - eave) * 0.18, w * 0.12, (porch - eave) * 0.42, S);
+    if (!m.mobile) shutter(g, w * 0.58, eave + (porch - eave) * 0.18, w * 0.12, (porch - eave) * 0.42, S);
+    var winY = eave + h * 0.06;
+    shutter(g, w * 0.18, winY, w * 0.11, h * 0.12, S);
     if (!m.mobile) {
-      for (i = 0; i < 5; i++) {
-        var bx = w * (0.14 + i * 0.14);
-        line(g, bx, eave, bx - w * 0.03, g2, S.f);
+      shutter(g, w * 0.36, winY, w * 0.11, h * 0.12, S);
+      shutter(g, w * 0.54, winY, w * 0.11, h * 0.12, S);
+      for (i = 0; i < 4; i++) {
+        var bx = w * (0.18 + i * 0.16);
+        line(g, bx, fasciaTop + fasciaH, bx - w * 0.025, porch * 0.98, S.f);
       }
     }
-    shutter(g, w * 0.16, g2 + h * 0.05, w * 0.12, h * 0.11, S);
-    shutter(g, w * 0.36, g2 + h * 0.05, w * 0.12, h * 0.11, S);
-    if (!m.mobile) shutter(g, w * 0.56, g2 + h * 0.05, w * 0.12, h * 0.11, S);
-    path(g, "M" + n(w * 0.02) + " " + n(eave) +
-      "L" + n(w * 0.16) + " " + n(h * 0.08) +
-      "L" + n(w * 0.62) + " " + n(h * 0.08) +
-      "L" + n(w * 0.86) + " " + n(eave) +
-      "L" + n(w * 0.78) + " " + n(eave) +
-      "L" + n(w * 0.58) + " " + n(h * 0.14) +
-      "L" + n(w * 0.2) + " " + n(h * 0.14) +
-      "L" + n(w * 0.1) + " " + n(eave) + "Z", S.o);
-    line(g, w * 0.16, h * 0.08, w * 0.62, h * 0.08, S.f);
+    var roof = "M" + n(roofL - w * 0.02) + " " + n(eave) +
+      "L" + n(roofL - w * 0.02) + " " + n(fasciaTop) +
+      "L" + n(ridgeL) + " " + n(ridgeY) +
+      "L" + n(ridgeR) + " " + n(ridgeY) +
+      "L" + n(roofR + w * 0.02) + " " + n(fasciaTop) +
+      "L" + n(roofR + w * 0.02) + " " + n(eave) + "Z";
+    path(g, roof, S.o);
+    var clipId = "roof-" + (m.mobile ? "m" : "d");
+    var defs = el("defs", null, g);
+    var cp = el("clipPath", { id: clipId }, defs);
+    el("path", { d: roof }, cp);
+    var shingles = group(g, null, S.f);
+    shingles.setAttribute("clip-path", "url(#" + clipId + ")");
+    var rows = m.mobile ? 3 : 7;
+    for (i = 1; i <= rows; i++) {
+      var y = ridgeY + (fasciaTop - ridgeY) * i / (rows + 1);
+      line(shingles, roofL, y, roofR, y, S.f);
+    }
+    line(g, ridgeL, ridgeY, ridgeR, ridgeY, S.f);
     var dish = group(g, "dish", S.m);
-    var dx = w * 0.9;
-    var pole = m.mobile ? 18 : 36;
+    var dx = Math.min(w * 0.96, roofR + (m.mobile ? 3 : 8));
+    var pole = m.mobile ? h * 0.42 : h * 0.5;
+    line(dish, dx - (m.mobile ? 3 : 6), h, dx + (m.mobile ? 3 : 6), h, S.o);
+    rect(dish, dx - (m.mobile ? 2 : 4), h - (m.mobile ? 2 : 3), m.mobile ? 4 : 8, m.mobile ? 2 : 3, S.m);
     line(dish, dx, h, dx, h - pole, S.o);
-    line(dish, dx - (m.mobile ? 4 : 7), h, dx, h - pole * 0.35, S.f);
-    var face = el("g", { transform: "translate(" + n(dx + (m.mobile ? 7 : 16)) + " " + n(h - pole - (m.mobile ? 2 : 4)) + ") rotate(-52)" }, dish);
-    rect(face, m.mobile ? -8 : -16, m.mobile ? -4.5 : -8, m.mobile ? 16 : 32, m.mobile ? 9 : 16, S.o);
-    line(face, m.mobile ? -8 : -16, 0, m.mobile ? 8 : 16, 0, S.f);
-    m.dish = { x: b.x + dx + (m.mobile ? 8 : 18), y: m.ground - b.h + h - pole };
+    line(dish, dx - (m.mobile ? 3 : 6), h, dx, h - pole * 0.28, S.f);
+    line(dish, dx + (m.mobile ? 3 : 6), h, dx, h - pole * 0.28, S.f);
+    var face = el("g", { transform: "translate(" + n(dx + (m.mobile ? 5 : 12)) + " " + n(h - pole - (m.mobile ? 1 : 2)) + ") rotate(-48)" }, dish);
+    rect(face, m.mobile ? -7 : -14, m.mobile ? -3.5 : -7, m.mobile ? 14 : 28, m.mobile ? 7 : 14, S.o);
+    line(face, m.mobile ? -7 : -14, 0, m.mobile ? 7 : 14, 0, S.f);
+    line(face, 0, m.mobile ? -3.5 : -7, 0, m.mobile ? 3.5 : 7, S.f);
+    m.dish = { x: b.x + dx + (m.mobile ? 6 : 14), y: m.ground - pole - (m.mobile ? 2 : 4) };
     return g;
   }
 
@@ -624,54 +701,67 @@
     var b = m.stadium;
     var g = group(parent, "stadium", S.o);
     g.setAttribute("transform", "translate(" + n(b.x) + " " + n(m.ground - b.h) + ")");
-    var w = b.w, h = b.h;
-    var cx = w * 0.5, cy = h * 0.72, rx = w * 0.46, ry = h * 0.2;
-    var clipId = "bowl-clip";
-    var defs = el("defs", null, g);
-    var cp = el("clipPath", { id: clipId }, defs);
-    el("ellipse", { cx: n(cx), cy: n(cy), rx: n(rx - 1), ry: n(ry - 0.6) }, cp);
-    ellipse(g, cx, cy, rx, ry, S.o);
-    var seats = group(g, null, S.f);
-    seats.setAttribute("clip-path", "url(#" + clipId + ")");
-    var rings = m.mobile ? 3 : 6, i;
-    for (i = 1; i <= rings; i++) {
-      var k = 0.9 - i * (0.5 / (rings + 1));
-      ellipse(seats, cx, cy + ry * 0.02, rx * k, ry * (k * 0.92), S.f);
+    var w = b.w, h = b.h, i;
+    var ground = h;
+    var wallTop = h * 0.64;
+    var nL = w * 0.06, nR = w * 0.94;
+    var farTop = h * 0.22, farBot = h * 0.38;
+    var fL = w * 0.18, fR = w * 0.82;
+    rect(g, nL, wallTop, nR - nL, ground - wallTop, S.o);
+    var ribs = m.mobile ? 5 : 13;
+    for (i = 1; i < ribs; i++) {
+      var x = nL + (nR - nL) * i / ribs;
+      line(g, x, wallTop, x, ground, S.f);
     }
-    ellipse(g, cx, cy + ry * 0.04, rx * 0.34, ry * 0.32, S.m);
-    line(g, cx - rx * 0.22, cy + ry * 0.04, cx + rx * 0.22, cy + ry * 0.04, S.f);
-    var westX = cx - rx * 0.72, westW = rx * 1.15, westTop = cy - ry * 0.15 - h * 0.22;
-    rect(g, westX, westTop, westW, cy - westTop, S.o);
-    line(g, westX - w * 0.02, westTop, westX + westW + w * 0.02, westTop, S.o);
+    line(g, nL, wallTop, fL, farBot, S.o);
+    line(g, nR, wallTop, fR, farBot, S.o);
+    rect(g, fL, farTop, fR - fL, farBot - farTop, S.o);
     if (!m.mobile) {
-      for (i = 0; i < 6; i++) rect(g, westX + westW * (0.08 + i * 0.14), westTop + h * 0.05, westW * 0.09, h * 0.07, S.f);
-    } else {
-      line(g, westX + 3, westTop + h * 0.08, westX + westW - 3, westTop + h * 0.08, S.f);
+      for (i = 1; i <= 4; i++) line(g, fL + 2, farTop + (farBot - farTop) * i / 5, fR - 2, farTop + (farBot - farTop) * i / 5, S.f);
     }
-    var eastX = cx - rx * 0.2, eastW = rx * 0.95, eastTop = cy - ry * 1.15 - h * 0.12;
-    rect(g, eastX, eastTop, eastW, (cy - ry * 0.85) - eastTop, S.m);
-    line(g, eastX - 2, eastTop, eastX + eastW + 2, eastTop, S.m);
-    var southX = cx - rx * 0.95, southW = rx * 0.42;
-    rect(g, southX, cy - ry * 0.2, southW, ry * 0.85, S.m);
-    line(g, southX - 2, cy - ry * 0.35, southX + southW, cy - ry * 0.35, S.f);
-    lampBank(g, cx - rx * 0.92, h * 0.04, cy - ry * 0.2, S, m);
-    lampBank(g, cx + rx * 0.9, h * 0.06, cy - ry * 0.35, S, m);
-    if (!m.mobile) {
-      lampBank(g, cx - rx * 0.15, h * 0.02, westTop, S, m);
-      lampBank(g, cx + rx * 0.55, eastTop - h * 0.02, eastTop, S, m);
+    var deckW = w * 0.14;
+    rect(g, nL - w * 0.01, h * 0.3, deckW, h * 0.16, S.o);
+    var wins = m.mobile ? 2 : 4;
+    for (i = 0; i < wins; i++) rect(g, nL + w * 0.012 + i * (deckW * 0.22), h * 0.33, deckW * 0.14, h * 0.07, S.f);
+    rect(g, nR - deckW + w * 0.01, h * 0.34, deckW, h * 0.14, S.m);
+    path(g, "M" + n(nL + w * 0.08) + " " + n(wallTop) +
+      "L" + n(w * 0.42) + " " + n(wallTop) +
+      "L" + n(w * 0.4) + " " + n(wallTop - h * 0.07) +
+      "L" + n(nL + w * 0.1) + " " + n(wallTop - h * 0.07) + "Z", S.m);
+    var fTop = h * 0.44, fBot = h * 0.58, fl = w * 0.28, fr = w * 0.72;
+    var fTopL = w * 0.36, fTopR = w * 0.64;
+    path(g, "M" + n(fl) + " " + n(fBot) + "L" + n(fr) + " " + n(fBot) + "L" + n(fTopR) + " " + n(fTop) + "L" + n(fTopL) + " " + n(fTop) + "Z", S.m);
+    var yards = m.mobile ? 4 : 8;
+    for (i = 1; i < yards; i++) {
+      var u = i / yards;
+      line(g, fl + (fTopL - fl) * u, fBot + (fTop - fBot) * u, fr + (fTopR - fr) * u, fBot + (fTop - fBot) * u, S.f);
     }
-    line(g, cx - rx, cy, cx - rx * 0.15, h, S.f);
-    line(g, cx + rx, cy, cx + rx * 0.2, h, S.f);
+    line(g, (fl + fr) / 2, fBot, (fTopL + fTopR) / 2, fTop, S.f);
+    goal(g, (fTopL + fTopR) / 2, fTop, w, h, 1, S, m);
+    goal(g, (fl + fr) / 2, fBot, w, h, -1, S, m);
+    lampBank(g, nL, h * 0.08, wallTop, S, m);
+    lampBank(g, nR, h * 0.1, wallTop, S, m);
+    lampBank(g, fL, farTop - h * 0.12, farTop, S, m);
+    lampBank(g, fR, farTop - h * 0.1, farTop, S, m);
     return g;
   }
 
   function lampBank(g, x, top, foot, S, m) {
     line(g, x, foot, x, top, S.m);
-    var arm = m.mobile ? 6 : 11;
-    rect(g, x - arm, top, arm * 2, m.mobile ? 4 : 6, S.m);
-    line(g, x - arm, top + (m.mobile ? 2 : 3), x + arm, top + (m.mobile ? 2 : 3), S.f);
+    var arm = m.mobile ? 5 : 10;
+    rect(g, x - arm, top, arm * 2, m.mobile ? 3.5 : 5.5, S.m);
+    line(g, x - arm, top + (m.mobile ? 1.6 : 2.6), x + arm, top + (m.mobile ? 1.6 : 2.6), S.f);
     var dots = m.mobile ? 3 : 5, i;
-    for (i = 0; i < dots; i++) circ(g, x - arm + (arm * 2) * (i + 0.5) / dots, top + (m.mobile ? 2 : 3), m.mobile ? 0.7 : 1, S.f);
+    for (i = 0; i < dots; i++) circ(g, x - arm + (arm * 2) * (i + 0.5) / dots, top + (m.mobile ? 1.6 : 2.6), m.mobile ? 0.6 : 0.9, S.f);
+  }
+
+  function goal(g, x, y, w, h, dir, S, m) {
+    var hw = w * (m.mobile ? 0.045 : 0.055);
+    var ph = h * (m.mobile ? 0.08 : 0.1);
+    line(g, x - hw, y, x - hw, y - ph, S.m);
+    line(g, x + hw, y, x + hw, y - ph, S.m);
+    line(g, x - hw, y - ph, x + hw, y - ph, S.m);
+    if (dir < 0) line(g, x, y, x, y + h * 0.03, S.f);
   }
 
   function drawMemorial(parent, m) {
@@ -680,46 +770,57 @@
     var g = group(parent, "memorial", S.o);
     g.setAttribute("transform", "translate(" + n(b.x) + " " + n(m.ground - b.h) + ")");
     var w = b.w, h = b.h;
-    var shaftL = w * 0.24, shaftR = w * 0.76;
-    var roofBase = h * 0.16;
-    var belfryBot = h * 0.32;
-    var clockY = h * 0.42;
+    var apex = h * 0.035;
+    var cornice = h * 0.16;
+    var belfryTop = h * 0.18;
+    var belfryBot = h * 0.34;
+    var railBot = h * 0.39;
+    var clockY = h * 0.5;
     var clockR = w * 0.2;
-    var portico = h * 0.86;
-    path(g, "M" + n(w * 0.5) + " " + n(h * 0.012) + "L" + n(w * 0.06) + " " + n(roofBase) + "L" + n(w * 0.94) + " " + n(roofBase) + "Z", S.o);
-    line(g, w * 0.5, h * 0.012, w * 0.5, 0, S.m);
-    line(g, w * 0.14, roofBase, w * 0.86, roofBase, S.f);
-    line(g, shaftL, roofBase, shaftL, h, S.o);
-    line(g, shaftR, roofBase, shaftR, h, S.o);
+    var shaftL = w * 0.22;
+    var shaftR = w * 0.78;
+    rect(g, w * 0.02, h * 0.94, w * 0.96, h * 0.06, S.o);
+    rect(g, w * 0.08, h * 0.88, w * 0.84, h * 0.06, S.o);
+    rect(g, w * 0.14, h * 0.84, w * 0.72, h * 0.04, S.m);
+    line(g, shaftL, cornice, shaftL, h * 0.88, S.o);
+    line(g, shaftR, cornice, shaftR, h * 0.88, S.o);
+    line(g, shaftL + w * 0.08, cornice, shaftL + w * 0.08, h * 0.84, S.m);
+    line(g, shaftR - w * 0.08, cornice, shaftR - w * 0.08, h * 0.84, S.m);
     if (!m.mobile) {
-      line(g, shaftR, roofBase, w * 0.98, roofBase + h * 0.012, S.m);
-      line(g, w * 0.98, roofBase + h * 0.012, w * 0.98, h, S.m);
-      line(g, shaftR, h, w * 0.98, h, S.f);
+      line(g, shaftR, cornice, w * 0.96, cornice + h * 0.012, S.m);
+      line(g, w * 0.96, cornice + h * 0.012, w * 0.96, h * 0.94, S.m);
+      line(g, shaftR, h * 0.88, w * 0.92, h * 0.94, S.f);
     }
-    arch(g, shaftL + w * 0.05, roofBase + h * 0.012, belfryBot, (shaftR - shaftL) * 0.4, S.m);
-    arch(g, shaftL + (shaftR - shaftL) * 0.5, roofBase + h * 0.012, belfryBot, (shaftR - shaftL) * 0.4, S.m);
-    circ(g, w * 0.5, clockY, clockR, S.o);
-    var k, a;
-    for (k = 0; k < 12; k++) {
-      a = (k / 12) * Math.PI * 2 - Math.PI / 2;
-      var inner = clockR * (k % 3 === 0 ? 0.62 : 0.78);
-      line(g, w * 0.5 + Math.cos(a) * inner, clockY + Math.sin(a) * inner, w * 0.5 + Math.cos(a) * clockR * 0.92, clockY + Math.sin(a) * clockR * 0.92, S.f);
-    }
-    line(g, w * 0.5, clockY, w * 0.5 + clockR * 0.42, clockY - clockR * 0.5, S.m);
-    line(g, w * 0.5, clockY, w * 0.5 - clockR * 0.12, clockY + clockR * 0.62, S.m);
-    var step = m.mobile ? 5 : 6.5;
+    var step = m.mobile ? 5.5 : 6.2;
     var y;
-    for (y = belfryBot + 4; y < portico - 2; y += step) {
-      if (Math.abs(y - clockY) < clockR + 2) continue;
-      line(g, shaftL + 1.5, y, shaftR - 1.5, y, S.f);
+    for (y = railBot + 3; y < h * 0.82; y += step) {
+      if (Math.abs(y - clockY) < clockR + 1.5) continue;
+      line(g, shaftL + w * 0.09, y, shaftR - w * 0.09, y, S.f);
     }
-    rect(g, w * 0.04, portico, w * 0.92, h * 0.045, S.m);
-    var cols = m.mobile ? 2 : 3;
-    for (k = 0; k <= cols; k++) {
-      var cx = w * (0.14 + 0.72 * k / cols);
-      line(g, cx, portico + h * 0.045, cx, h, S.m);
+    var aw = (shaftR - shaftL) * 0.36;
+    arch(g, shaftL + w * 0.04, belfryTop, belfryBot, aw, S.o);
+    arch(g, shaftL + (shaftR - shaftL) * 0.52, belfryTop, belfryBot, aw, S.o);
+    line(g, shaftL, railBot - h * 0.012, shaftR, railBot - h * 0.012, S.m);
+    line(g, shaftL, railBot, shaftR, railBot, S.o);
+    var posts = m.mobile ? 3 : 5, k;
+    for (k = 0; k <= posts; k++) {
+      var px = shaftL + (shaftR - shaftL) * k / posts;
+      line(g, px, belfryBot, px, railBot, S.f);
     }
-    rect(g, w * 0.4, portico + h * 0.02, w * 0.2, h - portico - h * 0.02, S.f);
+    circ(g, w * 0.5, clockY, clockR, S.o);
+    circ(g, w * 0.5, clockY, clockR * 0.12, S.f);
+    for (k = 0; k < 12; k++) {
+      var a = (k / 12) * Math.PI * 2 - Math.PI / 2;
+      var inner = clockR * (k % 3 === 0 ? 0.55 : 0.74);
+      line(g, w * 0.5 + Math.cos(a) * inner, clockY + Math.sin(a) * inner, w * 0.5 + Math.cos(a) * clockR * 0.9, clockY + Math.sin(a) * clockR * 0.9, k % 3 === 0 ? S.m : S.f);
+    }
+    line(g, w * 0.5, clockY, w * 0.5 + clockR * 0.38, clockY - clockR * 0.48, S.m);
+    line(g, w * 0.5, clockY, w * 0.5 - clockR * 0.08, clockY + clockR * 0.58, S.m);
+    rect(g, w * 0.1, cornice, w * 0.8, h * 0.028, S.o);
+    path(g, "M" + n(w * 0.5) + " " + n(apex) + "L" + n(w * 0.08) + " " + n(cornice) + "L" + n(w * 0.92) + " " + n(cornice) + "Z", S.o);
+    line(g, w * 0.5, apex, w * 0.5, apex - h * 0.028, S.o);
+    circ(g, w * 0.5, apex - h * 0.03, Math.max(0.8, w * 0.035), S.m);
+    line(g, w * 0.3, cornice - h * 0.02, w * 0.7, cornice - h * 0.045, S.f);
     return g;
   }
 
@@ -938,9 +1039,9 @@
     var from = { x: e.x - e.r * 0.15, y: e.y - e.r * 0.1 };
     var dish = m.dish || { x: m.house.x + m.house.w, y: m.ground - 20 };
     var jet = m.jetAnchor || { x: m.jet.x + m.jet.w * 0.5, y: m.jet.y + m.jet.h };
-    var sky = m.mobile ? 72 : 52;
-    var a = path(g, "M" + n(from.x) + " " + n(from.y) + "C" + n(from.x) + " " + n(sky) + " " + n(dish.x) + " " + n(sky) + " " + n(dish.x) + " " + n(dish.y));
-    var b = path(g, "M" + n(from.x + 4) + " " + n(from.y - 3) + "C" + n(from.x) + " " + n(sky + 14) + " " + n(jet.x) + " " + n(sky + 14) + " " + n(jet.x) + " " + n(jet.y));
+    var band = m.linkY;
+    var a = path(g, "M" + n(from.x) + " " + n(from.y) + "C" + n(from.x - 30) + " " + n(band) + " " + n(dish.x + 20) + " " + n(band) + " " + n(dish.x) + " " + n(dish.y));
+    var b = path(g, "M" + n(from.x + 6) + " " + n(from.y - 4) + "C" + n((from.x + jet.x) * 0.5) + " " + n(band - 16) + " " + n(jet.x + 24) + " " + n(band - 10) + " " + n(jet.x) + " " + n(jet.y));
     a.setAttribute("id", "link-home");
     b.setAttribute("id", "link-jet");
     g.setAttribute("opacity", "0");
@@ -1083,6 +1184,9 @@
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     svg.setAttribute("viewBox", "0 0 " + m.w + " " + m.h);
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    var defs = el("defs", null, svg);
+    var clip = el("clipPath", { id: "arm-clip", clipPathUnits: "userSpaceOnUse" }, defs);
+    el("rect", { x: n(m.towerX - m.towerW * 0.35), y: "-600", width: "2200", height: "3200" }, clip);
     var root = el("g", { id: "plate" }, svg);
     drawSky(root, m);
     drawEarth(root, m);
@@ -1092,14 +1196,17 @@
     drawStadium(root, m);
     drawMemorial(root, m);
     drawBadges(root, m);
-    var farHold = el("g", { id: "far-hold" }, root);
+    var farHold = el("g", { id: "far-hold", "clip-path": "url(#arm-clip)" }, root);
     drawTower(root, m);
     drawOLM(root, m);
     drawQD(root, m);
     drawBooster(root, m);
     drawShip(root, m);
-    var nearHold = el("g", { id: "near-hold" }, root);
+    drawHotstage(root, m);
+    var nearHold = el("g", { id: "near-hold", "clip-path": "url(#arm-clip)" }, root);
     drawArms(farHold, nearHold, m);
+    drawCatchPins(root, "pins-ship", m, m.shipH, m.pinShip);
+    drawCatchPins(root, "pins-boost", m, m.boostH, m.pinBoost);
     drawComputer(root, m);
     drawSats(root, m);
     drawLinks(root, m);
