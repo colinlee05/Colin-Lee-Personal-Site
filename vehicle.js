@@ -771,26 +771,40 @@
     corners.forEach(function (c) {
       line(arr, { x: c.x, y: 0, z: c.z }, { x: c.x, y: top, z: c.z }, 0.9, 1.15);
     });
-    var bay = 11 * sc;
+    var bay = 8.2 * sc;
     var y;
     var band = 0;
-    for (y = bay; y < top - bay; y += bay) {
+    var frontA = corners[2];
+    var frontB = corners[3];
+    var sideA = corners[1];
+    var sideB = corners[2];
+    for (y = bay; y < top - bay * 1.6; y += bay) {
       var f;
       band++;
       for (f = 0; f < 4; f++) {
         var a = corners[f];
         var b = corners[(f + 1) % 4];
-        line(arr, { x: a.x, y: y, z: a.z }, { x: b.x, y: y, z: b.z }, 0.75, 1.05);
-        var front = a.z > zc && b.z > zc;
-        if (front) {
-          var from = band % 2 === 0 ? a : b;
-          var to = band % 2 === 0 ? b : a;
-          line(arr, { x: from.x, y: y - bay, z: from.z }, { x: to.x, y: y, z: to.z }, 0.55, 1);
-        }
+        line(arr, { x: a.x, y: y, z: a.z }, { x: b.x, y: y, z: b.z }, 0.8, 1.15);
       }
+      var fromF = band % 2 === 0 ? frontA : frontB;
+      var toF = band % 2 === 0 ? frontB : frontA;
+      line(arr, { x: fromF.x, y: y - bay, z: fromF.z }, { x: toF.x, y: y, z: toF.z }, 0.7, 1.15);
+      var fromS = band % 2 === 0 ? sideA : sideB;
+      var toS = band % 2 === 0 ? sideB : sideA;
+      line(arr, { x: fromS.x, y: y - bay, z: fromS.z }, { x: toS.x, y: y, z: toS.z }, 0.45, 1);
     }
-    var cap = 6.2 * sc;
-    var crown = top - 2.2 * sc;
+    var carriage = top * 0.78;
+    corners.forEach(function (c) {
+      line(arr, { x: c.x, y: carriage - 3.2 * sc, z: c.z }, { x: c.x, y: carriage + 3.2 * sc, z: c.z }, 0.95, 1.35);
+    });
+    for (var cg = 0; cg < 4; cg++) {
+      line(arr,
+        { x: corners[cg].x, y: carriage, z: corners[cg].z },
+        { x: corners[(cg + 1) % 4].x, y: carriage, z: corners[(cg + 1) % 4].z },
+        0.95, 1.4);
+    }
+    var cap = 8 * sc;
+    var crown = top - 1.4 * sc;
     corners.forEach(function (c) {
       line(arr, { x: c.x, y: crown, z: c.z }, { x: c.x * 0 + cx + (c.x - cx) * 1.18, y: top, z: c.z * 0 + zc + (c.z - zc) * 1.18 }, 0.85, 1.15);
     });
@@ -1705,10 +1719,20 @@
     var y = project({ x: 0, y: 0, z: 0 }, cam).y;
     if (y < 36 || y > model.h - 8) return;
     var cramped = model.cramped;
-    var sH = cramped ? 0.86 : 1.05;
-    var sS = cramped ? 0.95 : 1.35;
-    var sM = cramped ? 0.9 : 1.22;
-    var sD = cramped ? 0.72 : 0.9;
+    var towerLeft = project({ x: model.towerX - 8, y: 0, z: 0 }, cam).x - (cramped ? 10 : 28);
+    var room = Math.max(160, towerLeft - (cramped ? 6 : 16));
+    var sH = cramped ? 0.95 : 1.02;
+    var sS = cramped ? 1.05 : 1.85;
+    var sM = cramped ? 1.05 : 1.55;
+    var sD = cramped ? 0.85 : 0.95;
+    var need = 78 * sH + 150 * sS + 28 * sM + (cramped ? 40 : 160);
+    if (need > room) {
+      var fit = room / need;
+      sH *= fit;
+      sS *= fit;
+      sM *= fit;
+      sD *= fit;
+    }
     ctx.save();
     ctx.strokeStyle = INK;
     ctx.fillStyle = INK;
@@ -1716,11 +1740,11 @@
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.globalAlpha = 1;
-    var x = cramped ? 6 : 28;
+    var x = cramped ? 6 : 20;
     var places = {};
-    if (!cramped) {
-      drawStreetcar(ctx, x + 28, y, 0.48);
-      x += 70;
+    if (!cramped && room > 640) {
+      drawStreetcar(ctx, x + 26, y, 0.42);
+      x += 62;
     }
     var houseW = 78 * sH;
     var houseX = x + houseW / 2;
@@ -1731,14 +1755,14 @@
     drawDish(ctx, dishX, y, sD);
     places.dish = { x: dishX, y: y - 26 * sD };
     x += (cramped ? 26 : 36);
-    var stadW = 130 * sS;
+    var stadW = 150 * sS;
     var stadX = x + stadW / 2;
     drawStadium(ctx, stadX, y, sS);
-    places.stadium = { x: stadX, y: y - 36 * sS * 2.05 };
+    places.stadium = { x: stadX, y: y - 46 * sS * 2.05 };
     x += stadW + (cramped ? 12 : 26);
     var memX = x + 12 * sM;
     drawMemorial(ctx, memX, y, sM);
-    places.memorial = { x: memX, y: y - (78 + 22) * sM };
+    places.memorial = { x: memX, y: y - (98 + 28) * sM };
     var padB = project({ x: 48, y: 36, z: 0 }, cam);
     places.office = { x: Math.min(model.w - 36, Math.max(memX + 80, padB.x)), y: y - 70 };
     model._places = places;
@@ -1746,35 +1770,43 @@
   }
 
   function drawStadium(ctx, x, y, s) {
-    var w = 124 * s;
-    var d = 40 * s;
+    var w = 150 * s;
+    var d = 46 * s;
     ctx.save();
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.15;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-    ctx.strokeRect(x - w * 0.5, y - d * 1.15, w * 0.28, d * 1.15);
-    ctx.strokeRect(x + w * 0.22, y - d, w * 0.28, d);
-    ctx.strokeRect(x - w * 0.46, y - d * 1.42, w * 0.2, d * 0.28);
-    ctx.strokeRect(x + w * 0.26, y - d * 1.26, w * 0.2, d * 0.26);
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.46, y - d * 0.08);
+    ctx.quadraticCurveTo(x - w * 0.5, y - d * 0.85, x - w * 0.08, y - d * 1.05);
+    ctx.quadraticCurveTo(x + w * 0.34, y - d * 1.2, x + w * 0.48, y - d * 0.55);
+    ctx.lineTo(x + w * 0.48, y - d * 0.08);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.34, y - d * 0.16);
+    ctx.quadraticCurveTo(x, y - d * 0.72, x + w * 0.36, y - d * 0.22);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.22, y - d * 0.22);
+    ctx.quadraticCurveTo(x + w * 0.04, y - d * 0.5, x + w * 0.28, y - d * 0.26);
+    ctx.stroke();
+    ctx.strokeRect(x - w * 0.5, y - d * 1.35, w * 0.34, d * 0.32);
+    ctx.strokeRect(x + w * 0.16, y - d * 1.15, w * 0.32, d * 0.28);
     var row;
-    for (row = 1; row <= 4; row++) {
+    for (row = 0; row < 4; row++) {
       ctx.beginPath();
-      ctx.moveTo(x - w * 0.46, y - d * 0.18 * row);
-      ctx.lineTo(x - w * 0.24, y - d * 0.18 * row);
-      ctx.moveTo(x + w * 0.26, y - d * 0.16 * row);
-      ctx.lineTo(x + w * 0.46, y - d * 0.16 * row);
+      ctx.moveTo(x - w * 0.46, y - d * (0.28 + row * 0.16));
+      ctx.lineTo(x - w * 0.16, y - d * (0.42 + row * 0.12));
+      ctx.moveTo(x + w * 0.18, y - d * (0.24 + row * 0.12));
+      ctx.lineTo(x + w * 0.44, y - d * (0.16 + row * 0.1));
       ctx.stroke();
     }
     ctx.beginPath();
-    ctx.moveTo(x - w * 0.2, y - d * 0.15);
-    ctx.quadraticCurveTo(x, y - d * 0.85, x + w * 0.2, y - d * 0.15);
-    ctx.moveTo(x - w * 0.12, y - d * 0.22);
-    ctx.quadraticCurveTo(x, y - d * 0.62, x + w * 0.12, y - d * 0.22);
-    ctx.moveTo(x - w * 0.34, y);
-    ctx.lineTo(x - w * 0.34, y - d * 0.2);
-    ctx.moveTo(x + w * 0.34, y);
-    ctx.lineTo(x + w * 0.34, y - d * 0.2);
+    ctx.moveTo(x - w * 0.16, y);
+    ctx.lineTo(x - w * 0.16, y - d * 0.22);
+    ctx.moveTo(x + w * 0.18, y);
+    ctx.lineTo(x + w * 0.18, y - d * 0.18);
     ctx.stroke();
     function mast(mx, top) {
       ctx.beginPath();
@@ -1796,9 +1828,9 @@
   }
 
   function drawMemorial(ctx, x, y, s) {
-    var w = 20 * s;
-    var h = 76 * s;
-    var roof = 20 * s;
+    var w = 18 * s;
+    var h = 98 * s;
+    var roof = 26 * s;
     var topW = w * 0.88;
     ctx.save();
     ctx.strokeStyle = INK;
@@ -2450,7 +2482,7 @@
     for (i = 1; i <= steps; i++) ctx.lineTo(lower[i].x, lower[i].y);
     for (i = steps; i >= 0; i--) ctx.lineTo(upper[i].x, upper[i].y);
     ctx.closePath();
-    ctx.fillStyle = "rgba(18, 16, 22, 0.45)";
+    ctx.fillStyle = "rgba(18, 16, 22, 0.16)";
     ctx.globalAlpha = alpha;
     ctx.fill();
     if (strokeIt) {
@@ -2673,7 +2705,7 @@
     var pivotX = towerX + 4.25;
     var z = 1.6;
     var len = 18;
-    var slab = 1.35;
+    var slab = 3.4;
     var spread = 0.08 + open * 0.55;
     function chord(ang, along, zOff) {
       return {
@@ -2834,7 +2866,7 @@
     for (row = 0; row < rows; row++) {
       var u = row / (rows - 1);
       var y = origin.y + (0.55 - origin.y) * Math.pow(u, 0.78);
-      var spread = R * (0.98 + u * 0.72);
+      var spread = R * (0.45 + u * 0.28);
       for (col = 0; col < cols; col++) {
         var side = ((col + 0.5) / cols - 0.5) * 2 * spread;
         side += (hash(row * 17 + col) - 0.5) * spread * 0.06;
@@ -2847,103 +2879,39 @@
         roundStipple(ctx, p.x, p.y, 1.45 + (hash(row + col * 5) * 0.55), (0.78 + 0.2 * (1 - u)) * edge * power);
       }
     }
-    var diamond;
-    for (diamond = 0; diamond < 5; diamond++) {
-      var du = 0.1 + diamond * 0.16;
-      var dy = origin.y + (0.7 - origin.y) * du;
-      var center = project({ x: origin.x, y: dy, z: 0 }, cam);
-      var knot;
-      for (knot = 0; knot < 14; knot++) {
-        var ang = (knot / 14) * Math.PI * 2;
-        var rr = R * (0.15 + (knot % 3) * 0.12);
-        var pk = project({
-          x: origin.x + Math.cos(ang) * rr,
-          y: dy + (hash(knot + diamond * 9) - 0.5) * 0.45,
-          z: Math.sin(ang) * rr * 0.25
-        }, cam);
-        roundStipple(ctx, pk.x, pk.y, 1.55, 0.92 * power);
-      }
-      var arm = Math.abs(project({ x: origin.x + R * 0.42, y: dy, z: 0 }, cam).x - center.x);
-      ctx.beginPath();
-      ctx.moveTo(center.x, center.y - arm * 0.85);
-      ctx.lineTo(center.x + arm * 0.55, center.y);
-      ctx.lineTo(center.x, center.y + arm * 0.85);
-      ctx.lineTo(center.x - arm * 0.55, center.y);
-      ctx.closePath();
-      ctx.globalAlpha = 0.62 * power;
-      ctx.stroke();
-    }
-    function billow(sign) {
-      var lobes = [
-        { start: 12, reach: 46, rise: 11 },
-        { start: 18, reach: 38, rise: 16 },
-        { start: 26, reach: 30, rise: 8 }
-      ];
-      var b;
-      var n;
-      for (b = 0; b < lobes.length; b++) {
-        var spec = lobes[b];
-        var pts = [];
-        for (n = 0; n <= 8; n++) {
-          var tn = n / 8;
-          var along = spec.start + tn * spec.reach;
-          var hump = Math.sin(tn * Math.PI) * spec.rise;
-          var bp = project({ x: sign * along, y: 0.45 + hump, z: (b - 1) * 5 }, cam);
-          pts.push({ x: bp.x, y: Math.min(bp.y, ground.y - 1) });
-        }
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, ground.y - 1);
-        ctx.lineTo(pts[0].x, pts[0].y);
-        for (n = 1; n < pts.length; n++) {
-          var midX = (pts[n - 1].x + pts[n].x) * 0.5;
-          var lift = 9 + b * 6;
-          ctx.quadraticCurveTo(midX, Math.min(pts[n - 1].y, pts[n].y) - lift, pts[n].x, pts[n].y);
-        }
-        ctx.lineTo(pts[pts.length - 1].x, ground.y - 1);
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.15;
-        ctx.globalAlpha = (0.55 - b * 0.1) * power;
-        ctx.stroke();
-      }
-      for (i = 0; i < 110; i++) {
-        var along = 14 + hash(i + (sign < 0 ? 80 : 20)) * 42;
-        var puff = Math.sin(hash(i + 5) * Math.PI) * (5 + hash(i + 12) * 9);
-        var ps = project({
-          x: sign * along,
-          y: 0.4 + puff,
-          z: (hash(i + 2) - 0.5) * 10
-        }, cam);
-        roundStipple(ctx, ps.x, Math.min(ps.y, ground.y - 2), 1.15 + hash(i + 6) * 0.85, (0.28 + hash(i + 4) * 0.4) * power);
-      }
-    }
-    billow(-1);
-    billow(1);
   }
 
   function drawDelugePlate(ctx, cam) {
-    var left = project({ x: -18, y: 0.3, z: 3 }, cam);
-    var right = project({ x: 18, y: 0.3, z: 3 }, cam);
+    function P(x, y, z) { return project({ x: x, y: y, z: z }, cam); }
+    var plate = 2.4;
+    var left = P(-17, plate, 5);
+    var right = P(17, plate, 5);
+    var leftTop = P(-17, plate + 1.3, 5);
+    var rightTop = P(17, plate + 1.3, 5);
     ctx.save();
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.6;
-    ctx.globalAlpha = 0.95;
+    ctx.lineWidth = 1.8;
+    ctx.globalAlpha = 1;
     ctx.beginPath();
     ctx.moveTo(left.x, left.y);
     ctx.lineTo(right.x, right.y);
-    ctx.moveTo(left.x, left.y + 4);
-    ctx.lineTo(right.x, right.y + 4);
+    ctx.lineTo(rightTop.x, rightTop.y);
+    ctx.lineTo(leftTop.x, leftTop.y);
+    ctx.closePath();
+    ctx.moveTo(P(-8, plate + 1.3, 5).x, P(-8, plate + 1.3, 5).y);
+    ctx.lineTo(P(-8, DECK, 3).x, P(-8, DECK, 3).y);
+    ctx.moveTo(P(8, plate + 1.3, 5).x, P(8, plate + 1.3, 5).y);
+    ctx.lineTo(P(8, DECK, 3).x, P(8, DECK, 3).y);
     ctx.stroke();
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 1.35;
     var i;
     for (i = 0; i < 7; i++) {
-      var u = i / 6;
-      var x = left.x + (right.x - left.x) * u;
-      var y = left.y + (right.y - left.y) * u;
+      var x = -15 + i * 5;
+      var topN = P(x, plate, 5);
+      var botN = P(x, 0.45, 5);
       ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, y + 11);
-      ctx.moveTo(x - 3, y + 11);
-      ctx.lineTo(x + 3, y + 11);
+      ctx.moveTo(topN.x, topN.y);
+      ctx.lineTo(botN.x, botN.y);
       ctx.stroke();
     }
     ctx.restore();
@@ -2953,22 +2921,28 @@
 
   function drawSteam(ctx, cam, amount, t, booster) {
     if (amount < 0.04 || !booster) return;
-    var origin = project(xform({ x: 0, y: 0.4, z: 0 }, booster), cam);
+    var origin = project(xform({ x: 0, y: 0.3, z: 0 }, booster), cam);
+    var sway = Math.sin(t * 5) * 3;
+    var top = 7 * amount;
+    var bot = 26 * amount;
+    var h = 34 + amount * 18;
     ctx.save();
     ctx.strokeStyle = INK;
-    ctx.lineCap = "round";
-    var i;
-    for (i = 0; i < 8; i++) {
-      var u = i / 7;
-      var wobble = Math.sin(t * 6 + i) * 2;
-      var half = (5 + u * 16) * amount;
-      ctx.globalAlpha = (1 - u) * 0.75 * amount;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(origin.x - half + wobble, origin.y + 4 + u * 26);
-      ctx.lineTo(origin.x + half + wobble, origin.y + 4 + u * 26);
-      ctx.stroke();
-    }
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = "round";
+    ctx.globalAlpha = 0.9 * amount;
+    ctx.beginPath();
+    ctx.moveTo(origin.x - top, origin.y + 2);
+    ctx.lineTo(origin.x - bot + sway, origin.y + h);
+    ctx.lineTo(origin.x + bot + sway, origin.y + h);
+    ctx.lineTo(origin.x + top, origin.y + 2);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.globalAlpha = 0.45 * amount;
+    ctx.beginPath();
+    ctx.moveTo(origin.x, origin.y + 4);
+    ctx.lineTo(origin.x + sway, origin.y + h - 4);
+    ctx.stroke();
     ctx.restore();
   }
 
