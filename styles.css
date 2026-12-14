@@ -939,7 +939,7 @@ html.cramped .arrow { display: none; }
 html.cramped .whisper {
     left: 0;
     right: 0;
-    bottom: 128px;
+    bottom: 148px;
     width: auto;
     text-align: center;
 }

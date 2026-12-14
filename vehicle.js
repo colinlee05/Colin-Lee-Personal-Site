@@ -18,8 +18,8 @@
     "I once debugged code all night during an LSU game week.",
     "Vexel is a full-stack web app, live in beta.",
     "Summer 2024: administrative assistant, MAC-RE LLC, Metairie.",
-    "Earned: AWS Certified Cloud Practitioner (CLF-C02, Nov 25, 2026), Certified AI-Empowered SAFe Scrum Master (Nov 29, 2026), and Gemini for University Students (Google). Training: AWS Cloud Quest: Cloud Practitioner.",
-    "In progress: CompTIA Network+, ISC2 CISSP, and ISACA CISA.",
+    "Earned: AWS Certified Cloud Practitioner (CLF-C02, Nov 25, 2026), Certified AI-Empowered SAFe Scrum Master (Nov 29, 2026), Gemini for University Students (Google), and CompTIA Network+ (Dec 7, 2026). Training: AWS Cloud Quest: Cloud Practitioner.",
+    "In progress: ISC2 CISSP and ISACA CISA.",
     "Other sites and projects: github.com/colinlee05. LinkedIn: colinlee05."
   ];
 
@@ -2375,16 +2375,13 @@
     var shipA = pose.shipIn == null ? 1 : pose.shipIn;
     drawHorizon(ctx, cam, model);
     if ((ship.plasma || 0) > 0.08) {
+      var belly = project(xform({ x: 0, y: (ship.pivotY || SHIP / 2), z: R }, ship), cam);
       ctx.save();
-      ctx.strokeStyle = "rgba(255, 176, 96, 0.7)";
-      var limbY = model.h * 0.72;
-      ctx.lineWidth = 1.6;
-      ctx.globalAlpha = 0.28;
+      ctx.strokeStyle = "rgba(255, 176, 96, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.45 * ship.plasma;
       ctx.beginPath();
-      ctx.arc(model.w * 0.5, limbY + model.h * 0.9, model.h * 0.9, Math.PI * 1.2, Math.PI * 1.8);
-      ctx.stroke();
-      ctx.lineWidth = 14;
-      ctx.globalAlpha = 0.22;
+      ctx.arc(belly.x, belly.y, 18, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -2463,7 +2460,7 @@
     for (i = 1; i <= steps; i++) ctx.lineTo(lower[i].x, lower[i].y);
     for (i = steps; i >= 0; i--) ctx.lineTo(upper[i].x, upper[i].y);
     ctx.closePath();
-    ctx.fillStyle = SKY;
+    ctx.fillStyle = "rgba(18, 16, 22, 0.45)";
     ctx.globalAlpha = alpha;
     ctx.fill();
     if (strokeIt) {

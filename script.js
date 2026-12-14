@@ -1336,10 +1336,7 @@
     stage.inert = true;
     scrim.hidden = true;
     document.body.style.overflow = "";
-    if (location.hash) {
-      const el = document.getElementById(location.hash.slice(1));
-      if (el) el.scrollIntoView();
-    }
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   }
 
   function enableScene() {
@@ -1508,13 +1505,13 @@
       sayLink("  ", "safe");
       say("  Gemini for University Students (Google)");
       sayLink("  ", "gemini");
+      say("  CompTIA Network+, passed Dec 7, 2026");
       say("Training:");
       say("  AWS Cloud Quest: Cloud Practitioner");
       sayLink("  ", "aws-quest");
       say("Verify on Credly");
       sayLink("  ", "credly");
       say("In progress:");
-      say("  CompTIA Network+");
       say("  ISC2 CISSP");
       say("  ISACA CISA");
       return "";
@@ -1721,6 +1718,8 @@
   }
 
   function ensureTurnstile() {
+    var host = location.hostname;
+    if (host !== "colinlee.me" && host !== "www.colinlee.me") return;
     if (!window.turnstile || turnstileWidget != null) return;
     const box = document.getElementById("turnstile-box");
     if (!box) return;
