@@ -2335,8 +2335,7 @@
       });
     }
     if (pose.steam > 0.04) {
-      drawSteam(ctx, cam, pose.steam, t);
-      drawPadCloud(ctx, cam, pose.steam, t);
+      drawSteam(ctx, cam, pose.steam, t, pose.booster);
     }
     if (pose.shock > 0.04) drawShock(ctx, cam, pose, pose.shock);
     var bPow = pose.booster.plume != null ? pose.booster.plume : pose.booster.thrust;
@@ -2387,15 +2386,6 @@
     }
     clipToGround(ctx, cam, model);
     drawCoast(ctx, model, cam);
-    if (t > 52 && !model.cramped) {
-      drawAnchoredTower(ctx, model, cam, {
-        x: -PAD_APART,
-        alpha: 0.58,
-        chopY: CATCH_Y + (BOOST / 2 - 6.4),
-        open: 0.1,
-        booster: bodyPose(CATCH_X, CATCH_Y, 0, BOOST / 2)
-      });
-    }
     strokeAll(ctx, model.pad, null, cam, 0.85);
     strokeAll(ctx, model.tower2, null, cam, 1);
     var sPow = (ship.plume != null ? ship.plume : ship.thrust) * shipA;
@@ -2959,36 +2949,27 @@
     ctx.restore();
   }
 
-  function drawPadCloud(ctx, cam, amount, t) {
-    var i;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.15;
-    for (i = 0; i < 16; i++) {
-      var phase = fract(hash(i + 80) + t * 0.28);
-      var rise = DECK + 2 + phase * (24 + amount * 18);
-      var spread = 3 + phase * 4;
-      var p = project({ x: (hash(i + 2) - 0.5) * spread, y: rise, z: 1 }, cam);
-      ctx.globalAlpha = (1 - phase) * 0.55 * amount;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 4 + phase * 9 * amount, Math.PI * 1.05, Math.PI * 1.95);
-      ctx.stroke();
-    }
-  }
+  function drawPadCloud() {}
 
-  function drawSteam(ctx, cam, amount, t) {
-    if (amount < 0.04) return;
-    var i;
+  function drawSteam(ctx, cam, amount, t, booster) {
+    if (amount < 0.04 || !booster) return;
+    var origin = project(xform({ x: 0, y: 0.4, z: 0 }, booster), cam);
+    ctx.save();
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.2;
-    for (i = 0; i < 18; i++) {
-      var phase = fract(hash(i + 4) + t * 0.33);
-      var rise = DECK * 0.4 + phase * (26 + amount * 12);
-      var p = project({ x: (hash(i + 8) - 0.5) * 7, y: rise, z: 2 }, cam);
-      ctx.globalAlpha = (1 - phase) * 0.6 * amount;
+    ctx.lineCap = "round";
+    var i;
+    for (i = 0; i < 8; i++) {
+      var u = i / 7;
+      var wobble = Math.sin(t * 6 + i) * 2;
+      var half = (5 + u * 16) * amount;
+      ctx.globalAlpha = (1 - u) * 0.75 * amount;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 3 + phase * 7 * amount, Math.PI, 0);
+      ctx.moveTo(origin.x - half + wobble, origin.y + 4 + u * 26);
+      ctx.lineTo(origin.x + half + wobble, origin.y + 4 + u * 26);
       ctx.stroke();
     }
+    ctx.restore();
   }
 
   function drawCore(ctx, cam, pose, localY, radius, power, nBells) {
