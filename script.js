@@ -861,10 +861,11 @@
   }
 
   function anchorXY(name) {
+    const places = model && model._labels;
+    if (places && places[name]) return places[name];
     const a = geo.anchors[name];
     if (!a) return { x: 0, y: 0 };
-    const ride = RIDES[name] ? shipShift : 0;
-    return { x: a.x, y: a.y + ride };
+    return { x: a.x, y: a.y };
   }
 
   function launchOffset(ms) {
@@ -1023,10 +1024,8 @@
     if (model) Vehicle.paint(ctx, model, now);
     syncLabels();
     syncMission(now);
-    if (!Vehicle.active(model)) {
-      drawScreen(now);
-      drawLeaders();
-    }
+    if (!Vehicle.active(model)) drawScreen(now);
+    if (!html.classList.contains("cramped")) drawLeaders();
 
     if (grain) {
       ctx.save();
@@ -1168,32 +1167,65 @@
 
   function syncLabels() {
     var spots = model && model._labels;
-    var mission = html.classList.contains("mission");
     var cramped = html.classList.contains("cramped");
     var els = document.querySelectorAll(".callouts [data-anchor]");
-    var used = {};
+    var pad = spots && spots._pad != null ? spots._pad : 1;
+    if (cramped) {
+      Array.prototype.forEach.call(els, function (el) {
+        el.style.opacity = pad < 0.05 ? "0" : "";
+      });
+      return;
+    }
+    if (!spots) return;
+    var placed = [];
+    var rightStack = ["experience", "resume", "projects", "skills", "resources"];
+    var rightY = null;
     Array.prototype.forEach.call(els, function (el) {
-      if (!mission || cramped) {
-        el.style.opacity = "";
-        return;
-      }
       var name = el.dataset.anchor;
-      var spot = spots && spots[name];
-      var pad = spots && spots._pad || 0;
-      var n = used[name] || 0;
-      used[name] = n + 1;
+      var spot = spots[name];
       if (!spot || pad < 0.05) {
         el.style.opacity = "0";
         return;
       }
-      var side = el.dataset.side === "left" ? -1 : 1;
-      var x = spot.x + (side < 0 ? -el.offsetWidth - 10 : 12);
-      var y = spot.y - el.offsetHeight * 0.5 + n * (el.offsetHeight + 4);
-      var on = x > 6 && y > 52 && x + el.offsetWidth < view.w - 6 && y + el.offsetHeight < view.h - 24;
-      el.style.left = Math.round(Math.max(6, x)) + "px";
-      el.style.top = Math.round(y) + "px";
-      el.style.opacity = on ? String(Math.min(1, pad)) : "0";
+      var w = el.offsetWidth || 48;
+      var h = el.offsetHeight || 28;
+      var x;
+      var y;
+      if (rightStack.indexOf(idOfCallout(el)) >= 0 && spots.terminal) {
+        x = Math.min(view.w - w - 16, spots.terminal.x + 36);
+        if (rightY == null) rightY = Math.max(72, spots.terminal.y - (h + 8) * rightStack.length);
+        y = rightY;
+        rightY += h + 8;
+      } else if (name === "dish") {
+        x = spot.x - w - 6;
+        y = spot.y - h - 36;
+      } else {
+        x = spot.x - w / 2;
+        y = spot.y - h - 16;
+      }
+      x = Math.max(8, Math.min(view.w - w - 8, x));
+      y = Math.max(64, Math.min(view.h - h - 20, y));
+      var box = { x: x, y: y, w: w, h: h };
+      var guard = 0;
+      while (guard < 12) {
+        var hit = false;
+        for (var i = 0; i < placed.length; i++) {
+          var o = placed[i];
+          if (box.x < o.x + o.w + 8 && box.x + box.w + 8 > o.x && box.y < o.y + o.h + 6 && box.y + box.h + 6 > o.y) {
+            box.y = o.y - box.h - 8;
+            hit = true;
+          }
+        }
+        if (!hit) break;
+        guard++;
+      }
+      box.y = Math.max(64, box.y);
+      placed.push(box);
+      el.style.left = Math.round(box.x) + "px";
+      el.style.top = Math.round(box.y) + "px";
+      el.style.opacity = String(Math.min(1, pad));
     });
+    measureJoints();
   }
 
   function syncMission(now) {
