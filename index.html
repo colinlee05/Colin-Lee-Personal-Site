@@ -18,23 +18,20 @@
 
     <title>Colin Lee</title>
     <link rel="icon" href="favicon.png" type="image/png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script>document.documentElement.classList.add("scene");</script>
 </head>
 <body>
     <a class="skip" href="#content">Skip to content</a>
 
     <p class="sr-only" id="scene-desc">
-        Night pad. A stippled Starship stands on its launch tower under a charcoal sky.
-        The labels around the vehicle open each part of this site. A terminal at the pad can answer short questions.
+        Night plate. A line drawing of Starship on the orbital launch mount beside the Mechazilla tower.
+        Along the horizon: a New Orleans house, Tiger Stadium, and the LSU Memorial Tower.
+        The labels open each part of this site. Choose the vehicle to play a short mission, or the computer to type a command.
     </p>
 
     <div class="stage" id="stage">
-        <canvas id="sky" aria-hidden="true"></canvas>
+        <svg id="scene" aria-hidden="true"></svg>
 
         <header class="top">
             <a class="brand" href="#about">
@@ -42,6 +39,7 @@
                 <span>
                     <span class="brand-name">Colin Lee</span>
                     <span class="brand-sub">LSU senior · cyber risk</span>
+                    <span class="brand-sky"><span class="live-dot" aria-hidden="true"></span>Sky over Baton Rouge, live</span>
                 </span>
             </a>
             <div class="top-actions">
@@ -86,6 +84,7 @@
         </div>
 
         <p class="legal"><a href="resume.pdf" target="_blank" rel="noopener noreferrer">resume.pdf</a> · © 2025–2026 Colin Lee</p>
+        <p id="flight-note" class="flight-note">Starlink Aviation · 35,000 ft</p>
 
     </div>
 
@@ -162,7 +161,7 @@
 
         <section id="about">
             <h2>About Me</h2>
-            <img src="colin-photo.jpg" alt="Colin Lee" class="portrait" width="180" height="180" fetchpriority="high">
+            <img src="colin-photo.jpg" alt="Colin Lee" class="portrait" width="180" height="180" loading="lazy" decoding="async">
             <p class="status-chip">
                 <span class="status-dot" aria-hidden="true"></span>
                 <span>Currently: LSU Senior · Cyber Risk focus</span>
@@ -185,7 +184,7 @@
         <section id="education">
             <h2>Education</h2>
             <p class="org">
-                <a href="https://lsu.edu" target="_blank" rel="noopener noreferrer"><img src="lsu-logo.png" alt="LSU" class="lsu-mark" width="46" height="28"></a>
+                <a href="https://lsu.edu" target="_blank" rel="noopener noreferrer"><img src="lsu-logo.png" alt="LSU" class="lsu-mark" width="46" height="28" loading="lazy" decoding="async"></a>
                 Louisiana State University
             </p>
             <p><strong>Expected Graduation: Spring 2027 | GPA: 3.8</strong></p>
@@ -449,7 +448,7 @@
                 <div class="github-link">
                     <p>All of my source code for all projects can be found at my GitHub.</p>
                     <a href="https://github.com/colinlee05" class="github-button" target="_blank" rel="noopener noreferrer">
-                        <img src="github-logo.png" alt="" class="github-icon" width="24" height="24">
+                        <img src="github-logo.png" alt="" class="github-icon" width="24" height="24" loading="lazy" decoding="async">
                         <span>View on GitHub</span>
                     </a>
                 </div>
@@ -461,37 +460,37 @@
             <ul class="link-list">
                 <li>
                     <a href="https://www.cybrary.it/" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="cybrary-logo.png" alt=""></span>
+                        <span class="logo-chip"><img src="cybrary-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
                         <span>Cybrary - Free cybersecurity courses for Cyber Risk studies.</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://docs.microsoft.com/en-us/office/vba/api/overview/" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="vba-logo.png" alt=""></span>
+                        <span class="logo-chip"><img src="vba-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
                         <span>VBA Docs - Excel automation reference.</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://www.w3schools.com/java/" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="w3schools-logo.png" alt=""></span>
+                        <span class="logo-chip"><img src="w3schools-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
                         <span>W3Schools Java - Java learning resource.</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://owasp.org/" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="owasp-logo.png" alt=""></span>
+                        <span class="logo-chip"><img src="owasp-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
                         <span>OWASP - Open Web Application Security Project for cybersecurity best practices.</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://www.coursera.org/professional-certificates/google-cybersecurity" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="google-logo.png" alt=""></span>
+                        <span class="logo-chip"><img src="google-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
                         <span>Coursera/Google Cybersecurity Certificate - Affordable entry-level cert.</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://www.lsu.edu/business/accounting/cia.php" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="lsu-cia-logo.png" alt=""></span>
+                        <span class="logo-chip"><img src="lsu-cia-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
                         <span>LSU Center for Internal Auditing &amp; Cybersecurity - University resources.</span>
                     </a>
                 </li>
@@ -503,13 +502,13 @@
             <ul class="link-list">
                 <li>
                     <a href="https://twitter.com/colinlee05" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip logo-chip-dark"><img src="x-icon.png" alt=""></span>
+                        <span class="logo-chip logo-chip-dark"><img src="x-icon.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
                         <span>X: @colinlee05</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://instagram.com/colinlee.05" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="instagram-icon.png" alt=""></span>
+                        <span class="logo-chip"><img src="instagram-icon.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
                         <span>Instagram: @colinlee.05</span>
                     </a>
                 </li>
@@ -565,7 +564,7 @@
             <li>Through max-Q to MECO. Hot staging: the ship lights while it is still attached, then pulls away through the vented ring.</li>
             <li>The booster flips, boosts back, and is caught by the chopsticks.</li>
             <li>On orbit the payload door opens. Satellites slide out one at a time and unfold into the notes below, taken from this site.</li>
-            <li>Deorbit burn, plasma on the heat shield, belly-flop, flip, landing burn, and a catch on a second tower. Then the view returns to the pad.</li>
+            <li>Deorbit, belly-flop, flip, and a catch in the same chopsticks. The view then settles back on the pad.</li>
         </ol>
         <ul class="fact-list">
             <li>LSU senior. Information Systems and Analytics, cyber risk focus, computer science minor. Geaux Tigers.</li>
@@ -581,10 +580,7 @@
         </ul>
         <button type="button" class="ghost" id="summary-close">close</button>
     </div>
-    <script src="sky.js" defer></script>
-    <script src="coastline.js" defer></script>
-    <script src="traces.js" defer></script>
-    <script src="vehicle.js" defer></script>
-    <script src="script.js" defer></script>
+    <script src="ink.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>

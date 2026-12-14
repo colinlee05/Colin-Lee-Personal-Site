@@ -1,0 +1,1100 @@
+/* Scene behavior. The plate is drawn by ink.js; this file only places chrome,
+   flies the same vehicle by transform, and keeps the existing site interactions. */
+(function () {
+  var html = document.documentElement;
+  var svg = document.getElementById("scene");
+  var stage = document.getElementById("stage");
+  var dossier = document.getElementById("content");
+  var scrim = document.getElementById("scrim");
+  var kicker = document.getElementById("sheet-kicker");
+  var live = document.getElementById("live");
+  var term = document.getElementById("term");
+  var termLog = document.getElementById("term-log");
+  var termForm = document.getElementById("term-form");
+  var termIn = document.getElementById("term-in");
+  var shipHot = document.getElementById("ship-hot");
+  var termHot = document.getElementById("term-hot");
+  var header = document.querySelector(".top");
+  var whisper = document.querySelector(".whisper");
+  var legal = document.querySelector(".legal");
+  var flightNote = document.getElementById("flight-note");
+  var caption = document.getElementById("mission-caption");
+  var callouts = document.querySelector(".callouts");
+
+  var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var reduce = motionQuery.matches;
+  motionQuery.addEventListener("change", function () { reduce = motionQuery.matches; });
+
+  var KICK = {
+    index: "index", about: "me", education: "education", certifications: "certifications",
+    projects: "projects", skills: "skills", experience: "experience",
+    "blog-updates": "updates", publications: "publications", resources: "resources",
+    social: "social", contact: "contact"
+  };
+  var TARGET = {
+    about: ["house"], education: ["stadium"], certifications: ["memorial", "badges"],
+    contact: ["dish"], experience: ["computer"], resume: ["computer"],
+    projects: ["computer"], skills: ["computer"], resources: ["computer"],
+    "blog-updates": ["ship"]
+  };
+  var STACK = ["experience", "resume", "projects", "skills", "resources"];
+  var BEATS = [
+    [0, "Ship quick-disconnect swinging clear."],
+    [1.15, "Liftoff."],
+    [3.8, "Hot staging."],
+    [5.3, "Booster boostback."],
+    [7.7, "Chopsticks closing on the booster."],
+    [8.4, "Booster caught."],
+    [10.6, "Ship on orbit."],
+    [12.8, "Starlink deploy."],
+    [15.2, "Downlink to the house and the airliner."],
+    [17.6, "Reentry. Belly flop."],
+    [21.6, "Flip."],
+    [24.2, "Landing burn."],
+    [26.1, "Ship caught."],
+    [27.4, "Back on the pad."]
+  ];
+  var A0 = -0.9;
+  var A1 = -3.05;
+  var FILM = 28;
+
+  var M = null;
+  var mode = "idle";
+  var raf = 0;
+  var t0 = 0;
+  var held = 0;
+  var current = null;
+  var resetFrom = null;
+  var resetT0 = 0;
+  var resetDur = 900;
+  var lastBeat = "";
+  var linkLen = {};
+  var turnstileWidget = null;
+  var lastFocus = null;
+  var mobile = false;
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function sample(t, list, ease) {
+    if (t <= list[0][0]) return list[0][1];
+    var last = list[list.length - 1];
+    if (t >= last[0]) return last[1];
+    for (var i = 0; i < list.length - 1; i++) {
+      var a = list[i], b = list[i + 1];
+      if (t >= a[0] && t <= b[0]) {
+        var u = (t - a[0]) / (b[0] - a[0] || 1);
+        return lerp(a[1], b[1], ease ? smooth(u) : u);
+      }
+    }
+    return last[1];
+  }
+  function keys(t, list) { return sample(t, list, true); }
+  function lin(t, list) { return sample(t, list, false); }
+  function byId(id) { return svg.getElementById(id); }
+
+  function ellipseState(a) {
+    var e = M.earth;
+    var x = e.x + Math.cos(a) * e.orbitRx;
+    var y = e.y + Math.sin(a) * e.orbitRy;
+    var dx = -Math.sin(a) * e.orbitRx;
+    var dy = Math.cos(a) * e.orbitRy;
+    return { x: x, y: y, rot: Math.atan2(dx, -dy) * 180 / Math.PI };
+  }
+
+  function catchBounce(t, t0) {
+    var u = (t - t0) / 0.48;
+    if (u < 0 || u > 1) return 0;
+    return Math.sin(u * Math.PI) * Math.exp(-2.3 * u) * (M.mobile ? 7 : 12);
+  }
+
+  function poseAt(t) {
+    t = clamp(t, 0, FILM);
+    var m = M;
+    var cx = m.rocketCx;
+    var up = keys(t, [[0, 0], [0.4, 0], [1.2, -42], [2.5, -68], [3.75, -84]]);
+    var sepShip = m.restShipY - 84;
+    var sepBoost = m.restBoostY - 84;
+    var e0 = ellipseState(A0);
+    var p = {
+      shipX: cx, shipY: m.restShipY + up, shipRot: 0, shipScale: 1,
+      boostX: cx, boostY: m.restBoostY + up, boostRot: 0,
+      carriageY: m.carriageRest, armGap: m.gapOpen, armReach: 0.5,
+      qd: m.qdRest, plumeS: 0, plumeB: 0, deluge: 0,
+      earth: 0, earthScale: 0.62, door: 0, link: 0, satT: 0, satOp: 0
+    };
+    if (t > 3.75) {
+      p.boostX = lin(t, [[3.75, cx], [5.2, cx + (m.mobile ? 16 : 28)], [6.5, cx + (m.mobile ? 34 : 52)], [7.35, cx + 6], [8.1, cx]]);
+      p.boostY = lin(t, [[3.75, sepBoost], [5.2, sepBoost - 8], [6.45, m.catchBoostY - (m.mobile ? 36 : 64)], [7.45, m.catchBoostY - 16], [8.1, m.catchBoostY]]);
+      p.boostRot = lin(t, [[3.75, 0], [5.15, 28], [6.35, 150], [7.35, 292], [8.1, 360]]);
+    }
+    if (t <= 3.75) {
+      /* stacked */
+    } else if (t <= 5.2) {
+      var u = smooth((t - 3.75) / 1.45);
+      p.shipX = cx;
+      p.shipY = lerp(sepShip, sepShip - (m.mobile ? 46 : 78), u);
+      p.shipScale = 1;
+      p.shipRot = 0;
+    } else if (t < 10.45) {
+      var u2 = smooth((t - 5.2) / 5.25);
+      var pulled = sepShip - (m.mobile ? 46 : 78);
+      p.shipX = lerp(cx, e0.x, u2);
+      p.shipY = lerp(pulled, e0.y, u2);
+      p.shipRot = lerp(0, e0.rot, u2);
+      p.shipScale = lerp(1, m.mobile ? 0.5 : 0.46, u2);
+    } else if (t <= 16.5) {
+      var u3 = smooth((t - 10.45) / 6.05);
+      var es = ellipseState(A0 + (A1 - A0) * u3);
+      p.shipX = es.x;
+      p.shipY = es.y;
+      p.shipRot = es.rot;
+      p.shipScale = m.mobile ? 0.5 : 0.44;
+    } else {
+      var exit = ellipseState(A1);
+      var bellyX = cx + (m.mobile ? 8 : 16);
+      var bellyY = m.towerTop + (m.mobile ? 18 : 30);
+      var midY = (bellyY + m.caughtShipY) * 0.5;
+      if (t <= 20.4) {
+        var u4 = smooth((t - 16.5) / 3.9);
+        p.shipX = lerp(exit.x, bellyX, u4);
+        p.shipY = lerp(exit.y, bellyY, u4);
+        p.shipRot = lerp(exit.rot, 90, u4);
+        p.shipScale = lerp(m.mobile ? 0.5 : 0.44, 1, u4);
+      } else if (t <= 23.3) {
+        var u5 = smooth((t - 20.4) / 2.9);
+        p.shipX = lerp(bellyX, cx, u5);
+        p.shipY = lerp(bellyY, midY, u5);
+        p.shipRot = 90;
+        p.shipScale = 1;
+      } else {
+        var u6 = smooth((t - 23.3) / 2.5);
+        p.shipX = cx;
+        p.shipY = lerp(midY, m.caughtShipY, u6);
+        p.shipRot = lerp(90, 0, u6);
+        p.shipScale = 1;
+      }
+    }
+
+    p.carriageY = keys(t, [
+      [0, m.carriageRest], [6.5, m.carriageRest],
+      [7.9, m.catchBoostY - m.boostH / 2 + m.pinBoost],
+      [8.7, m.catchBoostY - m.boostH / 2 + m.pinBoost],
+      [11.35, m.restBoostY - m.boostH / 2 + m.pinBoost],
+      [13.1, m.shipCatchCarriage], [28, m.shipCatchCarriage]
+    ]);
+    p.armGap = keys(t, [
+      [0, m.gapOpen], [7.35, m.gapOpen], [8.15, m.gapClosed],
+      [10.6, m.gapClosed], [11.3, m.gapOpen], [24.4, m.gapOpen],
+      [25.7, m.gapClosed], [28, m.gapClosed]
+    ]);
+    p.armReach = keys(t, [
+      [0, 0.5], [7.2, 0.5], [8.05, 1], [10.55, 1],
+      [11.25, 0.5], [24.3, 0.5], [25.55, 1], [28, 1]
+    ]);
+    if (t >= 8.1 && t < 11.4) {
+      var bounce = catchBounce(t, 8.35);
+      p.carriageY += bounce;
+      p.boostX = cx;
+      p.boostRot = 0;
+      p.boostY = p.carriageY + m.boostH / 2 - m.pinBoost;
+    } else if (t >= 11.4) {
+      p.boostX = cx;
+      p.boostY = m.restBoostY;
+      p.boostRot = 0;
+    }
+    if (t >= 25.85) {
+      var bounce2 = catchBounce(t, 26.05);
+      p.shipX = cx;
+      p.shipY = m.caughtShipY + bounce2;
+      p.shipRot = 0;
+      p.shipScale = 1;
+      p.carriageY = m.shipCatchCarriage + bounce2;
+      p.armGap = m.gapClosed;
+    }
+
+    p.qd = keys(t, [[0, m.qdRest], [0.12, m.qdRest], [0.85, m.qdRest - 70], [28, m.qdRest - 70]]);
+    p.plumeB = keys(t, [[0, 0], [0.35, 0], [0.95, 1], [3.45, 0.85], [4.15, 0], [5.55, 0], [6.05, 0.8], [7.05, 0.15], [7.45, 0.85], [8.2, 0.3], [8.65, 0], [28, 0]]);
+    p.plumeS = keys(t, [[0, 0], [3.55, 0], [4.15, 1], [6.4, 0.4], [8.6, 0], [20.2, 0], [21.4, 0.45], [23.6, 0.95], [25.6, 0.55], [26.25, 0], [28, 0]]);
+    p.deluge = keys(t, [[0, 0], [0.4, 0], [0.95, 1], [2.7, 0.8], [3.55, 0], [28, 0]]);
+    p.earth = keys(t, [[0, 0], [9.5, 0], [11.15, 1], [16.4, 1], [18.3, 0], [28, 0]]);
+    p.earthScale = keys(t, [[0, 0.6], [9.5, 0.6], [11.15, 1], [16.4, 1], [18.3, 0.6], [28, 0.6]]);
+    p.door = keys(t, [[0, 0], [12.5, 0], [13.25, 1], [15.4, 1], [16.15, 0], [28, 0]]);
+    p.satT = keys(t, [[0, 0], [12.7, 0], [15.5, 1], [28, 1]]);
+    p.satOp = keys(t, [[0, 0], [12.7, 0], [13.3, 1], [16.7, 1], [18.15, 0], [28, 0]]);
+    p.link = keys(t, [[0, 0], [15.05, 0], [16.05, 1], [17.45, 1], [18.25, 0], [28, 0]]);
+    p.t = t;
+    return p;
+  }
+
+  function doorWorld(p) {
+    var lx = M.rocketW * 0.22;
+    var ly = M.shipH * 0.04;
+    var r = p.shipRot * Math.PI / 180;
+    return {
+      x: p.shipX + (lx * Math.cos(r) - ly * Math.sin(r)) * p.shipScale,
+      y: p.shipY + (lx * Math.sin(r) + ly * Math.cos(r)) * p.shipScale
+    };
+  }
+
+  function apply(p) {
+    current = p;
+    var ship = byId("ship");
+    var boost = byId("booster");
+    if (!ship || !boost) return;
+    ship.setAttribute("transform", "translate(" + p.shipX + " " + p.shipY + ") rotate(" + p.shipRot + ") scale(" + p.shipScale + ")");
+    boost.setAttribute("transform", "translate(" + p.boostX + " " + p.boostY + ") rotate(" + p.boostRot + ")");
+    var ps = byId("plume-ship");
+    var pb = byId("plume-boost");
+    ps.setAttribute("transform", "translate(0 " + ps.getAttribute("data-y") + ") scale(1 " + (0.3 + p.plumeS) + ")");
+    pb.setAttribute("transform", "translate(0 " + pb.getAttribute("data-y") + ") scale(1 " + (0.3 + p.plumeB) + ")");
+    ps.setAttribute("opacity", p.plumeS < 0.04 ? "0" : String(Math.min(1, p.plumeS)));
+    pb.setAttribute("opacity", p.plumeB < 0.04 ? "0" : String(Math.min(1, p.plumeB)));
+    var pull = (1 - p.armReach) * M.armLen * 0.66;
+    byId("arm-far").setAttribute("transform", "translate(" + (M.armAnchor + M.towerDepth * 0.85 - pull) + " " + (p.carriageY - p.armGap) + ")");
+    byId("arm-near").setAttribute("transform", "translate(" + (M.armAnchor - pull) + " " + (p.carriageY + p.armGap) + ")");
+    byId("collar").setAttribute("transform", "translate(0 " + p.carriageY + ")");
+    var qd = byId("qd");
+    qd.setAttribute("transform", "translate(" + qd.getAttribute("data-hx") + " " + qd.getAttribute("data-hy") + ") rotate(" + p.qd + ")");
+    var earth = byId("earth");
+    earth.setAttribute("transform", "translate(" + M.earth.x + " " + M.earth.y + ") scale(" + p.earthScale + ")");
+    earth.setAttribute("opacity", String(p.earth));
+    byId("deluge").setAttribute("opacity", p.deluge < 0.04 ? "0" : String(p.deluge));
+    var door = byId("door");
+    door.setAttribute("transform", "translate(" + door.getAttribute("data-x") + " " + door.getAttribute("data-y") + ") rotate(" + (-68 * p.door) + ")");
+    var origin = doorWorld(p);
+    var sats = svg.querySelectorAll("#sats > g");
+    for (var i = 0; i < sats.length; i++) {
+      var slot = M.satSlots[i];
+      var lag = i * 0.16;
+      var u = clamp((p.satT - lag) / (1 - 0.16 * 3), 0, 1);
+      var e = smooth(u);
+      var x = lerp(origin.x, slot.x, e);
+      var y = lerp(origin.y, slot.y, e);
+      sats[i].setAttribute("transform", "translate(" + x + " " + y + ")");
+      sats[i].setAttribute("opacity", String(p.satOp * Math.min(1, u * 5)));
+      var fold = 68 * (1 - smooth(clamp((u - 0.42) / 0.45, 0, 1)));
+      var wings = sats[i].querySelectorAll(".wing");
+      if (wings[0]) wings[0].setAttribute("transform", "rotate(" + fold + ")");
+      if (wings[1]) wings[1].setAttribute("transform", "rotate(" + (-fold) + ")");
+    }
+    var links = byId("links");
+    links.setAttribute("opacity", String(p.link));
+    ["link-home", "link-jet"].forEach(function (id) {
+      var node = byId(id);
+      if (!node) return;
+      if (!linkLen[id]) linkLen[id] = node.getTotalLength();
+      node.style.strokeDasharray = String(linkLen[id]);
+      node.style.strokeDashoffset = String(linkLen[id] * (1 - p.link));
+    });
+    var beat = "";
+    for (var b = 0; b < BEATS.length; b++) if (p.t >= BEATS[b][0]) beat = BEATS[b][1];
+    if (caption && html.classList.contains("mission") && beat !== lastBeat) {
+      lastBeat = beat;
+      caption.hidden = false;
+      caption.textContent = beat;
+      live.textContent = beat;
+    }
+  }
+
+  function loop(now) {
+    if (mode === "idle") return;
+    if (mode === "run") {
+      var t = held + (now - t0) / 1000;
+      if (t >= FILM) {
+        resetFrom = poseAt(FILM);
+        resetT0 = now;
+        resetDur = reduce ? 0 : 980;
+        mode = "reset";
+      } else {
+        apply(poseAt(t));
+      }
+    }
+    if (mode === "reset") {
+      var u = resetDur <= 0 ? 1 : clamp((now - resetT0) / resetDur, 0, 1);
+      apply(mixPose(resetFrom, poseAt(0), smooth(u)));
+      if (u >= 1) finish();
+    }
+    if (mode !== "idle") raf = requestAnimationFrame(loop);
+  }
+
+  function mixPose(a, b, u) {
+    var o = {};
+    for (var k in a) o[k] = typeof a[k] === "number" ? lerp(a[k], b[k], u) : a[k];
+    return o;
+  }
+
+  function finish() {
+    mode = "idle";
+    held = 0;
+    lastBeat = "";
+    html.classList.remove("mission");
+    apply(poseAt(0));
+    var skip = document.getElementById("skip-mission");
+    if (skip) skip.hidden = true;
+    if (caption) { caption.hidden = true; caption.textContent = ""; }
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function ignite() {
+    if (reduce) {
+      var summary = document.getElementById("mission-summary");
+      summary.hidden = false;
+      live.textContent = "Mission held still. Notes are on screen.";
+      document.getElementById("summary-close").focus();
+      return;
+    }
+    if (mode === "run") return;
+    if (mode === "reset") finish();
+    mode = "run";
+    held = 0;
+    t0 = performance.now();
+    lastBeat = "";
+    html.classList.add("mission");
+    document.getElementById("skip-mission").hidden = false;
+    caption.hidden = false;
+    live.textContent = "Mission running. Escape or skip mission ends it.";
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function endMission() {
+    if (mode === "idle") return;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    finish();
+  }
+
+  function running() { return mode === "run" || mode === "reset"; }
+
+  /* ---------- layout ---------- */
+
+  function vbToClient(x, y) {
+    var pt = svg.createSVGPoint();
+    pt.x = x;
+    pt.y = y;
+    var ctm = svg.getScreenCTM();
+    if (!ctm) return { x: x, y: y };
+    return pt.matrixTransform(ctm);
+  }
+
+  function placeFixed(elm, x, y, w, h) {
+    var a = vbToClient(x, y);
+    var b = vbToClient(x + w, y + h);
+    elm.style.left = a.x + "px";
+    elm.style.top = a.y + "px";
+    elm.style.width = Math.max(4, b.x - a.x) + "px";
+    elm.style.height = Math.max(4, b.y - a.y) + "px";
+  }
+
+  function clearLeaders() {
+    var g = byId("leaders");
+    if (g) while (g.firstChild) g.removeChild(g.firstChild);
+  }
+
+  function leader(x1, y1, x2, y2, id) {
+    var g = byId("leaders");
+    if (!g) return;
+    var d = "M" + x1.toFixed(1) + " " + y1.toFixed(1) + "L" + x2.toFixed(1) + " " + y2.toFixed(1);
+    var node = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    node.setAttribute("d", d);
+    if (id) node.setAttribute("data-for", id);
+    g.appendChild(node);
+    var dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("cx", x1.toFixed(1));
+    dot.setAttribute("cy", y1.toFixed(1));
+    dot.setAttribute("r", M.mobile ? "1.6" : "2.1");
+    dot.setAttribute("fill", "currentColor");
+    dot.setAttribute("stroke", "none");
+    if (id) dot.setAttribute("data-for", id);
+    g.appendChild(dot);
+  }
+
+  function placeLabel(el, x, y, side) {
+    var p = vbToClient(x, y);
+    var w = el.offsetWidth || 48;
+    var h = el.offsetHeight || 32;
+    el.style.right = "auto";
+    el.style.left = (side === "left" ? p.x - w : p.x) + "px";
+    el.style.top = (p.y - h / 2) + "px";
+  }
+
+  function layoutLabels() {
+    var els = callouts.querySelectorAll("[data-anchor]");
+    clearLeaders();
+    if (mobile) {
+      Array.prototype.forEach.call(els, function (el) {
+        el.style.left = "";
+        el.style.top = "";
+        el.style.right = "";
+      });
+      return;
+    }
+    var g = M.ground;
+    var singles = [
+      { id: "about", side: "left", x: M.house.x + 78, y: g - M.house.h - 26, ax: M.house.x + 36, ay: g - M.house.h * 0.5 },
+      { id: "contact", side: "left", x: M.dish.x + 4, y: g - M.house.h - 64, ax: M.dish.x, ay: M.dish.y },
+      { id: "education", side: "left", x: M.stadium.x + M.stadium.w * 0.55, y: g - M.stadium.h - 18, ax: M.stadium.x + M.stadium.w * 0.24, ay: g - M.stadium.h * 0.7 },
+      { id: "certifications", side: "right", x: M.memorial.x + M.memorial.w + 12, y: g - M.memorial.h * 0.62, ax: M.memorial.x + M.memorial.w * 0.5, ay: g - M.memorial.h * 0.52 },
+      { id: "blog-updates", side: "right", x: M.rocketCx + M.rocketW * 1.15, y: M.restShipY - M.shipH * 0.38, ax: M.rocketCx + 2, ay: M.restShipY - M.shipH * 0.2 }
+    ];
+    var by = {};
+    Array.prototype.forEach.call(els, function (el) { by[el.dataset.open || "resume"] = el; });
+    singles.forEach(function (spec) {
+      var el = by[spec.id];
+      if (!el) return;
+      placeLabel(el, spec.x, spec.y, spec.side);
+      leader(spec.ax, spec.ay, spec.x, spec.y, spec.id);
+    });
+    var colX = M.computer.x - 10;
+    var y = g - M.computer.h - 18 - STACK.length * 36;
+    if (y < 150) y = 150;
+    var spineX = colX + 6;
+    var topY = y;
+    var first = true;
+    STACK.forEach(function (id) {
+      var el = by[id];
+      if (!el) return;
+      placeLabel(el, colX, y, "left");
+      leader(colX + 2, y, spineX + 10, y, id);
+      if (first) {
+        leader(M.computer.x + 8, g - M.computer.h * 0.72, spineX + 10, y, id);
+        first = false;
+      }
+      y += (el.offsetHeight || 32) + 4;
+    });
+    if (STACK.length) leader(spineX + 10, topY, spineX + 10, y - 4, "experience");
+  }
+
+  function layoutChrome() {
+    var a = vbToClient(16, 14);
+    var b = vbToClient(M.w - 16, 14);
+    header.style.left = a.x + "px";
+    header.style.top = a.y + "px";
+    header.style.width = Math.max(120, b.x - a.x) + "px";
+    var foot = vbToClient(20, M.h - 16);
+    legal.style.left = foot.x + "px";
+    legal.style.top = foot.y + "px";
+    legal.style.bottom = "auto";
+    whisper.style.top = "auto";
+    if (M.mobile) {
+      var mid = vbToClient(M.w / 2, M.dockY - 8);
+      var ww = Math.min(340, b.x - a.x - 12);
+      whisper.style.width = ww + "px";
+      whisper.style.left = (mid.x - ww / 2) + "px";
+      whisper.style.right = "auto";
+      whisper.style.bottom = (window.innerHeight - mid.y) + "px";
+    } else {
+      var wr = vbToClient(M.w - 22, M.h - 18);
+      whisper.style.left = "auto";
+      whisper.style.width = "";
+      whisper.style.right = (window.innerWidth - wr.x) + "px";
+      whisper.style.bottom = (window.innerHeight - wr.y) + "px";
+    }
+    var jet = vbToClient(M.jet.x, M.jet.y + M.jet.h + 2);
+    flightNote.style.left = jet.x + "px";
+    flightNote.style.top = jet.y + "px";
+    flightNote.style.maxWidth = (M.mobile ? 148 : 250) + "px";
+    var cap = vbToClient(M.mobile ? 12 : 18, M.mobile ? 176 : 86);
+    caption.style.left = cap.x + "px";
+    caption.style.top = cap.y + "px";
+    if (mobile) {
+      var d0 = vbToClient(8, M.dockY);
+      var d1 = vbToClient(M.w - 8, M.h - 6);
+      callouts.style.left = d0.x + "px";
+      callouts.style.top = d0.y + "px";
+      callouts.style.width = Math.max(80, d1.x - d0.x) + "px";
+      callouts.style.height = Math.max(80, d1.y - d0.y) + "px";
+    } else {
+      callouts.style.left = "";
+      callouts.style.top = "";
+      callouts.style.width = "";
+      callouts.style.height = "";
+    }
+    var nose = M.restShipY - M.shipH / 2;
+    var tail = M.restBoostY + M.boostH / 2;
+    placeFixed(shipHot, M.rocketCx - M.rocketW * 0.9, nose, M.rocketW * 1.8, tail - nose);
+    placeFixed(termHot, M.computer.x - 4, M.ground - M.computer.h - 4, M.computer.w + 8, M.computer.h + 8);
+    layoutLabels();
+  }
+
+  function rebuild() {
+    mobile = window.innerWidth < 860 || window.innerHeight > window.innerWidth * 1.08;
+    html.classList.toggle("mobile", mobile);
+    var elapsed = null;
+    if (mode === "run") elapsed = held + (performance.now() - t0) / 1000;
+    M = window.Ink.build(svg, mobile);
+    linkLen = {};
+    apply(poseAt(elapsed == null ? 0 : elapsed));
+    layoutChrome();
+    html.classList.add("ready");
+  }
+
+  function highlight(id) {
+    svg.querySelectorAll(".lit").forEach(function (n) { n.classList.remove("lit"); });
+    var names = TARGET[id] || [];
+    names.forEach(function (name) {
+      var node = byId(name);
+      if (node) node.classList.add("lit");
+    });
+    svg.querySelectorAll("#leaders [data-for]").forEach(function (n) {
+      if (n.getAttribute("data-for") === id || (TARGET[id] && n.getAttribute("data-for") === id)) n.classList.add("lit");
+    });
+  }
+
+  /* ---------- panels ---------- */
+
+  function sceneOn() { return html.classList.contains("scene"); }
+
+  function markCurrent(id) {
+    document.querySelectorAll(".callouts [data-open], .crumbs a").forEach(function (el) {
+      var href = el.getAttribute("href");
+      var open = el.dataset.open;
+      var match = open === id || href === "#" + id;
+      if (match) el.setAttribute("aria-current", "true");
+      else el.removeAttribute("aria-current");
+    });
+    if (kicker) kicker.textContent = KICK[id] || id || "index";
+  }
+
+  function openPanel(id, opts) {
+    if (id === "why-rocket") id = "about";
+    opts = opts || {};
+    var section = document.getElementById(id);
+    if (!section || !sceneOn()) return;
+    closeTerm(false);
+    if (running()) endMission();
+    dossier.querySelectorAll("section").forEach(function (s) { s.classList.remove("on"); });
+    section.classList.add("on");
+    markCurrent(id);
+    html.classList.add("panel-open");
+    dossier.inert = false;
+    dossier.setAttribute("aria-hidden", "false");
+    stage.inert = true;
+    scrim.hidden = false;
+    dossier.scrollTop = 0;
+    if (!opts.silent && location.hash !== "#" + id) history.replaceState({ panel: id }, "", "#" + id);
+    if (id === "contact") ensureTurnstile();
+    if (!opts.silent) document.getElementById("sheet-close").focus();
+  }
+
+  function reallyClose() {
+    html.classList.remove("panel-open");
+    dossier.inert = sceneOn();
+    dossier.setAttribute("aria-hidden", sceneOn() ? "true" : "false");
+    stage.inert = false;
+    scrim.hidden = true;
+    markCurrent(null);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function closePanel() {
+    if (!html.classList.contains("panel-open")) return;
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    reallyClose();
+  }
+
+  window.addEventListener("popstate", function () {
+    if (!sceneOn()) return;
+    var id = location.hash.slice(1);
+    if (id && document.getElementById(id)) openPanel(id, { silent: true });
+    else reallyClose();
+  });
+
+  function enableText() {
+    closeTerm(false);
+    if (running()) endMission();
+    html.classList.remove("scene", "panel-open", "ready", "mission");
+    dossier.inert = false;
+    dossier.setAttribute("aria-hidden", "false");
+    stage.inert = true;
+    scrim.hidden = true;
+    document.body.style.overflow = "";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    ensureTurnstile();
+  }
+
+  function enableScene() {
+    html.classList.add("scene");
+    stage.inert = false;
+    dossier.inert = true;
+    var id = location.hash.slice(1);
+    rebuild();
+    if (id && document.getElementById(id)) openPanel(id, { silent: true });
+    else reallyClose();
+  }
+
+  document.getElementById("text-toggle").addEventListener("click", enableText);
+  document.getElementById("pad-toggle").addEventListener("click", enableScene);
+  document.getElementById("index-btn").addEventListener("click", function () {
+    lastFocus = document.getElementById("index-btn");
+    openPanel("index");
+  });
+  document.getElementById("sheet-close").addEventListener("click", closePanel);
+  scrim.addEventListener("click", closePanel);
+  document.querySelectorAll(".callouts [data-open]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      lastFocus = btn;
+      openPanel(btn.dataset.open);
+    });
+    btn.addEventListener("pointerenter", function () { highlight(btn.dataset.open); });
+    btn.addEventListener("pointerleave", function () { highlight(null); });
+    btn.addEventListener("focus", function () { highlight(btn.dataset.open); });
+    btn.addEventListener("blur", function () { highlight(null); });
+  });
+  var resumeLink = callouts.querySelector("[data-resume]");
+  if (resumeLink) {
+    resumeLink.addEventListener("pointerenter", function () { highlight("resume"); });
+    resumeLink.addEventListener("pointerleave", function () { highlight(null); });
+    resumeLink.addEventListener("focus", function () { highlight("resume"); });
+    resumeLink.addEventListener("blur", function () { highlight(null); });
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[href^='#']");
+    if (!a || !sceneOn()) return;
+    var id = a.getAttribute("href").slice(1);
+    if (!document.getElementById(id)) return;
+    e.preventDefault();
+    lastFocus = a;
+    openPanel(id);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (mode === "run") { endMission(); return; }
+      var summary = document.getElementById("mission-summary");
+      if (summary && !summary.hidden) { summary.hidden = true; return; }
+      if (!term.hidden) { closeTerm(true); return; }
+      if (html.classList.contains("panel-open")) closePanel();
+    }
+    if (e.key !== "Tab") return;
+    var box = !term.hidden ? term : html.classList.contains("panel-open") ? dossier : null;
+    if (!box) return;
+    var items = Array.prototype.filter.call(box.querySelectorAll("a, button, input, textarea, select"), function (el) {
+      return !el.disabled && el.tabIndex !== -1 && el.offsetParent !== null;
+    });
+    if (!items.length) return;
+    var first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  document.querySelector(".skip").addEventListener("click", function (e) {
+    if (!sceneOn()) return;
+    e.preventDefault();
+    openPanel("index");
+  });
+
+  /* ---------- terminal ---------- */
+
+  var ALIAS = {
+    me: "about", about: "about", education: "education", school: "education",
+    certs: "certifications", certifications: "certifications",
+    projects: "projects", project: "projects", skills: "skills",
+    experience: "experience", work: "experience",
+    updates: "blog-updates", blog: "blog-updates", update: "blog-updates",
+    publications: "publications", writing: "publications",
+    resources: "resources", social: "social", contact: "contact", index: "index"
+  };
+  var TERM_LINKS = {
+    vexel: "https://vexel.wtf",
+    x: "https://twitter.com/colinlee05",
+    ig: "https://instagram.com/colinlee.05",
+    "in": "https://www.linkedin.com/in/colinlee05",
+    gh: "https://github.com/colinlee05",
+    "aws-clf": "https://www.credly.com/badges/da5423d9-74b4-4bf0-814e-3b3500098199",
+    safe: "https://www.credly.com/badges/8e380a6c-4367-497d-9293-e8f3838d88eb",
+    "aws-quest": "https://www.credly.com/badges/6f6bb670-3bd4-4b48-9011-7e6a803862a3",
+    credly: "https://www.credly.com/users/colinlee",
+    gemini: "https://edu.google.accredible.com/134ab0dc-c5d7-4312-8ba9-29889ebc129a#acc.Pk16qjNr"
+  };
+
+  function say(text) {
+    if (text == null || text === "") return;
+    var block = document.createElement("div");
+    block.textContent = String(text);
+    termLog.appendChild(block);
+    termLog.scrollTop = termLog.scrollHeight;
+  }
+
+  function sayLink(prefix, key) {
+    var href = TERM_LINKS[key];
+    if (!href) return;
+    var block = document.createElement("div");
+    if (prefix) block.appendChild(document.createTextNode(prefix));
+    var a = document.createElement("a");
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = href;
+    block.appendChild(a);
+    termLog.appendChild(block);
+    termLog.scrollTop = termLog.scrollHeight;
+  }
+
+  var COMMANDS = {
+    help: function () {
+      return ["help          list commands", "whoami        short bio", "ls projects   what I'm building", "cat resume    link to resume.pdf", "certs         earned, and in progress", "contact       GitHub and LinkedIn", "launch        replay the mission", "clear", "open <name>   open a section"].join("\n");
+    },
+    whoami: function () {
+      return "Colin Lee. LSU senior, Information Systems and Analytics, cyber risk focus, computer science minor. New Orleans. Geaux Tigers.";
+    },
+    status: function () {
+      return "Currently: LSU Senior · Cyber Risk focus\nExpected graduation: Spring 2027 · GPA 3.8";
+    },
+    ls: function (arg) {
+      if ((arg || "").toLowerCase() === "projects") return "vexel     full-stack web app, live in beta\npassword  strength analyzer, runs in the browser";
+      return "about  education  certifications  projects  skills\nexperience  updates  publications  resources  social  contact";
+    },
+    cat: function (arg) {
+      if ((arg || "").toLowerCase() !== "resume") return "try: cat resume";
+      var block = document.createElement("div");
+      var a = document.createElement("a");
+      a.href = "resume.pdf";
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "resume.pdf";
+      block.appendChild(a);
+      termLog.appendChild(block);
+      return "";
+    },
+    certs: function () {
+      say("Earned:");
+      say("  AWS Certified Cloud Practitioner, CLF-C02, passed Nov 25, 2026");
+      sayLink("  ", "aws-clf");
+      say("  Certified AI-Empowered SAFe Scrum Master, issued Nov 29, 2026");
+      sayLink("  ", "safe");
+      say("  Gemini for University Students (Google)");
+      sayLink("  ", "gemini");
+      say("  CompTIA Network+, passed Dec 7, 2026");
+      say("Training:");
+      say("  AWS Cloud Quest: Cloud Practitioner");
+      sayLink("  ", "aws-quest");
+      say("Verify on Credly");
+      sayLink("  ", "credly");
+      say("In progress:");
+      say("  ISC2 CISSP");
+      say("  ISACA CISA");
+      return "";
+    },
+    contact: function () {
+      say("GitHub");
+      sayLink("  ", "gh");
+      say("LinkedIn");
+      sayLink("  ", "in");
+      return "";
+    },
+    open: function (arg) {
+      var id = ALIAS[(arg || "").toLowerCase()];
+      if (!id) return "try: open projects";
+      openPanel(id);
+      return "opening " + (KICK[id] || id);
+    },
+    resume: function () {
+      window.open("resume.pdf", "_blank", "noopener");
+      return "opening resume.pdf";
+    },
+    launch: function () {
+      if (running()) endMission();
+      ignite();
+      return reduce ? "motion reduced — the stack stays on the pad." : "launching.";
+    },
+    vexel: function () {
+      say("Full-stack web app, live in beta.");
+      sayLink("", "vexel");
+      return "";
+    },
+    social: function () {
+      sayLink("X  ", "x");
+      sayLink("Instagram  ", "ig");
+      sayLink("LinkedIn  ", "in");
+      return "";
+    },
+    geaux: function () { return "I once debugged code all night during an LSU game week!"; },
+    clear: function () { termLog.replaceChildren(); return ""; }
+  };
+
+  function openTerm() {
+    if (html.classList.contains("panel-open")) closePanel();
+    if (running()) endMission();
+    term.hidden = false;
+    if (!termLog.childNodes.length) say("COLIN.LEE  flight computer\ntype help");
+    termIn.focus();
+  }
+
+  function closeTerm(restore) {
+    var wasOpen = !term.hidden;
+    term.hidden = true;
+    if (restore && wasOpen && termHot) termHot.focus();
+  }
+
+  termForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var raw = termIn.value.trim();
+    termIn.value = "";
+    if (!raw) return;
+    say("> " + raw);
+    var bits = raw.split(/\s+/);
+    var cmd = bits[0].toLowerCase();
+    var fn = COMMANDS[cmd];
+    say(fn ? fn(bits.slice(1).join(" ")) : "unknown command. try help.");
+  });
+  document.getElementById("term-close").addEventListener("click", function () { closeTerm(true); });
+  termHot.addEventListener("click", openTerm);
+  shipHot.addEventListener("click", ignite);
+  document.getElementById("skip-mission").addEventListener("click", endMission);
+  document.getElementById("summary-close").addEventListener("click", function () {
+    document.getElementById("mission-summary").hidden = true;
+  });
+
+  /* ---------- preserved interactions ---------- */
+
+  var funFactBtn = document.getElementById("fun-fact-btn");
+  var funFact = document.getElementById("fun-fact");
+  if (funFactBtn && funFact) {
+    funFactBtn.addEventListener("click", function () { funFact.classList.toggle("hidden"); });
+  }
+
+  var passwordInput = document.getElementById("password-input");
+  var strengthBar = document.getElementById("strength-bar");
+  var strengthText = document.getElementById("strength-text");
+
+  function assessPasswordStrength(password) {
+    var strength = 0;
+    var passLength = password.length;
+    if (passLength < 8) strength = 0;
+    else if (passLength < 12) strength = 1;
+    else strength = 2;
+    if (strength > 0) {
+      if (password.match(/[a-z]/)) strength++;
+      if (password.match(/[A-Z]/)) strength++;
+      if (password.match(/[0-9]/)) strength++;
+      if (password.match(/[^a-zA-Z0-9]/)) strength++;
+    }
+    if (strength <= 1) return { level: "Weak", color: "#e7b4b4", width: password.length ? 25 : 0 };
+    if (strength <= 3) return { level: "Medium", color: "#e6c48a", width: 66 };
+    return { level: "Strong", color: "#b7e0c8", width: 100 };
+  }
+
+  if (passwordInput && strengthBar && strengthText) {
+    passwordInput.addEventListener("input", function () {
+      var password = passwordInput.value;
+      if (!password.length) {
+        strengthBar.style.width = "0%";
+        strengthText.textContent = "";
+        return;
+      }
+      var result = assessPasswordStrength(password);
+      strengthBar.style.width = result.width + "%";
+      strengthBar.style.backgroundColor = result.color;
+      strengthText.textContent = "Strength: " + result.level;
+      strengthText.style.color = result.color;
+    });
+  }
+
+  var contactForm = document.querySelector("#contact form");
+  if (contactForm) {
+    contactForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var formData = new FormData(contactForm);
+      var submitButton = contactForm.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      var existingMsg = contactForm.querySelector(".form-message");
+      if (existingMsg) existingMsg.remove();
+      try {
+        var response = await fetch(contactForm.action, { method: "POST", body: formData });
+        if (response.ok) {
+          try {
+            var data = await response.json();
+            if (data.success) {
+              showFormMessage("Message successfully sent.", "success");
+              contactForm.reset();
+            } else showFormMessage("Message not delivered. Please try again.", "error");
+          } catch (jsonError) {
+            showFormMessage("Message successfully sent.", "success");
+            contactForm.reset();
+          }
+        } else showFormMessage("Message not delivered. Please try again.", "error");
+      } catch (error) {
+        showFormMessage("Message not delivered. Please try again.", "error");
+      } finally {
+        submitButton.disabled = false;
+        if (window.turnstile) {
+          if (turnstileWidget != null) window.turnstile.reset(turnstileWidget);
+          else window.turnstile.reset();
+        }
+      }
+    });
+  }
+
+  function showFormMessage(text, type) {
+    var message = document.createElement("div");
+    message.classList.add("form-message", type);
+    message.setAttribute("role", "status");
+    message.textContent = text;
+    contactForm.appendChild(message);
+  }
+
+  function onProduction() {
+    var host = location.hostname;
+    return host === "colinlee.me" || host === "www.colinlee.me";
+  }
+
+  function ensureTurnstile() {
+    if (!onProduction()) return;
+    if (window.turnstile && turnstileWidget == null) {
+      var box = document.getElementById("turnstile-box");
+      if (!box) return;
+      turnstileWidget = window.turnstile.render(box, {
+        sitekey: "0x4AAAAAAB1PvBKaMsHMUxVJ",
+        action: "managed",
+        theme: "dark"
+      });
+      return;
+    }
+    if (window.turnstile || document.getElementById("turnstile-api")) return;
+    var script = document.createElement("script");
+    script.id = "turnstile-api";
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.onload = function () { ensureTurnstile(); };
+    document.head.appendChild(script);
+  }
+
+  /* ---------- flight ---------- */
+
+  var FLIGHT_LIVE_MS = 4 * 60 * 1000;
+  var FLIGHT_MAX_MS = 30 * 60 * 1000;
+
+  function flightAge(flight) {
+    var ts = flight && Number(flight.ts);
+    if (!ts || !isFinite(ts)) return null;
+    return Date.now() - ts;
+  }
+
+  function placeName(lat, lon) {
+    if (typeof lat !== "number" || typeof lon !== "number" || !isFinite(lat) || !isFinite(lon)) return "";
+    var ns = lat >= 0 ? "N" : "S";
+    var ew = lon >= 0 ? "E" : "W";
+    return Math.abs(lat).toFixed(1) + ns + " " + Math.abs(lon).toFixed(1) + ew;
+  }
+
+  function flightLines(flight) {
+    if (!flight || !flight.callsign || flight.altFt == null) return null;
+    var age = flightAge(flight);
+    if (age == null || age > FLIGHT_MAX_MS || age < -60 * 1000) return null;
+    var alt = Number(flight.altFt);
+    if (!isFinite(alt)) return null;
+    var where = placeName(Number(flight.lat), Number(flight.lon));
+    var line1 = String(flight.callsign) + " at " + alt.toLocaleString("en-US") + " ft";
+    var line2;
+    if (age >= FLIGHT_LIVE_MS) {
+      var mins = Math.max(1, Math.round(age / 60000));
+      line2 = "observed " + mins + " min ago";
+      if (where) line2 += " · near " + where;
+    } else {
+      line1 = "Live: " + line1;
+      line2 = (where ? "near " + where + " · " : "") + "Starlink-equipped airline";
+    }
+    return [line1, line2];
+  }
+
+  function paintFlight(flight) {
+    var lines = flightLines(flight);
+    if (!lines) {
+      flightNote.textContent = "Starlink Aviation · 35,000 ft";
+      return;
+    }
+    flightNote.textContent = lines[0] + " — " + lines[1];
+  }
+
+  function loadLiveFlight() {
+    if (!onProduction()) return;
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 3500);
+    fetch("/api/flight", { signal: ctrl.signal })
+      .then(function (res) {
+        if (!res.ok) throw new Error("status");
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || !data.callsign || data.alt_ft == null) return;
+        var alt = Number(data.alt_ft);
+        var observed = Number(data.ts);
+        if (!isFinite(alt) || !isFinite(observed) || Date.now() - observed > FLIGHT_MAX_MS) return;
+        paintFlight({
+          callsign: String(data.callsign),
+          altFt: alt,
+          lat: Number(data.lat),
+          lon: Number(data.lon),
+          ts: observed
+        });
+      })
+      .catch(function () { /* generic caption stays */ })
+      .then(function () { clearTimeout(timer); });
+  }
+
+  /* ---------- boot ---------- */
+
+  document.addEventListener("visibilitychange", function () {
+    if (mode !== "run") return;
+    if (document.hidden) {
+      held += (performance.now() - t0) / 1000;
+      t0 = performance.now();
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      return;
+    }
+    t0 = performance.now();
+    raf = requestAnimationFrame(loop);
+  });
+
+  var resizeRaf = 0;
+  window.addEventListener("resize", function () {
+    if (!sceneOn()) return;
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(function () {
+      resizeRaf = 0;
+      rebuild();
+    });
+  });
+
+  function boot() {
+    var params = new URLSearchParams(location.search);
+    if (params.get("view") === "text" || !window.Ink) {
+      enableText();
+      return;
+    }
+    dossier.inert = true;
+    dossier.setAttribute("aria-hidden", "true");
+    rebuild();
+    loadLiveFlight();
+    var id = location.hash.slice(1);
+    if (id && document.getElementById(id)) openPanel(id, { silent: true });
+    if (params.get("play") === "1" && !reduce) ignite();
+    var seek = params.get("t");
+    if (seek != null && !reduce) {
+      var sec = parseFloat(seek);
+      if (isFinite(sec)) {
+        mode = "idle";
+        html.classList.add("mission");
+        apply(poseAt(sec));
+      }
+    }
+  }
+
+  window.__seek = function (sec) {
+    mode = "idle";
+    if (sec > 0.04 && sec < 27.85) html.classList.add("mission");
+    else html.classList.remove("mission");
+    lastBeat = "";
+    apply(poseAt(sec));
+  };
+  window.__play = function () { endMission(); ignite(); };
+  window.__pose = function (sec) { return poseAt(sec); };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
