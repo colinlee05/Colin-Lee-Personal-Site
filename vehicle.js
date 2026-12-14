@@ -2482,8 +2482,7 @@
     for (i = 1; i <= steps; i++) ctx.lineTo(lower[i].x, lower[i].y);
     for (i = steps; i >= 0; i--) ctx.lineTo(upper[i].x, upper[i].y);
     ctx.closePath();
-    ctx.fillStyle = "rgba(18, 16, 22, 0.16)";
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = 0;
     ctx.fill();
     if (strokeIt) {
       ctx.strokeStyle = INK;
