@@ -250,7 +250,7 @@
     pb.setAttribute("transform", "translate(0 " + pb.getAttribute("data-y") + ") scale(1 " + (0.3 + p.plumeB) + ")");
     ps.setAttribute("opacity", p.plumeS < 0.04 ? "0" : String(Math.min(1, p.plumeS)));
     pb.setAttribute("opacity", p.plumeB < 0.04 ? "0" : String(Math.min(1, p.plumeB)));
-    var pull = (1 - p.armReach) * M.armLen * 0.66;
+    var pull = (1 - p.armReach) * M.armLen * 0.32;
     byId("arm-far").setAttribute("transform", "translate(" + (M.armAnchor + M.towerDepth * 0.85 - pull) + " " + (p.carriageY - p.armGap) + ")");
     byId("arm-near").setAttribute("transform", "translate(" + (M.armAnchor - pull) + " " + (p.carriageY + p.armGap) + ")");
     byId("collar").setAttribute("transform", "translate(0 " + p.carriageY + ")");
@@ -448,7 +448,7 @@
       leader(spec.ax, spec.ay, spec.x, spec.y, spec.id);
     });
     var colX = M.computer.x - 10;
-    var y = g - M.computer.h - 18 - STACK.length * 36;
+    var y = g - M.computer.h - 8 - STACK.length * 48;
     if (y < 150) y = 150;
     var spineX = colX + 6;
     var topY = y;
