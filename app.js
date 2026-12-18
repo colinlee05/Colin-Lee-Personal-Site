@@ -433,6 +433,7 @@
     });
     var beat = "";
     for (var b = 0; b < BEATS.length; b++) if (p.t >= BEATS[b][0]) beat = BEATS[b][1];
+    if (M && M.mobile && beat === "Downlink to the house and the airliner.") beat = "Downlink to the house.";
     if (caption && html.classList.contains("mission") && beat !== lastBeat) {
       lastBeat = beat;
       caption.textContent = beat;

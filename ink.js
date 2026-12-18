@@ -1136,13 +1136,15 @@
       "L" + n(clearL) + " " + n(aboveTower) +
       "L" + n(dish.x) + " " + n(aboveTower) +
       "L" + n(dish.x) + " " + n(dish.y));
-    var air = path(g, "M" + n(from.x + (m.mobile ? 10 : 16)) + " " + n(from.y) +
-      "L" + n(from.x + (m.mobile ? 10 : 16)) + " " + n(band + 8) +
-      "L" + n(clearL - 8) + " " + n(band + 8) +
-      "L" + n(clearL - 8) + " " + n(jetMeet) +
-      "L" + n(m.jet.x + m.jet.w) + " " + n(jetMeet));
     home.setAttribute("id", "link-home");
-    air.setAttribute("id", "link-jet");
+    if (!m.mobile) {
+      var air = path(g, "M" + n(from.x + 16) + " " + n(from.y) +
+        "L" + n(from.x + 16) + " " + n(band + 8) +
+        "L" + n(clearL - 8) + " " + n(band + 8) +
+        "L" + n(clearL - 8) + " " + n(jetMeet) +
+        "L" + n(m.jet.x + m.jet.w) + " " + n(jetMeet));
+      air.setAttribute("id", "link-jet");
+    }
     g.setAttribute("opacity", "0");
     return g;
   }
