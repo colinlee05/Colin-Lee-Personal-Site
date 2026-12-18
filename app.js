@@ -283,6 +283,20 @@
       p.boostY = m.restBoostY;
     }
 
+    if (m.mobile && t >= 16.5) {
+      var uBack = easeIO(seg(t, 16.5, 18.15));
+      p.shipX = lerp(p.shipX, cx, uBack);
+      p.shipY = lerp(p.shipY, m.restShipY, uBack);
+      p.shipRot = lerp(p.shipRot, 0, uBack);
+      p.shipScale = lerp(p.shipScale, 1, uBack);
+      p.boostX = lerp(p.boostX, cx, uBack);
+      p.boostY = lerp(p.boostY, m.restBoostY, uBack);
+      p.boostRot = lerp(p.boostRot, 0, uBack);
+      p.carriageY = lerp(p.carriageY, m.carriageRest, uBack);
+      p.armGap = lerp(p.armGap, m.gapOpen, uBack);
+      p.armReach = lerp(p.armReach, 0, uBack);
+    }
+
     p.qd = t < 0.08 ? m.qdRest : lerp(m.qdRest, m.qdRest - 72, easeOut(seg(t, 0.08, 0.62)));
     if (t >= 0.7 && t < 2.55) p.plumeB = t < 0.95 ? seg(t, 0.7, 0.95) : 1;
     else if (t >= 3.05 && t < 4.65) p.plumeB = 0.35 + 0.6 * Math.sin(seg(t, 3.05, 4.65) * Math.PI);
@@ -334,7 +348,14 @@
     flicker(byId("plume-boost"), boost.getAttribute("transform"), p.plumeB, p.t, 1.7);
     var jet = byId("jet");
     if (jet) {
-      if (M.mobile && html.classList.contains("mission")) {
+      var jetOp = 1;
+      if (M.mobile && p.t > 0.04) {
+        var ju = p.t < NAV_IN ? 0 : Math.min(1, (p.t - NAV_IN) / 0.45);
+        jetOp = ju * ju * (3 - 2 * ju);
+      }
+      flightNote.style.opacity = String(jetOp);
+      jet.setAttribute("opacity", String(jetOp));
+      if (jetOp < 0.02) {
         jet.setAttribute("transform", "translate(-2400 -600)");
         flightNote.style.left = "-2400px";
         flightNote.style.top = "0px";
