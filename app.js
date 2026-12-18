@@ -57,6 +57,8 @@
   var A0 = -0.25;
   var A1 = -3.05;
   var FILM = 20.4;
+  var CAP_FADE = 18.72;
+  var NAV_IN = 19.12;
 
   var M = null;
   var mode = "idle";
@@ -77,6 +79,17 @@
   function lerp(a, b, u) { return a + (b - a) * u; }
   function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
   function easeIn(u) { u = clamp(u, 0, 1); return u * u; }
+  function fallThenBurn(u) {
+    u = clamp(u, 0, 1);
+    var split = 0.56;
+    var fall = 0.74;
+    if (u < split) {
+      var s = u / split;
+      return fall * s * s * s;
+    }
+    var s2 = (u - split) / (1 - split);
+    return fall + (1 - fall) * (1 - Math.pow(1 - s2, 3));
+  }
   function easeOut(u) { u = clamp(u, 0, 1); return 1 - (1 - u) * (1 - u); }
   function easeIO(u) {
     u = clamp(u, 0, 1);
@@ -134,7 +147,7 @@
       shipX: cx, shipY: m.restShipY + up, shipRot: 0, shipScale: 1,
       boostX: cx, boostY: m.restBoostY + up, boostRot: 0,
       carriageY: m.carriageRest, armGap: m.gapOpen, armReach: 0,
-      qd: m.qdRest, plumeS: 0, plumeB: 0, deluge: 0, hot: 0,
+      qd: m.qdRest, plumeS: 0, plumeB: 0, deluge: 0, cloud: 0, hot: 0,
       earth: 0, earthScale: 0.62, earthSpin: t * 11, door: 0, link: 0, satT: 0, satOp: 0
     };
 
@@ -152,7 +165,7 @@
       p.shipRot = es.rot;
       p.shipScale = sc;
     } else if (t >= 11.55 && t < 12.5) {
-      var uBelly = easeIn(seg(t, 11.55, 12.5));
+      var uBelly = fallThenBurn(seg(t, 11.55, 12.5));
       p.shipX = lerp(e1.x, bellyX, uBelly);
       p.shipY = lerp(e1.y, bellyY, uBelly);
       p.shipRot = lerp(e1.rot, 90, easeIO(uBelly));
@@ -185,12 +198,24 @@
 
     if (t >= 2.5 && t < 5.7) {
       var uArc = seg(t, 2.5, 5.7);
-      var arcX = m.mobile ? 150 : 72;
-      var travel = easeOut(uArc);
-      var sway = Math.sin(Math.min(1, uArc / 0.58) * Math.PI);
-      p.boostX = cx + sway * arcX;
-      p.boostY = lerp(sepBoostY, m.catchBoostY, travel);
-      p.boostRot = easeIO(Math.min(1, uArc / 0.7)) * 360;
+      var arcX = m.mobile ? 118 : 150;
+      var apexY = m.catchBoostY - (m.mobile ? 28 : 40);
+      if (uArc < 0.24) {
+        var uOut = easeOut(uArc / 0.24);
+        p.boostX = cx + uOut * arcX;
+        p.boostY = lerp(sepBoostY, apexY, uOut * 0.45);
+        p.boostRot = uOut * 30;
+      } else if (uArc < 0.52) {
+        var uSpin = (uArc - 0.24) / 0.28;
+        p.boostX = cx + arcX;
+        p.boostY = lerp(sepBoostY + (apexY - sepBoostY) * 0.45, apexY, easeIn(uSpin));
+        p.boostRot = lerp(30, 360, easeIO(uSpin));
+      } else {
+        var fall = fallThenBurn((uArc - 0.52) / 0.48);
+        p.boostX = cx + arcX * (1 - fall);
+        p.boostY = lerp(apexY, m.catchBoostY, fall);
+        p.boostRot = 0;
+      }
     }
 
     var boostRail = m.catchBoostY - m.boostH / 2 + m.pinBoost;
@@ -266,6 +291,7 @@
     else if (t >= 12.45 && t < 13.7) p.plumeS = 0.35 + 0.6 * Math.sin(seg(t, 12.45, 13.7) * Math.PI);
     else if (t >= 13.6 && t < 15.55) p.plumeS = t < 15.2 ? 1 : lerp(1, 0, seg(t, 15.2, 15.55));
     if (t >= 0.62 && t < 2.95) p.deluge = t < 0.88 ? seg(t, 0.62, 0.88) : t < 2.35 ? 1 : lerp(1, 0, seg(t, 2.35, 2.95));
+    if (t >= 0.68 && t < 2.75) p.cloud = t < 1.05 ? seg(t, 0.68, 1.05) : t < 2.2 ? 1 : lerp(1, 0, seg(t, 2.2, 2.75));
     if (t >= 2.32 && t < 3.2) p.hot = Math.sin(seg(t, 2.32, 3.2) * Math.PI);
     p.earth = t < 4.5 ? 0 : t < 5.25 ? seg(t, 4.5, 5.25) : t < 11.15 ? 1 : t < 11.75 ? lerp(1, 0, seg(t, 11.15, 11.75)) : 0;
     p.earthScale = 0.62 + 0.38 * p.earth;
@@ -282,7 +308,7 @@
     var wob = 0.74 + 0.26 * Math.abs(Math.sin(t * 36 + phase));
     var y = node.getAttribute("data-y") || "0";
     var sx = (0.7 + 0.3 * wob).toFixed(3);
-    var sy = ((0.22 + amount) * wob).toFixed(3);
+    var sy = ((0.45 + amount * 1.35) * wob).toFixed(3);
     node.setAttribute("transform", host + " translate(0 " + y + ") scale(" + sx + " " + sy + ")");
     node.setAttribute("opacity", amount < 0.03 ? "0" : String(Math.min(1, 0.45 + amount * 0.55)));
   }
@@ -314,7 +340,18 @@
         flightNote.style.top = "0px";
       } else {
         jet.setAttribute("transform", "translate(" + M.jet.x + " " + M.jet.y + ")");
+        var jetPos = vbToClient(M.jet.x, M.jet.y + M.jet.h + 2);
+        flightNote.style.left = jetPos.x + "px";
+        flightNote.style.top = jetPos.y + "px";
       }
+    }
+    var cloud = byId("pad-cloud");
+    if (cloud) {
+      var spread = (0.55 + p.cloud * 0.7).toFixed(3);
+      var billow = (0.45 + p.cloud * 0.65).toFixed(3);
+      var flickerX = (0.92 + 0.08 * Math.abs(Math.sin(p.t * 23))).toFixed(3);
+      cloud.setAttribute("opacity", p.cloud < 0.04 ? "0" : String(Math.min(1, 0.55 + p.cloud * 0.45)));
+      cloud.setAttribute("transform", "translate(" + M.rocketCx + " " + M.ground + ") scale(" + spread * flickerX + " " + billow + ") translate(" + (-M.rocketCx) + " " + (-M.ground) + ")");
     }
     var armX = M.armAnchor - (1 - p.armReach) * M.armLen * 0.78;
     var nearY = p.carriageY + p.armGap;
@@ -335,7 +372,11 @@
     earth.setAttribute("opacity", String(p.earth));
     var earthSpin = byId("earth-spin");
     if (earthSpin) earthSpin.setAttribute("transform", "rotate(" + p.earthSpin + ")");
-    byId("deluge").setAttribute("opacity", p.deluge < 0.04 ? "0" : String(p.deluge));
+    var deluge = byId("deluge");
+    deluge.setAttribute("opacity", p.deluge < 0.04 ? "0" : String(Math.min(1, 0.35 + p.deluge)));
+    var grow = (0.35 + p.deluge * 0.85).toFixed(3);
+    var spread = (0.8 + p.deluge * 0.45).toFixed(3);
+    deluge.setAttribute("transform", "translate(0 " + M.ground + ") scale(" + spread + " " + grow + ") translate(0 " + (-M.ground) + ")");
     var steam = byId("steam");
     if (steam) steam.setAttribute("opacity", p.deluge < 0.04 ? "0" : String(p.deluge * (0.35 + 0.65 * Math.abs(Math.sin(p.t * 9)))));
     var sparks = svg.querySelectorAll(".flame, .spray, .steam");
@@ -373,9 +414,16 @@
     for (var b = 0; b < BEATS.length; b++) if (p.t >= BEATS[b][0]) beat = BEATS[b][1];
     if (caption && html.classList.contains("mission") && beat !== lastBeat) {
       lastBeat = beat;
-      caption.hidden = false;
       caption.textContent = beat;
       live.textContent = beat;
+    }
+    if (caption) {
+      var showCap = html.classList.contains("mission") && p.t >= 0.08 && p.t < NAV_IN;
+      caption.hidden = !showCap;
+      if (showCap) {
+        var fade = p.t <= CAP_FADE ? 1 : Math.max(0, 1 - (p.t - CAP_FADE) / (NAV_IN - CAP_FADE));
+        caption.style.opacity = String(fade);
+      }
     }
   }
 
@@ -389,6 +437,7 @@
         resetDur = reduce ? 0 : 980;
         mode = "reset";
       } else {
+        html.classList.toggle("mission", t < NAV_IN);
         apply(poseAt(t));
       }
     }
@@ -514,12 +563,14 @@
       return;
     }
     var g = M.ground;
+    var shipEdge = M.rocketCx + M.rocketW * 1.5;
+    var noseY = M.restShipY - M.shipH * 0.34;
     var singles = [
-      { id: "about", side: "left", x: M.house.x + 78, y: g - M.house.h - 26, ax: M.house.x + 36, ay: g - M.house.h * 0.5 },
-      { id: "contact", side: "left", x: M.dish.x + 4, y: g - M.house.h - 64, ax: M.dish.x, ay: M.dish.y },
-      { id: "education", side: "left", x: M.stadium.x + M.stadium.w * 0.55, y: g - M.stadium.h - 18, ax: M.stadium.x + M.stadium.w * 0.24, ay: g - M.stadium.h * 0.7 },
-      { id: "certifications", side: "right", x: M.memorial.x + M.memorial.w + 12, y: g - M.memorial.h * 0.62, ax: M.memorial.x + M.memorial.w * 0.5, ay: g - M.memorial.h * 0.52 },
-      { id: "blog-updates", side: "left", x: M.towerX - 16, y: M.towerTop + 36, ax: M.rocketCx, ay: M.restShipY - M.shipH * 0.34 }
+      { id: "about", side: "left", x: M.house.x + 22, y: g - M.house.h - 20, ax: M.house.x + 30, ay: g - M.house.h + 2 },
+      { id: "contact", side: "left", x: M.dish.x - 4, y: g - M.house.h - 26, ax: M.dish.x, ay: M.dish.y },
+      { id: "education", side: "left", x: M.stadium.x + M.stadium.w * 0.18, y: g - M.stadium.h - 28, ax: M.stadium.x + M.stadium.w * 0.18, ay: g - M.stadium.h * 0.72 },
+      { id: "certifications", side: "right", x: M.memorial.x + M.memorial.w + 12, y: g - M.memorial.h * 0.78, ax: M.memorial.x + M.memorial.w, ay: g - M.memorial.h * 0.78 },
+      { id: "blog-updates", side: "right", x: shipEdge + 8, y: noseY, ax: shipEdge, ay: noseY }
     ];
     var by = {};
     Array.prototype.forEach.call(els, function (el) { by[el.dataset.open || "resume"] = el; });
@@ -529,24 +580,27 @@
       placeLabel(el, spec.x, spec.y, spec.side);
       leader(spec.ax, spec.ay, spec.x, spec.y, spec.id);
     });
-    var colX = M.w - 96;
-    var y = g - M.computer.h - 8 - STACK.length * 48;
-    if (y < 150) y = 150;
-    var spineX = colX + 6;
-    var topY = y;
-    var first = true;
-    STACK.forEach(function (id) {
-      var el = by[id];
-      if (!el) return;
+    var colX = M.computer.x - 18;
+    var bodyTop = g - M.computer.h + 14;
+    var bodyBot = g - 16;
+    var rows = [];
+    STACK.forEach(function (id) { if (by[id]) rows.push(by[id]); });
+    var pitch = 32;
+    var span = Math.max(0, rows.length - 1) * pitch;
+    var y = bodyBot - span;
+    if (y > bodyTop) y = bodyTop;
+    rows.forEach(function (el) {
+      var id = el.dataset.open || "resume";
       placeLabel(el, colX, y, "left");
-      leader(colX + 2, y, spineX + 10, y, id);
-      if (first) {
-        leader(M.computer.x + 8, g - M.computer.h * 0.72, spineX + 10, y, id);
-        first = false;
+      var ay = Math.min(bodyBot, Math.max(bodyTop, y));
+      var edge = M.computer.x - 1;
+      if (Math.abs(ay - y) < 1) leader(edge, ay, colX, y, id);
+      else {
+        leader(edge, ay, edge, y, id);
+        leader(edge, y, colX, y, id);
       }
-      y += (el.offsetHeight || 32) + 4;
+      y += pitch;
     });
-    if (STACK.length) leader(spineX + 10, topY, spineX + 10, y - 4, "experience");
   }
 
   function layoutChrome() {
@@ -579,17 +633,33 @@
       flightNote.style.left = jetPos.x + "px";
       flightNote.style.top = jetPos.y + "px";
     }
-    flightNote.style.maxWidth = (M.mobile ? 148 : 250) + "px";
-    var cap = vbToClient(M.mobile ? 12 : 18, M.mobile ? M.ground + 18 : 86);
-    caption.style.left = cap.x + "px";
-    caption.style.top = cap.y + "px";
+    flightNote.style.maxWidth = (M.mobile ? 160 : 250) + "px";
+    if (M.mobile) {
+      var headerBottom = header.getBoundingClientRect().bottom;
+      caption.style.left = "10px";
+      caption.style.top = Math.round(headerBottom + 12) + "px";
+      caption.style.maxWidth = "170px";
+    } else {
+      var cap = vbToClient(18, 78);
+      caption.style.left = cap.x + "px";
+      caption.style.top = cap.y + "px";
+      caption.style.maxWidth = "";
+    }
     if (mobile) {
-      var d0 = vbToClient(6, M.ground + 28);
-      var d1 = vbToClient(M.w - 6, M.h - 36);
-      callouts.style.left = d0.x + "px";
-      callouts.style.top = d0.y + "px";
-      callouts.style.width = Math.max(80, d1.x - d0.x) + "px";
-      callouts.style.height = Math.max(80, d1.y - d0.y) + "px";
+      var floorPx = 0;
+      ["house", "stadium", "memorial", "tower", "olm", "computer", "ship", "booster", "ground"].forEach(function (id) {
+        var node = byId(id);
+        if (!node) return;
+        var b = node.getBoundingClientRect();
+        if (b.bottom > floorPx) floorPx = b.bottom;
+      });
+      var navTop = Math.ceil(floorPx + 14);
+      callouts.style.left = "8px";
+      callouts.style.top = navTop + "px";
+      callouts.style.width = Math.max(80, window.innerWidth - 16) + "px";
+      var whisperTop = whisper.getBoundingClientRect().top;
+      var avail = whisperTop > navTop + 40 ? whisperTop - navTop - 6 : window.innerHeight - navTop - 8;
+      callouts.style.height = Math.max(72, avail) + "px";
     } else {
       callouts.style.left = "";
       callouts.style.top = "";
@@ -1171,7 +1241,7 @@
 
   window.__seek = function (sec) {
     mode = "idle";
-    if (sec > 0.04 && sec < FILM - 0.2) html.classList.add("mission");
+    if (sec > 0.04 && sec < NAV_IN) html.classList.add("mission");
     else html.classList.remove("mission");
     lastBeat = "";
     apply(poseAt(sec));

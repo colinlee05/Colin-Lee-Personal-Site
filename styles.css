@@ -230,6 +230,15 @@ html.scene body {
 .callouts a:hover::before,
 .callouts [aria-current="true"]::before { background: currentColor; }
 
+@media (min-width: 900px) {
+    html.scene .callouts button,
+    html.scene .callouts a {
+        min-height: 26px;
+        padding: 0 2px;
+        font-size: 12px;
+    }
+}
+
 html.scene .callouts { opacity: 0; }
 html.scene.ready .callouts { opacity: 1; transition: opacity 0.35s ease; }
 

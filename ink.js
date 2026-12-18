@@ -95,7 +95,7 @@
       computer: { x: 1168, w: 156, h: 108 },
       jet: { x: 292, y: 102, w: 268, h: 86 },
       earth: { x: 1148, y: 228, r: 40, orbitRx: 108, orbitRy: 92 },
-      linkY: 198,
+      linkY: Math.max(56, towerTop - towerW * 2.55),
       orbitScale: 0.3,
       moon: { x: 1336, y: 96, r: 16 },
       dish: null,
@@ -144,9 +144,9 @@
       memorial: { x: 54, w: 20, h: 78 },
       badges: { x: 0, y: 0, w: 0, h: 0 },
       computer: { x: 322, w: 60, h: 48 },
-      jet: { x: 6, y: 74, w: 112, h: 36 },
+      jet: { x: 10, y: 168, w: 108, h: 32 },
       earth: { x: 300, y: 206, r: 18, orbitRx: 56, orbitRy: 44 },
-      linkY: 228,
+      linkY: Math.max(78, towerTop - towerW * 2.7),
       orbitScale: 0.32,
       moon: { x: 352, y: 96, r: 9 },
       dish: null,
@@ -190,19 +190,22 @@
   }
 
   function drawPlume(g, w, len, S) {
-    var i, side, reach, bow, curl, x0;
-    for (i = 0; i < 11; i++) {
-      side = (i % 2 ? 1 : -1) * (0.35 + (i % 5) * 0.18);
-      x0 = side * w * 0.12;
-      reach = len * (0.34 + ((i * 5) % 7) / 8);
-      bow = side * w * (0.85 + (i % 3) * 0.35);
-      curl = side * w * (0.35 + (i % 4) * 0.12);
-      flame(g, "M" + n(x0) + " 0" +
-        "C" + n(x0 + bow * 0.35) + " " + n(reach * 0.18) +
-        " " + n(bow) + " " + n(reach * 0.42) +
-        " " + n(curl) + " " + n(reach * 0.68) +
-        "S" + n(curl * 0.4) + " " + n(reach) +
-        " " + n(side * w * 0.08) + " " + n(reach * (0.82 + (i % 3) * 0.06)), S.f, (3 + (i % 4)) + " " + (2.2 + (i % 3)));
+    var core = Math.max(2.4, S.o * 1.85);
+    var streak = Math.max(1.45, S.m * 1.7);
+    var fans = [-0.28, -0.14, 0, 0.14, 0.28];
+    var i, x, reach, side, spread, x0, x1;
+    for (i = 0; i < fans.length; i++) {
+      x = fans[i] * w * 0.38;
+      reach = len * (0.96 - Math.abs(fans[i]) * 0.48);
+      flame(g, "M" + n(x * 0.15) + " 0L" + n(x * 0.55) + " " + n(reach), core, "12 1.8");
+    }
+    for (i = 0; i < 10; i++) {
+      side = i % 2 ? 1 : -1;
+      spread = 0.16 + (i % 4) * 0.07;
+      x0 = side * w * (0.03 + (i % 3) * 0.025);
+      x1 = side * w * spread;
+      reach = len * (0.42 + (i % 4) * 0.11);
+      flame(g, "M" + n(x0) + " 0Q" + n(x1 * 0.42) + " " + n(reach * 0.38) + " " + n(x1) + " " + n(reach), streak, (3.2 + (i % 3)) + " " + (1.7 + (i % 2)));
     }
   }
 
@@ -272,7 +275,7 @@
       bellMouth(eng, spec[0] * R, yEng + (1 - spec[2]) * eLen * 0.35, spec[1] * R, eLen * spec[2], S.m);
     }
     var plume = group(g, "plume-ship", S.f);
-    drawPlume(plume, w * 0.95, h * 0.42, S);
+    drawPlume(plume, w * 1.35, Math.min(52, h * 0.26), S);
     plume.setAttribute("opacity", "0");
     plume.setAttribute("data-y", n(h / 2));
     return g;
@@ -328,7 +331,7 @@
       bellMouth(eng, sx, skirt, R * (m.mobile ? 0.13 : 0.11), eLen, S.m);
     }
     var plume = group(g, "plume-boost", S.f);
-    drawPlume(plume, w * 1.15, h * 0.34, S);
+    drawPlume(plume, w * 1.7, Math.min(64, h * 0.22), S);
     plume.setAttribute("opacity", "0");
     plume.setAttribute("data-y", n(h / 2));
     return g;
@@ -574,18 +577,29 @@
       var dx = cx - plateW * 0.32 + plateW * 0.16 * i;
       line(g, dx, plateTop, dx, deck + ry * 0.45, S.f);
     }
-    var spray = group(g, "deluge", S.f);
-    var jets = m.mobile ? 8 : 12;
+    var spray = group(g, "deluge", S.m);
+    var jets = m.mobile ? 7 : 11;
     for (i = 0; i < jets; i++) {
-      var sx = cx - plateW * 0.42 + plateW * 0.84 * i / (jets - 1);
-      var spread = (i / (jets - 1) - 0.5) * (m.mobile ? 28 : 46);
-      var rise = (m.mobile ? 10 : 16) + (i % 3) * 4;
-      var a = path(spray, "M" + n(sx) + " " + n(plateTop + plateH) +
-        "C" + n(sx + spread * 0.4) + " " + n(plateTop + plateH - rise * 0.2) +
-        " " + n(sx + spread) + " " + n(ground - rise * 1.4) +
-        " " + n(sx + spread * 1.15) + " " + n(ground - rise * 2.1), S.f);
+      var sx = cx - plateW * 0.36 + plateW * 0.72 * i / (jets - 1);
+      var spread = (i / (jets - 1) - 0.5) * (m.mobile ? 36 : 64);
+      var rise = (m.mobile ? 18 : 28) + (i % 3) * 6;
+      var a = path(spray, "M" + n(sx) + " " + n(Math.min(plateTop + plateH, ground - 8)) +
+        "C" + n(sx + spread * 0.25) + " " + n(ground - rise * 0.35) +
+        " " + n(sx + spread * 0.7) + " " + n(ground - rise) +
+        " " + n(sx + spread) + " " + n(ground - rise * 0.45), S.m);
       a.setAttribute("class", "spray");
-      a.setAttribute("stroke-dasharray", (2 + i % 3) + " " + (2.4 + i % 2));
+      a.setAttribute("stroke-dasharray", (2.2 + i % 3) + " " + (1.8 + i % 2));
+    }
+    var puffs = m.mobile ? 5 : 8;
+    for (i = 0; i < puffs; i++) {
+      var px = cx - plateW * 0.7 + plateW * 1.4 * i / (puffs - 1);
+      var pw = (m.mobile ? 10 : 16) + (i % 3) * 6;
+      var ph = (m.mobile ? 12 : 18) + (i % 4) * 7;
+      var puff = path(spray, "M" + n(px - pw) + " " + n(ground - 1) +
+        "Q" + n(px - pw * 0.2) + " " + n(ground - ph) + " " + n(px + pw * 0.15) + " " + n(ground - ph * 0.72) +
+        "Q" + n(px + pw * 0.55) + " " + n(ground - ph * 1.15) + " " + n(px + pw) + " " + n(ground - 1), S.m);
+      puff.setAttribute("class", "spray");
+      puff.setAttribute("stroke-dasharray", "3 1.6");
     }
     spray.setAttribute("opacity", "0");
     var steam = group(g, "steam", S.f);
@@ -678,7 +692,7 @@
     }
     line(g, ridgeL, ridgeY, ridgeR, ridgeY, S.f);
     var dish = group(g, "dish", S.m);
-    var dx = Math.min(w * 0.96, roofR + (m.mobile ? 3 : 8));
+    var dx = m.mobile ? w * 0.58 : Math.min(w * 0.96, roofR + 8);
     var pole = m.mobile ? h * 0.42 : h * 0.5;
     line(dish, dx - (m.mobile ? 3 : 6), h, dx + (m.mobile ? 3 : 6), h, S.o);
     rect(dish, dx - (m.mobile ? 2 : 4), h - (m.mobile ? 2 : 3), m.mobile ? 4 : 8, m.mobile ? 2 : 3, S.m);
@@ -699,37 +713,36 @@
     var g = group(parent, "stadium", S.o);
     g.setAttribute("transform", "translate(" + n(b.x) + " " + n(m.ground - b.h) + ")");
     var w = b.w, h = b.h, i;
-    var ground = h;
-    var rx = w * 0.4;
-    var ry = h * 0.15;
-    var wallTop = h * 0.8;
-    var cy = wallTop - ry;
-    var cx = w * 0.52;
-    rect(g, cx - rx * 0.96, wallTop, rx * 1.92, ground - wallTop, S.o);
-    var ribs = m.mobile ? 4 : 9;
-    for (i = 1; i < ribs; i++) {
-      var x = cx - rx * 0.9 + (rx * 1.8) * i / ribs;
-      line(g, x, wallTop + 1, x, ground, S.f);
-    }
-    ellipse(g, cx, cy, rx, ry, S.o);
+    var cx = w * 0.5;
+    var rx = w * 0.46;
+    var ry = h * 0.28;
+    var cy = h - ry;
     var clipId = "bowl-" + (m.mobile ? "m" : "d");
     var defs = el("defs", null, g);
     var cp = el("clipPath", { id: clipId }, defs);
-    el("ellipse", { cx: n(cx), cy: n(cy), rx: n(rx - 1), ry: n(ry - 0.6) }, cp);
+    el("ellipse", { cx: n(cx), cy: n(cy), rx: n(rx - 0.6), ry: n(ry - 0.4) }, cp);
+    ellipse(g, cx, cy, rx, ry, S.o);
+    var wall = group(g, null, S.f);
+    wall.setAttribute("clip-path", "url(#" + clipId + ")");
+    var ribs = m.mobile ? 5 : 11;
+    for (i = 1; i < ribs; i++) {
+      var x = cx - rx * 0.82 + (rx * 1.64) * i / ribs;
+      line(wall, x, cy + ry * 0.15, x, cy + ry * 0.92, S.f);
+    }
     var seats = group(g, null, S.f);
     seats.setAttribute("clip-path", "url(#" + clipId + ")");
     var rings = m.mobile ? 3 : 5;
     for (i = 1; i <= rings; i++) {
-      var k = 0.9 - i * 0.12;
-      ellipse(seats, cx, cy + ry * 0.06, rx * k, ry * (0.55 + k * 0.4), S.f);
+      var k = 1 - i * 0.13;
+      ellipse(seats, cx, cy + ry * 0.04, rx * k, ry * k, S.f);
     }
-    var fNear = cy + ry * 0.42;
-    var fFar = cy - ry * 0.08;
-    var fNW = rx * 0.62;
-    var fFW = rx * 0.36;
+    var fNear = cy + ry * 0.22;
+    var fFar = cy - ry * 0.28;
+    var fNW = rx * 0.55;
+    var fFW = rx * 0.32;
     path(g, "M" + n(cx - fNW) + " " + n(fNear) + "L" + n(cx + fNW) + " " + n(fNear) +
       "L" + n(cx + fFW) + " " + n(fFar) + "L" + n(cx - fFW) + " " + n(fFar) + "Z", S.m);
-    var yards = m.mobile ? 4 : 8;
+    var yards = m.mobile ? 4 : 7;
     for (i = 1; i < yards; i++) {
       var u = i / yards;
       var yy = fNear + (fFar - fNear) * u;
@@ -737,26 +750,47 @@
       line(g, cx - half, yy, cx + half, yy, S.f);
     }
     line(g, cx, fNear, cx, fFar, S.f);
-    goal(g, cx, fFar, w * 0.7, h * 0.55, 1, S, m);
-    goal(g, cx, fNear, w * 0.7, h * 0.55, -1, S, m);
-    var stand = w * 0.11;
-    path(g, "M" + n(cx - rx * 0.15) + " " + n(cy + ry * 0.85) +
-      "L" + n(cx - rx - stand) + " " + n(cy + ry * 0.55) +
-      "L" + n(cx - rx - stand * 0.55) + " " + n(cy - ry * 1.35) +
-      "L" + n(cx - rx * 0.35) + " " + n(cy - ry * 0.95) + "Z", S.o);
-    var pbx = cx - rx - stand * 0.85;
-    var pby = cy - ry * 0.15;
-    rect(g, pbx, pby, stand * 1.55, ry * 0.85, S.o);
-    var wins = m.mobile ? 2 : 4;
-    for (i = 0; i < wins; i++) rect(g, pbx + stand * 0.16 + i * stand * 0.32, pby + ry * 0.22, stand * 0.2, ry * 0.4, S.f);
-    path(g, "M" + n(cx + rx * 0.1) + " " + n(cy + ry * 0.75) +
-      "L" + n(cx + rx + stand * 0.85) + " " + n(cy + ry * 0.45) +
-      "L" + n(cx + rx + stand * 0.4) + " " + n(cy - ry * 1.05) +
-      "L" + n(cx + rx * 0.28) + " " + n(cy - ry * 0.7) + "Z", S.m);
-    lampBank(g, cx - rx * 0.82, h * 0.04, cy - ry * 0.15, S, m);
-    lampBank(g, cx + rx * 0.78, h * 0.06, cy - ry * 0.05, S, m);
-    lampBank(g, cx - rx * 0.05, h * 0.01, cy - ry, S, m);
-    lampBank(g, cx + rx * 0.42, h * 0.03, cy - ry * 0.85, S, m);
+    goal(g, cx, fFar, w * 0.55, h * 0.4, 1, S, m);
+    goal(g, cx, fNear, w * 0.55, h * 0.4, -1, S, m);
+    function rimPoint(a, extra) {
+      var c = Math.cos(a);
+      var s = Math.sin(a);
+      var nx = c / rx;
+      var ny = s / ry;
+      var len = Math.hypot(nx, ny) || 1;
+      return [cx + c * rx + nx / len * extra, cy + s * ry + ny / len * extra];
+    }
+    function deckBand(a0, a1, width, sw, bays) {
+      var steps = 18;
+      var d = "";
+      var i, p;
+      for (i = 0; i <= steps; i++) {
+        p = rimPoint(a0 + (a1 - a0) * i / steps, width);
+        d += (i ? "L" : "M") + n(p[0]) + " " + n(p[1]);
+      }
+      for (i = steps; i >= 0; i--) {
+        p = rimPoint(a0 + (a1 - a0) * i / steps, 0);
+        d += "L" + n(p[0]) + " " + n(p[1]);
+      }
+      path(g, d + "Z", sw);
+      if (!bays) return;
+      var k;
+      for (k = 1; k < bays; k++) {
+        var a = a0 + (a1 - a0) * k / bays;
+        var inner = rimPoint(a, 0);
+        var outer = rimPoint(a, width);
+        line(g, inner[0], inner[1], outer[0], outer[1], S.f);
+      }
+    }
+    var deckW = m.mobile ? Math.max(3.2, rx * 0.1) : Math.max(7, rx * 0.09);
+    deckBand(Math.PI * 0.92, Math.PI * 1.42, deckW, S.o, m.mobile ? 4 : 7);
+    deckBand(-0.5, Math.PI * 0.08, deckW * 0.85, S.m, m.mobile ? 3 : 5);
+    var lamps = m.mobile ? [-2.2, -1.15, -0.15, 0.85] : [-2.45, -1.9, -1.2, -0.55, 0.15, 0.9];
+    for (i = 0; i < lamps.length; i++) {
+      var foot = rimPoint(lamps[i], 0);
+      var mast = m.mobile ? 14 : 26;
+      lampBank(g, foot[0], foot[1] - mast, foot[1], S, m);
+    }
     return g;
   }
 
@@ -1048,17 +1082,67 @@
     return g;
   }
 
+  function crownTipY(m) {
+    var py = m.towerTop - Math.max(5, m.towerW * 0.1);
+    var rail = Math.max(9, m.towerW * 0.2);
+    var mast = m.mobile ? m.towerW * 1.35 : m.towerW * 1.85;
+    return py - rail - mast;
+  }
+
+  function drawCloud(parent, m) {
+    var g = group(parent, "pad-cloud", m.mobile ? 1.15 : 1.65);
+    var cx = m.rocketCx;
+    var ground = m.ground;
+    var count = m.mobile ? 10 : 16;
+    var i, side, reach, rise, x0, x1, puff, wisp;
+    for (i = 0; i < count; i++) {
+      side = i % 2 ? 1 : -1;
+      reach = (m.mobile ? 14 : 24) + (i % 5) * (m.mobile ? 6 : 11);
+      rise = (m.mobile ? 12 : 20) + (i % 4) * (m.mobile ? 5 : 9);
+      x0 = cx + side * ((i % 4) * (m.mobile ? 3 : 5));
+      x1 = cx + side * reach;
+      puff = path(g, "M" + n(x0) + " " + n(ground - 1.5) +
+        "Q" + n(x0 + side * reach * 0.45) + " " + n(ground - rise) +
+        " " + n(x1) + " " + n(ground - 2), m.mobile ? 1.15 : 1.7);
+      puff.setAttribute("class", "flame");
+      puff.setAttribute("stroke-dasharray", (3.4 + i % 3) + " " + (1.6 + i % 2));
+      wisp = path(g, "M" + n(x0 + side * 3) + " " + n(ground - 1.5) +
+        "Q" + n(x0 + side * reach * 0.55) + " " + n(ground - rise * 1.05) +
+        " " + n(x0 + side * reach * 0.95) + " " + n(ground - rise * 1.45), m.mobile ? 0.9 : 1.25);
+      wisp.setAttribute("class", "flame");
+      wisp.setAttribute("stroke-dasharray", "2.8 2.1");
+    }
+    g.setAttribute("opacity", "0");
+    return g;
+  }
+
   function drawLinks(parent, m) {
-    var g = el("g", { id: "links", fill: "none", stroke: "currentColor", "stroke-width": m.mobile ? 0.8 : 0.95, "stroke-linecap": "round" }, parent);
+    var g = el("g", { id: "links", fill: "none", stroke: "currentColor", "stroke-width": m.mobile ? 0.95 : 1.05, "stroke-linecap": "round", "stroke-linejoin": "round" }, parent);
     var e = m.earth;
-    var from = { x: e.x - e.r * 0.15, y: e.y - e.r * 0.1 };
+    var from = { x: e.x, y: e.y - e.r - 6 };
     var dish = m.dish || { x: m.house.x + m.house.w, y: m.ground - 20 };
-    var jet = m.jetAnchor || { x: m.jet.x + m.jet.w * 0.5, y: m.jet.y + m.jet.h };
-    var band = m.linkY;
-    var a = path(g, "M" + n(from.x) + " " + n(from.y) + "C" + n(from.x - 30) + " " + n(band) + " " + n(dish.x + 20) + " " + n(band) + " " + n(dish.x) + " " + n(dish.y));
-    var b = path(g, "M" + n(from.x + 6) + " " + n(from.y - 4) + "C" + n((from.x + jet.x) * 0.5) + " " + n(band - 16) + " " + n(jet.x + 24) + " " + n(band - 10) + " " + n(jet.x) + " " + n(jet.y));
-    a.setAttribute("id", "link-home");
-    b.setAttribute("id", "link-jet");
+    var tip = crownTipY(m);
+    var band = tip - (m.mobile ? 16 : 18);
+    var clearL = m.towerX - m.towerW * 0.55;
+    var clearR = m.towerX + m.towerW + m.towerDepth + m.towerW * 0.72;
+    var jetMeet = m.jet.y + m.jet.h * 0.42;
+    var underJet = m.jet.y + m.jet.h + (m.mobile ? 14 : 22);
+    var aboveTower = Math.min(underJet, m.towerTop - (m.mobile ? 12 : 18));
+    if (aboveTower < band + 28) aboveTower = band + 36;
+    var home = path(g, "M" + n(from.x) + " " + n(from.y) +
+      "L" + n(from.x) + " " + n(band) +
+      "L" + n(clearR) + " " + n(band) +
+      "L" + n(clearL) + " " + n(band) +
+      "L" + n(clearL) + " " + n(aboveTower) +
+      "L" + n(dish.x) + " " + n(aboveTower) +
+      "L" + n(dish.x) + " " + n(dish.y));
+    var air = path(g, "M" + n(from.x + (m.mobile ? 10 : 16)) + " " + n(from.y) +
+      "L" + n(from.x + (m.mobile ? 10 : 16)) + " " + n(band + 8) +
+      "L" + n(clearL - 8) + " " + n(band + 8) +
+      "L" + n(clearL - 8) + " " + n(jetMeet) +
+      "L" + n(m.jet.x + m.jet.w) + " " + n(jetMeet));
+    home.setAttribute("id", "link-home");
+    air.setAttribute("id", "link-jet");
     g.setAttribute("opacity", "0");
     return g;
   }
@@ -1226,10 +1310,11 @@
     drawCatchPins(root, "pins-boost", m, m.boostH, m.pinBoost);
     drawComputer(root, m);
     drawSats(root, m);
+    drawCloud(root, m);
     drawLinks(root, m);
     el("g", { id: "leaders", fill: "none", stroke: "currentColor", "stroke-width": "0.9", "stroke-linecap": "round", opacity: "0.75" }, root);
     var exhaust = el("g", { id: "exhaust", "clip-path": "url(#above-ground)" }, root);
-    ["plume-ship", "plume-boost", "hotstage", "deluge", "steam"].forEach(function (id) {
+    ["plume-ship", "plume-boost", "hotstage", "deluge", "steam", "pad-cloud"].forEach(function (id) {
       var node = svg.getElementById(id);
       if (node) exhaust.appendChild(node);
     });
