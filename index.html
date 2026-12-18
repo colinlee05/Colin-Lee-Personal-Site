@@ -18,20 +18,23 @@
 
     <title>Colin Lee</title>
     <link rel="icon" href="favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script>document.documentElement.classList.add("scene");</script>
 </head>
 <body>
     <a class="skip" href="#content">Skip to content</a>
 
     <p class="sr-only" id="scene-desc">
-        Night plate. A line drawing of Starship on the orbital launch mount beside the Mechazilla tower.
-        Along the horizon: a New Orleans house, Tiger Stadium, and the LSU Memorial Tower.
-        The labels open each part of this site. Choose the vehicle to play a short mission, or the computer to type a command.
+        Night pad. A stippled Starship stands on its launch tower under a charcoal sky.
+        The labels around the vehicle open each part of this site. A terminal at the pad can answer short questions.
     </p>
 
     <div class="stage" id="stage">
-        <svg id="scene" aria-hidden="true"></svg>
+        <canvas id="sky" aria-hidden="true"></canvas>
 
         <header class="top">
             <a class="brand" href="#about">
@@ -39,7 +42,6 @@
                 <span>
                     <span class="brand-name">Colin Lee</span>
                     <span class="brand-sub">LSU senior · cyber risk</span>
-                    <span class="brand-sky"><span class="live-dot" aria-hidden="true"></span>Sky over Baton Rouge, live</span>
                 </span>
             </a>
             <div class="top-actions">
@@ -84,7 +86,6 @@
         </div>
 
         <p class="legal"><a href="resume.pdf" target="_blank" rel="noopener noreferrer">resume.pdf</a> · © 2025–2026 Colin Lee</p>
-        <p id="flight-note" class="flight-note">Starlink Aviation · 35,000 ft</p>
 
     </div>
 
@@ -146,7 +147,7 @@
                 <li><a href="#why-rocket">Why a rocket?</a><span>SpaceX, Starlink, and aviation</span></li>
                 <li><a href="#about">About</a><span>LSU senior, cyber risk, CS minor</span></li>
                 <li><a href="#education">Education</a><span>ISDS, Spring 2027, GPA 3.8</span></li>
-                <li><a href="#certifications">Certifications</a><span>AWS, SAFe, Gemini, and Network+ earned; two in progress</span></li>
+                <li><a href="#certifications">Certifications</a><span>AWS, SAFe, and Gemini earned; three more in progress</span></li>
                 <li><a href="#projects">Projects</a><span>Vexel and a password strength tool</span></li>
                 <li><a href="#skills">Skills</a><span>Programming, security, data, tools</span></li>
                 <li><a href="#experience">Experience</a><span>Administrative Assistant, MAC-RE LLC</span></li>
@@ -161,7 +162,7 @@
 
         <section id="about">
             <h2>About Me</h2>
-            <img src="colin-photo.jpg" alt="Colin Lee" class="portrait" width="180" height="180" loading="lazy" decoding="async">
+            <img src="colin-photo.jpg" alt="Colin Lee" class="portrait" width="180" height="180" fetchpriority="high">
             <p class="status-chip">
                 <span class="status-dot" aria-hidden="true"></span>
                 <span>Currently: LSU Senior · Cyber Risk focus</span>
@@ -184,7 +185,7 @@
         <section id="education">
             <h2>Education</h2>
             <p class="org">
-                <a href="https://lsu.edu" target="_blank" rel="noopener noreferrer"><img src="lsu-logo.png" alt="LSU" class="lsu-mark" width="46" height="28" loading="lazy" decoding="async"></a>
+                <a href="https://lsu.edu" target="_blank" rel="noopener noreferrer"><img src="lsu-logo.png" alt="LSU" class="lsu-mark" width="46" height="28"></a>
                 Louisiana State University
             </p>
             <p><strong>Expected Graduation: Spring 2027 | GPA: 3.8</strong></p>
@@ -273,21 +274,6 @@
                     </figure>
                     </a>
                 </li>
-                <li>
-                    <figure class="badge" data-verify="">
-                        <svg viewBox="0 0 72 72" aria-hidden="true">
-                            <circle cx="22" cy="36" r="6" fill="none" stroke="currentColor"/>
-                            <circle cx="50" cy="24" r="6" fill="none" stroke="currentColor"/>
-                            <circle cx="50" cy="48" r="6" fill="none" stroke="currentColor"/>
-                            <path d="M28 36h16M28 34l16-8M28 38l16 8" fill="none" stroke="currentColor"/>
-                        </svg>
-                        <figcaption>
-                            <span class="badge-state">Earned</span>
-                            <span class="badge-name">CompTIA Network+</span>
-                            <span class="badge-meta">CompTIA · passed Dec 7, 2026</span>
-                        </figcaption>
-                    </figure>
-                </li>
             </ul>
             <h3 class="cert-kicker">Training</h3>
             <ul class="badges badges-training">
@@ -310,6 +296,21 @@
             </ul>
             <h3 class="cert-kicker">In progress</h3>
             <ul class="badges">
+                <li>
+                    <figure class="badge" data-verify="">
+                        <svg viewBox="0 0 72 72" aria-hidden="true">
+                            <circle cx="22" cy="36" r="6" fill="none" stroke="currentColor"/>
+                            <circle cx="50" cy="24" r="6" fill="none" stroke="currentColor"/>
+                            <circle cx="50" cy="48" r="6" fill="none" stroke="currentColor"/>
+                            <path d="M28 36h16M28 34l16-8M28 38l16 8" fill="none" stroke="currentColor"/>
+                        </svg>
+                        <figcaption>
+                            <span class="badge-state">In progress</span>
+                            <span class="badge-name">CompTIA Network+</span>
+                            <span class="badge-meta">CompTIA</span>
+                        </figcaption>
+                    </figure>
+                </li>
                 <li>
                     <figure class="badge" data-verify="">
                         <svg viewBox="0 0 72 72" aria-hidden="true">
@@ -448,7 +449,7 @@
                 <div class="github-link">
                     <p>All of my source code for all projects can be found at my GitHub.</p>
                     <a href="https://github.com/colinlee05" class="github-button" target="_blank" rel="noopener noreferrer">
-                        <img src="github-logo.png" alt="" class="github-icon" width="24" height="24" loading="lazy" decoding="async">
+                        <img src="github-logo.png" alt="" class="github-icon" width="24" height="24">
                         <span>View on GitHub</span>
                     </a>
                 </div>
@@ -460,37 +461,37 @@
             <ul class="link-list">
                 <li>
                     <a href="https://www.cybrary.it/" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="cybrary-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
+                        <span class="logo-chip"><img src="cybrary-logo.png" alt=""></span>
                         <span>Cybrary - Free cybersecurity courses for Cyber Risk studies.</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://docs.microsoft.com/en-us/office/vba/api/overview/" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="vba-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
+                        <span class="logo-chip"><img src="vba-logo.png" alt=""></span>
                         <span>VBA Docs - Excel automation reference.</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://www.w3schools.com/java/" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="w3schools-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
+                        <span class="logo-chip"><img src="w3schools-logo.png" alt=""></span>
                         <span>W3Schools Java - Java learning resource.</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://owasp.org/" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="owasp-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
+                        <span class="logo-chip"><img src="owasp-logo.png" alt=""></span>
                         <span>OWASP - Open Web Application Security Project for cybersecurity best practices.</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://www.coursera.org/professional-certificates/google-cybersecurity" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="google-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
+                        <span class="logo-chip"><img src="google-logo.png" alt=""></span>
                         <span>Coursera/Google Cybersecurity Certificate - Affordable entry-level cert.</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://www.lsu.edu/business/accounting/cia.php" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="lsu-cia-logo.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
+                        <span class="logo-chip"><img src="lsu-cia-logo.png" alt=""></span>
                         <span>LSU Center for Internal Auditing &amp; Cybersecurity - University resources.</span>
                     </a>
                 </li>
@@ -502,13 +503,13 @@
             <ul class="link-list">
                 <li>
                     <a href="https://twitter.com/colinlee05" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip logo-chip-dark"><img src="x-icon.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
+                        <span class="logo-chip logo-chip-dark"><img src="x-icon.png" alt=""></span>
                         <span>X: @colinlee05</span>
                     </a>
                 </li>
                 <li>
                     <a href="https://instagram.com/colinlee.05" target="_blank" rel="noopener noreferrer">
-                        <span class="logo-chip"><img src="instagram-icon.png" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
+                        <span class="logo-chip"><img src="instagram-icon.png" alt=""></span>
                         <span>Instagram: @colinlee.05</span>
                     </a>
                 </li>
@@ -564,7 +565,7 @@
             <li>Through max-Q to MECO. Hot staging: the ship lights while it is still attached, then pulls away through the vented ring.</li>
             <li>The booster flips, boosts back, and is caught by the chopsticks.</li>
             <li>On orbit the payload door opens. Satellites slide out one at a time and unfold into the notes below, taken from this site.</li>
-            <li>Deorbit, belly-flop, flip, and a catch in the same chopsticks. The view then settles back on the pad.</li>
+            <li>Deorbit burn, plasma on the heat shield, belly-flop, flip, landing burn, and a catch on a second tower. Then the view returns to the pad.</li>
         </ol>
         <ul class="fact-list">
             <li>LSU senior. Information Systems and Analytics, cyber risk focus, computer science minor. Geaux Tigers.</li>
@@ -572,15 +573,18 @@
             <li>I once debugged code all night during an LSU game week.</li>
             <li>Vexel is a full-stack web app, live in beta.</li>
             <li>Summer 2024: administrative assistant, MAC-RE LLC, Metairie.</li>
-            <li>Earned: <a href="https://www.credly.com/badges/da5423d9-74b4-4bf0-814e-3b3500098199" target="_blank" rel="noopener">AWS Certified Cloud Practitioner</a> (CLF-C02, Nov 25, 2026), <a href="https://www.credly.com/badges/8e380a6c-4367-497d-9293-e8f3838d88eb" target="_blank" rel="noopener">Certified AI-Empowered SAFe® Scrum Master</a> (Nov 29, 2026), <a href="https://edu.google.accredible.com/134ab0dc-c5d7-4312-8ba9-29889ebc129a#acc.Pk16qjNr" target="_blank" rel="noopener">Gemini for University Students (Google)</a>, and CompTIA Network+ (passed Dec 7, 2026).</li>
+            <li>Earned: <a href="https://www.credly.com/badges/da5423d9-74b4-4bf0-814e-3b3500098199" target="_blank" rel="noopener">AWS Certified Cloud Practitioner</a> (CLF-C02, Nov 25, 2026), <a href="https://www.credly.com/badges/8e380a6c-4367-497d-9293-e8f3838d88eb" target="_blank" rel="noopener">Certified AI-Empowered SAFe® Scrum Master</a> (Nov 29, 2026), and <a href="https://edu.google.accredible.com/134ab0dc-c5d7-4312-8ba9-29889ebc129a#acc.Pk16qjNr" target="_blank" rel="noopener">Gemini for University Students (Google)</a>.</li>
             <li>Training: <a href="https://www.credly.com/badges/6f6bb670-3bd4-4b48-9011-7e6a803862a3" target="_blank" rel="noopener">AWS Cloud Quest: Cloud Practitioner</a>.</li>
-            <li>In progress: ISC2 CISSP and ISACA CISA.</li>
+            <li>In progress: CompTIA Network+, ISC2 CISSP, and ISACA CISA.</li>
             <li><a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener">Verify on Credly</a></li>
             <li>Other sites and projects: github.com/colinlee05. LinkedIn: colinlee05.</li>
         </ul>
         <button type="button" class="ghost" id="summary-close">close</button>
     </div>
-    <script src="ink.js"></script>
-    <script src="app.js"></script>
+    <script src="sky.js" defer></script>
+    <script src="coastline.js" defer></script>
+    <script src="traces.js" defer></script>
+    <script src="vehicle.js" defer></script>
+    <script src="script.js" defer></script>
 </body>
 </html>
