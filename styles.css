@@ -977,6 +977,7 @@ html.mission.cramped .callouts a {
 
 html.scene.ready.mission.cramped .callouts,
 html.mission.cramped .callouts,
+html.mission .callouts,
 html.mission .whisper,
 html.mission .legal {
     opacity: 0 !important;
@@ -984,7 +985,14 @@ html.mission .legal {
     pointer-events: none;
 }
 
-#skip-mission {
+html:not(.scene) #skip-mission,
+html:not(.scene) #replay-mission,
+html:not(.scene) #mission-caption {
+    display: none !important;
+}
+
+#skip-mission,
+#replay-mission {
     position: fixed;
     top: 18px;
     left: 50%;
@@ -993,7 +1001,8 @@ html.mission .legal {
     background: #121016;
 }
 
-html.cramped #skip-mission {
+html.cramped #skip-mission,
+html.cramped #replay-mission {
     top: 48px;
     left: 12px;
     transform: none;

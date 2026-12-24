@@ -807,14 +807,14 @@
         cursor += el.offsetHeight + 6;
       });
     }
-    if (A.home && byId.about) add("about", A.home.x - byId.about.offsetWidth - 18, A.home.y - 78);
+    if (A.home && byId.about) add("about", A.home.x - byId.about.offsetWidth - 10, A.home.y - 246);
     if (A.stadium && byId.education) {
-      add("education", A.stadium.x - byId.education.offsetWidth - 20, A.stadium.y - byId.education.offsetHeight - 92);
+      add("education", A.stadium.x - byId.education.offsetWidth - 36, A.stadium.y - 268);
     }
     if (A.memorial && byId.certifications) {
-      add("certifications", A.memorial.x - byId.certifications.offsetWidth - 28, A.memorial.y - 36);
+      add("certifications", A.memorial.x - byId.certifications.offsetWidth - 8, A.memorial.y - 278);
     }
-    if (A.dish && byId.contact) add("contact", A.dish.x + 16, A.dish.y - byId.contact.offsetHeight - 2);
+    if (A.dish && byId.contact) add("contact", A.dish.x - byId.contact.offsetWidth / 2, A.dish.y - 228);
     if (geo.comp) {
       const col = ["experience", "resume", "projects", "skills", "resources"].filter(function (id) { return byId[id]; });
       const widest = col.reduce(function (m, id) { return Math.max(m, byId[id].offsetWidth); }, 0);
@@ -1149,6 +1149,8 @@
     Vehicle.start(model, performance.now());
     html.classList.add("mission");
     document.getElementById("skip-mission").hidden = false;
+    var replay = document.getElementById("replay-mission");
+    if (replay) replay.hidden = true;
     document.getElementById("mission-caption").hidden = false;
     live.textContent = "Mission running. Escape or skip mission ends it. Labels along the bottom still open each section.";
     startLoop();
@@ -1160,6 +1162,8 @@
     var skip = document.getElementById("skip-mission");
     var cap = document.getElementById("mission-caption");
     if (skip) skip.hidden = true;
+    var replayBtn = document.getElementById("replay-mission");
+    if (replayBtn) replayBtn.hidden = false;
     if (cap) { cap.hidden = true; cap.textContent = ""; }
     var box = document.getElementById("payloads");
     if (box) box.replaceChildren();
@@ -1298,6 +1302,7 @@
 
   function enableText() {
     closeTerm();
+    if (html.classList.contains("mission")) endMission();
     html.classList.remove("scene", "panel-open", "ready");
     dossier.inert = false;
     dossier.setAttribute("aria-hidden", "false");
@@ -1476,13 +1481,13 @@
       sayLink("  ", "safe");
       say("  Gemini for University Students (Google)");
       sayLink("  ", "gemini");
+      say("  CompTIA Network+, passed Dec 7, 2026");
       say("Training:");
       say("  AWS Cloud Quest: Cloud Practitioner");
       sayLink("  ", "aws-quest");
       say("Verify on Credly");
       sayLink("  ", "credly");
       say("In progress:");
-      say("  CompTIA Network+");
       say("  ISC2 CISSP");
       say("  ISACA CISA");
       return "";
@@ -1560,6 +1565,10 @@
   termHot.addEventListener("click", openTerm);
   shipHot.addEventListener("click", ignite);
   document.getElementById("skip-mission").addEventListener("click", endMission);
+  document.getElementById("replay-mission").addEventListener("click", function () {
+    document.getElementById("replay-mission").hidden = true;
+    ignite();
+  });
   document.getElementById("summary-close").addEventListener("click", function () {
     document.getElementById("mission-summary").hidden = true;
   });
