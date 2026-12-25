@@ -514,7 +514,8 @@ main {
 
 .browser-view {
     position: relative;
-    min-height: 340px;
+    min-height: 280px;
+    aspect-ratio: 16 / 10;
     background: var(--bg);
 }
 
@@ -527,6 +528,21 @@ main {
     transform: translateY(6px);
     transition: opacity 220ms var(--ease), transform 220ms var(--ease);
     pointer-events: none;
+}
+
+.plate.shot {
+    inset: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+}
+
+.plate.shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    background: #0B0C0E;
 }
 
 .plate.is-active {
@@ -870,7 +886,7 @@ button[type="submit"]:disabled { opacity: 0.5; cursor: wait; }
 
     .auto-line span { min-width: 5.4rem; }
 
-    .plate { inset: 12px; padding: 20px 16px; }
+    .plate:not(.shot) { inset: 12px; padding: 20px 16px; }
 
     .section-head {
         grid-template-columns: 36px 1fr;
@@ -882,7 +898,7 @@ button[type="submit"]:disabled { opacity: 0.5; cursor: wait; }
 
     .flight-strip-head { flex-direction: column; gap: 6px; }
 
-    .browser-view { min-height: 300px; }
+    .browser-view { min-height: 220px; }
 
     .record-table td, .record-table th { padding-right: 8px; }
 

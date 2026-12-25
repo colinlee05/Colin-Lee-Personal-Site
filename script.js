@@ -50,17 +50,17 @@
     {
       url: "vexel.wtf",
       href: "https://vexel.wtf",
-      note: "Live URL · neighborhood sites for Baton Rouge and New Orleans shops"
+      note: "Neighborhood websites for Baton Rouge and New Orleans shops"
     },
     {
       url: "subleaux.com",
       href: "https://subleaux.com",
-      note: "Live URL · LSU and Southern lease takeovers"
+      note: "Lease-takeover matching for LSU and Southern University students"
     },
     {
       url: "socials.colinlee.me",
       href: "https://socials.colinlee.me",
-      note: "Live URL · socials hub"
+      note: "Socials hub with a local clock and project links"
     },
     {
       url: "jellyfin.colinlee.me",

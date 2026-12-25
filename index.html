@@ -19,6 +19,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+    <link rel="preload" href="assets/previews/vexel.webp" as="image" type="image/webp">
+    <link rel="preload" href="assets/previews/subleaux.webp" as="image" type="image/webp">
+    <link rel="preload" href="assets/previews/socials.webp" as="image" type="image/webp">
+    <link rel="preload" href="assets/previews/jellyfin.webp" as="image" type="image/webp">
     <link rel="stylesheet" href="styles.css">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
@@ -171,29 +175,17 @@
                             <a class="visit" id="stage-visit" href="https://vexel.wtf" target="_blank" rel="noopener noreferrer">Visit ↗</a>
                         </div>
                         <div class="browser-view">
-                            <article class="plate is-active" data-plate="0">
-                                <p class="plate-kicker">01 · Neighborhood studio</p>
-                                <h3>Vexel</h3>
-                                <p class="plate-url">https://vexel.wtf</p>
-                                <p class="plate-copy">Neighborhood websites for Baton Rouge and New Orleans shops — hours, address, tap-to-call, and a $25 finished site after a free draft.</p>
+                            <article class="plate shot is-active" data-plate="0" aria-label="Vexel live site screenshot">
+                                <img src="assets/previews/vexel.webp" alt="Vexel homepage at vexel.wtf" width="1280" height="800" loading="eager" decoding="async" fetchpriority="high">
                             </article>
-                            <article class="plate" data-plate="1" hidden>
-                                <p class="plate-kicker">02 · Student housing</p>
-                                <h3>Subleaux</h3>
-                                <p class="plate-url">https://subleaux.com</p>
-                                <p class="plate-copy">Lease-takeover matching for LSU and Southern University students, with each property’s published process and fees.</p>
+                            <article class="plate shot" data-plate="1" hidden aria-label="Subleaux live site screenshot">
+                                <img src="assets/previews/subleaux.webp" alt="Subleaux homepage at subleaux.com" width="1280" height="800" loading="eager" decoding="async">
                             </article>
-                            <article class="plate" data-plate="2" hidden>
-                                <p class="plate-kicker">03 · Personal hub</p>
-                                <h3>Socials</h3>
-                                <p class="plate-url">https://socials.colinlee.me</p>
-                                <p class="plate-copy">A compact socials page with a local clock and links to Vexel and Subleaux.</p>
+                            <article class="plate shot" data-plate="2" hidden aria-label="Socials live site screenshot">
+                                <img src="assets/previews/socials.webp" alt="Colin Lee socials page at socials.colinlee.me" width="1280" height="800" loading="eager" decoding="async">
                             </article>
-                            <article class="plate" data-plate="3" hidden>
-                                <p class="plate-kicker">04 · Self-hosted media</p>
-                                <h3>Jellyfin</h3>
-                                <p class="plate-url">https://jellyfin.colinlee.me</p>
-                                <p class="plate-copy">Self-hosted on LEE-PC via Cloudflare Tunnel.</p>
+                            <article class="plate shot" data-plate="3" hidden aria-label="Jellyfin live site screenshot">
+                                <img src="assets/previews/jellyfin.webp" alt="Jellyfin sign-in at jellyfin.colinlee.me" width="1280" height="800" loading="eager" decoding="async">
                             </article>
                             <article class="plate" data-plate="4" hidden>
                                 <p class="plate-kicker">05 · Client site</p>
@@ -203,7 +195,7 @@
                             </article>
                         </div>
                         <div class="browser-foot">
-                            <p id="stage-note">Live URL · neighborhood sites for Baton Rouge and New Orleans shops</p>
+                            <p id="stage-note">Neighborhood websites for Baton Rouge and New Orleans shops</p>
                         </div>
                     </div>
                 </div>
