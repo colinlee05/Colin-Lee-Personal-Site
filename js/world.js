@@ -1,4 +1,20 @@
 import * as THREE from "three";
+import {
+  buildCar as makeCar,
+  buildPlane as makePlane,
+  buildStarship as makeStarship,
+  cloudPuff,
+  cypress,
+  earthMaps,
+  lamp,
+  letterGeometry,
+  makeSign,
+  marsTexture as makeMarsTexture,
+  palm,
+  std,
+  terrainTexture,
+  waterTexture,
+} from "./models.js";
 
 const FONT = {
   C: ["01110", "10001", "10000", "10000", "10000", "10001", "01110"],
@@ -11,14 +27,14 @@ const FONT = {
 };
 
 const ZONES = {
-  lsu: { x: -46, z: -18, r: 11, panel: "lsu", title: "LSU / BATON ROUGE" },
-  nola: { x: 48, z: -8, r: 12, panel: "nola", title: "NEW ORLEANS" },
-  projects: { x: -42, z: 36, r: 12, panel: "projects", title: "PROJECTS HANGAR" },
-  certs: { x: 44, z: 34, r: 11, panel: "certs", title: "CERTIFICATIONS VAULT" },
-  starbase: { x: 26, z: -100, r: 14, panel: "starbase", title: "STARBASE" },
-  runway: { x: -18, z: 62, r: 10, panel: "runway", title: "BATON ROUGE RUNWAY" },
-  contact: { x: 22, z: 58, r: 10, panel: "contact", title: "COMMS TOWER" },
-  about: { x: -46, z: -18, r: 11, panel: "about", title: "ABOUT COLIN" },
+  lsu: { x: -46, z: -18, r: 11, panel: "lsu", title: "LSU / BATON ROUGE", arrive: { x: -40, z: -4 }, look: { x: -46, z: -20 } },
+  nola: { x: 48, z: -8, r: 12, panel: "nola", title: "NEW ORLEANS", arrive: { x: 40, z: 4 }, look: { x: 48, z: -10 } },
+  projects: { x: -42, z: 36, r: 12, panel: "projects", title: "PROJECTS HANGAR", arrive: { x: -42, z: 54 }, look: { x: -42, z: 34 } },
+  certs: { x: 44, z: 34, r: 11, panel: "certs", title: "CERTIFICATIONS VAULT", arrive: { x: 44, z: 50 }, look: { x: 44, z: 30 } },
+  starbase: { x: 26, z: -100, r: 14, panel: "starbase", title: "STARBASE", arrive: { x: 26, z: -82 }, look: { x: 26, z: -100 } },
+  runway: { x: -18, z: 62, r: 10, panel: "runway", title: "BATON ROUGE RUNWAY", arrive: { x: -18, z: 48 }, look: { x: -18, z: 62 } },
+  contact: { x: 22, z: 58, r: 10, panel: "contact", title: "COMMS TOWER", arrive: { x: 22, z: 58 }, look: { x: 22, z: 44 } },
+  about: { x: -46, z: -18, r: 11, panel: "about", title: "ABOUT COLIN", arrive: { x: -40, z: -4 }, look: { x: -46, z: -20 } },
 };
 
 function mat(color, opts = {}) {
@@ -62,11 +78,43 @@ export function createWorld(canvas, hooks) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.18;
+
+  const envCanvas = document.createElement("canvas");
+  envCanvas.width = 512;
+  envCanvas.height = 256;
+  const envCtx = envCanvas.getContext("2d");
+  const envGrad = envCtx.createLinearGradient(0, 0, 0, 256);
+  envGrad.addColorStop(0, "#9ec8f2");
+  envGrad.addColorStop(0.42, "#f3c48a");
+  envGrad.addColorStop(1, "#5d6d4c");
+  envCtx.fillStyle = envGrad;
+  envCtx.fillRect(0, 0, 512, 256);
+  const envTex = new THREE.CanvasTexture(envCanvas);
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  envTex.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envMap = pmrem.fromEquirectangular(envTex).texture;
+  const spaceCanvas = document.createElement("canvas");
+  spaceCanvas.width = 256;
+  spaceCanvas.height = 128;
+  const spaceCtx = spaceCanvas.getContext("2d");
+  const spaceGrad = spaceCtx.createLinearGradient(0, 0, 0, 128);
+  spaceGrad.addColorStop(0, "#d7e6f5");
+  spaceGrad.addColorStop(0.5, "#6f87a4");
+  spaceGrad.addColorStop(1, "#121820");
+  spaceCtx.fillStyle = spaceGrad;
+  spaceCtx.fillRect(0, 0, 256, 128);
+  const spaceTex = new THREE.CanvasTexture(spaceCanvas);
+  spaceTex.mapping = THREE.EquirectangularReflectionMapping;
+  spaceTex.colorSpace = THREE.SRGBColorSpace;
+  const spaceEnv = pmrem.fromEquirectangular(spaceTex).texture;
+  pmrem.dispose();
 
   const scene = new THREE.Scene();
+  scene.environment = envMap;
   scene.background = new THREE.Color(0xf0b27a);
-  scene.fog = new THREE.Fog(0xe8a56a, 90, 240);
+  scene.fog = new THREE.Fog(0xe8a56a, 150, 360);
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 800);
   const clock = new THREE.Clock();
@@ -85,38 +133,94 @@ export function createWorld(canvas, hooks) {
   sun.shadow.camera.bottom = -90;
   scene.add(sun);
   scene.add(new THREE.AmbientLight(0xfff1dd, 0.28));
+  const spaceFill = new THREE.HemisphereLight(0xdde8ff, 0x1a2030, 0);
+  scene.add(spaceFill);
 
   const groundRoot = new THREE.Group();
   const spaceRoot = new THREE.Group();
   spaceRoot.visible = false;
   scene.add(groundRoot, spaceRoot);
 
+  const skyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(320, 24, 16),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {},
+      vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+      fragmentShader: "varying vec3 vP; void main(){ float h = clamp(vP.y / 320.0, 0.0, 1.0); vec3 top = vec3(0.45,0.62,0.86); vec3 mid = vec3(0.98,0.72,0.46); vec3 bot = vec3(0.96,0.55,0.38); vec3 col = mix(bot, mid, smoothstep(0.0, 0.28, h)); col = mix(col, top, smoothstep(0.28, 0.85, h)); gl_FragColor = vec4(col, 1.0); }",
+    })
+  );
+  scene.add(skyDome);
+
   const land = new THREE.Mesh(
-    new THREE.CircleGeometry(118, 64),
-    mat(0xc9a36a, { roughness: 0.92, metalness: 0.02 })
+    new THREE.CircleGeometry(118, 72),
+    new THREE.MeshStandardMaterial({ map: terrainTexture(), roughness: 0.92, metalness: 0.02 })
   );
   land.rotation.x = -Math.PI / 2;
   land.receiveShadow = true;
   groundRoot.add(land);
 
+  const waterMap = waterTexture();
   const gulf = new THREE.Mesh(
-    new THREE.CircleGeometry(210, 64),
-    mat(0x2f7f9a, { roughness: 0.18, metalness: 0.35, emissive: 0x123848, emissiveIntensity: 0.15 })
+    new THREE.CircleGeometry(210, 72),
+    new THREE.MeshStandardMaterial({
+      map: waterMap,
+      roughness: 0.16,
+      metalness: 0.42,
+      emissive: 0x123848,
+      emissiveIntensity: 0.12,
+    })
   );
   gulf.rotation.x = -Math.PI / 2;
   gulf.position.y = -0.08;
   groundRoot.add(gulf);
+  const foam = new THREE.Mesh(
+    new THREE.RingGeometry(114, 120, 72),
+    std(0xe8f6fb, { transparent: true, opacity: 0.45, roughness: 0.4 })
+  );
+  foam.rotation.x = -Math.PI / 2;
+  foam.position.y = 0.02;
+  groundRoot.add(foam);
 
-  const roadMat = mat(0x3a3f48, { roughness: 0.8 });
+  const roadMat = mat(0x2c3138, { roughness: 0.82 });
+  const curbMat = mat(0xd9d3c7, { roughness: 0.7 });
   function road(x, z, w, d) {
     const m = box(w, 0.08, d, roadMat, x, 0.04, z);
     m.castShadow = false;
     groundRoot.add(m);
+    const vertical = d >= w;
+    if (vertical) {
+      groundRoot.add(box(0.28, 0.12, d, curbMat, x - w / 2 - 0.1, 0.06, z));
+      groundRoot.add(box(0.28, 0.12, d, curbMat, x + w / 2 + 0.1, 0.06, z));
+      for (let i = -Math.floor(d / 6); i <= Math.floor(d / 6); i++) {
+        groundRoot.add(box(0.18, 0.03, 2.2, mat(0xf2f0ea, { emissive: 0xffffff, emissiveIntensity: 0.15 }), x, 0.1, z + i * 6));
+      }
+      groundRoot.add(box(0.12, 0.03, d * 0.92, mat(0xe0b84a, { emissive: 0x8a6a10, emissiveIntensity: 0.2 }), x - 0.35, 0.1, z));
+      groundRoot.add(box(0.12, 0.03, d * 0.92, mat(0xe0b84a, { emissive: 0x8a6a10, emissiveIntensity: 0.2 }), x + 0.35, 0.1, z));
+      for (let i = -Math.floor(d / 16); i <= Math.floor(d / 16); i++) {
+        const arrow = box(0.7, 0.03, 1.4, mat(0xf4f1e8, { emissive: 0xffffff, emissiveIntensity: 0.12 }), x + 1.6, 0.1, z + i * 16);
+        groundRoot.add(arrow);
+      }
+    } else {
+      groundRoot.add(box(w, 0.12, 0.28, curbMat, x, 0.06, z - d / 2 - 0.1));
+      groundRoot.add(box(w, 0.12, 0.28, curbMat, x, 0.06, z + d / 2 + 0.1));
+      for (let i = -Math.floor(w / 6); i <= Math.floor(w / 6); i++) {
+        groundRoot.add(box(2.2, 0.03, 0.18, mat(0xf2f0ea, { emissive: 0xffffff, emissiveIntensity: 0.15 }), x + i * 6, 0.1, z));
+      }
+    }
   }
   road(0, 30, 8, 88);
   road(0, 0, 130, 8);
   road(-30, 20, 8, 70);
   road(30, 18, 8, 70);
+
+  const plaza = box(28, 0.1, 16, mat(0x2a3140, { roughness: 0.7, metalness: 0.15 }), 0, 0.05, -22);
+  plaza.receiveShadow = true;
+  groundRoot.add(plaza);
+  for (let i = -3; i <= 3; i++) {
+    groundRoot.add(box(0.35, 0.03, 14, mat(0xf4f1e8, { emissive: 0xffffff, emissiveIntensity: 0.12 }), i * 3.4, 0.12, -22));
+  }
 
   const pads = {};
   function glowPad(id, color) {
@@ -145,8 +249,20 @@ export function createWorld(canvas, hooks) {
     const letters = [];
     const word = "COLIN LEE";
     const cell = 0.42;
-    const depth = 0.7;
-    const gold = mat(0xf0d48a, { metalness: 0.62, roughness: 0.22, emissive: 0x8a5a10, emissiveIntensity: 0.42 });
+    const depth = 0.62;
+    const ivory = new THREE.MeshPhysicalMaterial({
+      color: 0xf7f1e4,
+      metalness: 0.28,
+      roughness: 0.18,
+      clearcoat: 1,
+      clearcoatRoughness: 0.1,
+    });
+    const gold = new THREE.MeshPhysicalMaterial({
+      color: 0xd4af67,
+      metalness: 0.86,
+      roughness: 0.2,
+      clearcoat: 0.7,
+    });
     let cursor = 0;
     const widths = [];
     for (const ch of word) widths.push(ch === " " ? 3 : 5);
@@ -168,17 +284,19 @@ export function createWorld(canvas, hooks) {
         h: 7 * cell,
       };
       if (ch !== " ") {
-        for (let r = 0; r < 7; r++) {
-          for (let c = 0; c < 5; c++) {
-            if (glyph[r][c] === "1") {
-              const cube = box(cell * 0.92, cell * 0.92, depth, gold, (c - 2) * cell, (3 - r) * cell + 1.7, 0);
-              letter.mesh.add(cube);
-            }
-          }
-        }
+        const geo = letterGeometry(ch, letter.w * 0.92, 2.7, depth);
+        const face = new THREE.Mesh(geo, ivory);
+        face.scale.set(0.94, 0.94, 1);
+        face.castShadow = true;
+        face.receiveShadow = true;
+        const rim = new THREE.Mesh(geo.clone(), gold);
+        rim.scale.set(1.06, 1.06, 0.78);
+        rim.position.z = -0.06;
+        rim.castShadow = true;
+        letter.mesh.add(rim, face);
       }
       const x = cursor + letter.w / 2;
-      letter.home.set(x, 0.15, -22);
+      letter.home.set(x, 0.18, -22);
       letter.pos.copy(letter.home);
       letter.mesh.position.copy(letter.pos);
       group.add(letter.mesh);
@@ -215,51 +333,72 @@ export function createWorld(canvas, hooks) {
     const gold = mat(0xd4af67, { metalness: 0.6, roughness: 0.3 });
 
     const tower = new THREE.Group();
-    tower.add(box(4.2, 16, 4.2, brick, 0, 8, 0));
-    tower.add(box(5.2, 1.2, 5.2, gold, 0, 16.4, 0));
-    tower.add(cyl(1.6, 1.8, 3.2, brick, 0, 18.4, 0, 12));
-    tower.add(cyl(0.2, 0.2, 3, gold, 0, 21.4, 0, 8));
+    tower.add(box(5.2, 18, 5.2, brick, 0, 9, 0));
+    tower.add(box(6.2, 1.1, 6.2, gold, 0, 18.4, 0));
+    const clock = new THREE.Mesh(new THREE.CircleGeometry(1.15, 20), mat(0xf4efe4, { emissive: 0xfff4d2, emissiveIntensity: 0.4 }));
+    clock.position.set(0, 14.2, 2.65);
+    tower.add(clock);
+    tower.add(box(1.4, 2.6, 0.2, mat(0x2a2118), 0, 2.2, 2.7));
+    tower.add(box(1.1, 2.2, 0.18, mat(0x1a140e), -1.5, 5.4, 2.65));
+    tower.add(box(1.1, 2.2, 0.18, mat(0x1a140e), 1.5, 5.4, 2.65));
+    tower.add(box(1.1, 2.2, 0.18, mat(0x1a140e), 0, 8.4, 2.65));
+    tower.add(cyl(1.8, 2.1, 3.4, brick, 0, 20.6, 0, 12));
+    tower.add(cyl(0.18, 0.22, 3.4, gold, 0, 23.8, 0, 8));
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.2, 8), mat(0x461d7c, { emissive: 0xd4af67, emissiveIntensity: 0.8 }));
+    spire.position.set(0, 26.4, 0);
+    tower.add(spire);
     tower.position.set(ZONES.lsu.x, 0, ZONES.lsu.z - 8);
     groundRoot.add(tower);
 
     const stadium = new THREE.Group();
-    const bowl = new THREE.Mesh(new THREE.TorusGeometry(9, 1.6, 10, 28), lsu);
+    const bowl = new THREE.Mesh(new THREE.TorusGeometry(10, 2.1, 12, 32), lsu);
     bowl.rotation.x = Math.PI / 2;
-    bowl.position.y = 1.8;
+    bowl.position.y = 2.2;
     bowl.castShadow = true;
     stadium.add(bowl);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const pole = cyl(0.12, 0.16, 10, steel, Math.cos(a) * 11, 5, Math.sin(a) * 11, 8);
-      const lamp = new THREE.Mesh(
-        new THREE.SphereGeometry(0.45, 10, 10),
-        mat(0xfff4cc, { emissive: 0xffe7a0, emissiveIntensity: 2.2 })
+    const field = new THREE.Mesh(new THREE.CircleGeometry(7.2, 24), mat(0x2f7a3a, { roughness: 0.8 }));
+    field.rotation.x = -Math.PI / 2;
+    field.position.y = 0.2;
+    stadium.add(field);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      stadium.add(cyl(0.14, 0.18, 12, steel, Math.cos(a) * 12.2, 6, Math.sin(a) * 12.2, 8));
+      const flood = new THREE.Mesh(
+        new THREE.BoxGeometry(1.4, 0.5, 0.4),
+        mat(0xfff4cc, { emissive: 0xffe7a0, emissiveIntensity: 2.4 })
       );
-      lamp.position.set(Math.cos(a) * 11, 10.2, Math.sin(a) * 11);
-      stadium.add(pole, lamp);
+      flood.position.set(Math.cos(a) * 12.2, 12.2, Math.sin(a) * 12.2);
+      stadium.add(flood);
     }
-    stadium.position.set(ZONES.lsu.x + 2, 0, ZONES.lsu.z + 8);
+    stadium.position.set(ZONES.lsu.x + 2, 0, ZONES.lsu.z + 10);
     groundRoot.add(stadium);
 
     const bridge = new THREE.Group();
-    const water = box(36, 0.2, 16, mat(0x2b6f88, { metalness: 0.4, roughness: 0.2 }), 0, 0.05, 0);
-    water.castShadow = false;
-    bridge.add(water);
-    bridge.add(box(1.2, 12, 1.2, steel, -8, 6, 0));
-    bridge.add(box(1.2, 12, 1.2, steel, 8, 6, 0));
-    bridge.add(box(28, 0.5, 3.2, mat(0x8b9098, { metalness: 0.4 }), 0, 7.2, 0));
-    for (let i = -6; i <= 6; i++) {
-      const cable = box(0.08, 5.5, 0.08, steel, i * 1.8, 9.6, 1.2);
-      cable.rotation.z = i * 0.04;
+    const river = box(40, 0.2, 18, mat(0x2b6f88, { metalness: 0.4, roughness: 0.2 }), 0, 0.05, 0);
+    river.castShadow = false;
+    bridge.add(river);
+    [-10, 10].forEach((x) => {
+      bridge.add(box(1.1, 14, 1.1, steel, x, 7, -2.2));
+      bridge.add(box(1.1, 14, 1.1, steel, x, 7, 2.2));
+      bridge.add(box(1.1, 0.4, 5.2, steel, x, 13.6, 0));
+    });
+    bridge.add(box(32, 0.45, 3.6, mat(0x8b9098, { metalness: 0.45 }), 0, 7.4, 0));
+    for (let i = -8; i <= 8; i++) {
+      const cable = box(0.07, 6.2, 0.07, steel, i * 1.7, 10.4, 1.5);
+      cable.rotation.z = i * 0.035;
       bridge.add(cable);
+      const truss = box(0.08, 0.08, 3.4, steel, i * 1.7, 8.4, 0);
+      bridge.add(truss);
     }
-    bridge.position.set(ZONES.nola.x, 0, ZONES.nola.z - 6);
+    bridge.position.set(ZONES.nola.x, 0, ZONES.nola.z - 8);
     groundRoot.add(bridge);
 
     const hangar = new THREE.Group();
-    hangar.add(box(22, 8, 14, mat(0x4d5968, { metalness: 0.35, roughness: 0.4 }), 0, 4, -4));
-    hangar.add(box(18, 0.3, 10, mat(0x7ee0ff, { emissive: 0x3aa0c8, emissiveIntensity: 0.8 }), 0, 0.2, 6));
-    hangar.position.set(ZONES.projects.x, 0, ZONES.projects.z);
+    hangar.add(box(22, 8.4, 14, mat(0x3e4a58, { metalness: 0.45, roughness: 0.32 }), 0, 4.2, -4));
+    hangar.add(box(23, 0.4, 15, mat(0x2a3340, { metalness: 0.5, roughness: 0.3 }), 0, 8.5, -4));
+    hangar.add(box(18, 5.4, 0.18, mat(0x8fe7ff, { emissive: 0x3aa0c8, emissiveIntensity: 0.85, transparent: true, opacity: 0.62 }), 0, 3.5, 3.1));
+    hangar.add(box(16, 0.22, 7, mat(0x7ee0ff, { emissive: 0x3aa0c8, emissiveIntensity: 0.9 }), 0, 0.18, 8));
+    hangar.position.set(ZONES.projects.x, 0, ZONES.projects.z - 4);
     groundRoot.add(hangar);
 
     const vault = new THREE.Group();
@@ -276,37 +415,55 @@ export function createWorld(canvas, hooks) {
     groundRoot.add(vault);
 
     const starbase = new THREE.Group();
-    starbase.add(cyl(7.5, 8.2, 1.2, mat(0x6b717a, { metalness: 0.5 }), 0, 0.6, 0, 24));
-    const booster = cyl(1.7, 1.7, 16, steel, 0, 9.2, 0, 20);
-    const ship = cyl(1.55, 1.55, 11, steel, 0, 22.6, 0, 20);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(1.55, 4.2, 20), steel);
-    nose.position.set(0, 30.2, 0);
+    starbase.add(cyl(7.8, 8.6, 1.3, mat(0x6b717a, { metalness: 0.55 }), 0, 0.65, 0, 28));
+    const stainless = new THREE.MeshPhysicalMaterial({ color: 0xd9dee4, metalness: 0.92, roughness: 0.2, clearcoat: 0.4 });
+    const booster = cyl(1.75, 1.75, 16, stainless, 0, 9.4, 0, 24);
+    const shipBody = cyl(1.58, 1.58, 11, stainless, 0, 22.8, 0, 24);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(1.58, 4.4, 24), stainless);
+    nose.position.set(0, 30.5, 0);
     nose.castShadow = true;
-    starbase.add(booster, ship, nose);
-    starbase.add(box(0.2, 3.2, 2.4, steel, 1.8, 24, 0));
-    starbase.add(box(0.2, 3.2, 2.4, steel, -1.8, 24, 0));
-    const mech = box(2.2, 34, 2.2, mat(0x9aa3ad, { metalness: 0.7, roughness: 0.32 }), -6.5, 17, 0);
+    starbase.add(booster, shipBody, nose);
+    starbase.add(box(0.12, 2.4, 1.8, stainless, 1.85, 25.2, 0));
+    starbase.add(box(0.12, 2.4, 1.8, stainless, -1.85, 25.2, 0));
+    starbase.add(box(0.12, 3.1, 2.3, stainless, 1.95, 18.4, 0));
+    starbase.add(box(0.12, 3.1, 2.3, stainless, -1.95, 18.4, 0));
+    const mech = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      mech.add(box(0.28, 36, 0.28, steel, Math.cos(a) * 1.3, 18, Math.sin(a) * 1.3));
+    }
+    for (let y = 2; y < 36; y += 3) {
+      mech.add(box(2.8, 0.12, 0.12, steel, 0, y, 1.3));
+      mech.add(box(2.8, 0.12, 0.12, steel, 0, y, -1.3));
+      mech.add(box(0.12, 0.12, 2.8, steel, 1.3, y, 0));
+      mech.add(box(0.12, 0.12, 2.8, steel, -1.3, y, 0));
+    }
+    mech.position.set(-7.2, 0, 0);
     starbase.add(mech);
-    starbase.add(box(6.5, 0.7, 1.1, steel, -3.2, 24, 0));
-    starbase.add(box(6.5, 0.7, 1.1, steel, -3.2, 21.5, 0));
+    starbase.add(box(7.2, 0.55, 0.7, steel, -3.4, 24.2, 1.1));
+    starbase.add(box(7.2, 0.55, 0.7, steel, -3.4, 21.4, -1.1));
     starbase.position.set(ZONES.starbase.x, 0, ZONES.starbase.z);
     starbase.userData.stack = true;
     groundRoot.add(starbase);
 
-    const runway = box(10, 0.1, 36, mat(0x2a2e34, { roughness: 0.85 }), ZONES.runway.x, 0.06, ZONES.runway.z);
+    const runway = box(12, 0.1, 40, mat(0x2a2e34, { roughness: 0.85 }), ZONES.runway.x, 0.06, ZONES.runway.z);
     runway.castShadow = false;
     groundRoot.add(runway);
+    for (let i = -5; i <= 5; i++) {
+      groundRoot.add(box(0.45, 0.04, 1.8, mat(0xf4f1e8, { emissive: 0xffffff, emissiveIntensity: 0.35 }), ZONES.runway.x, 0.12, ZONES.runway.z + i * 3.2));
+    }
     for (let i = -4; i <= 4; i++) {
-      groundRoot.add(box(0.4, 0.04, 1.6, mat(0xf4f1e8, { emissive: 0xffffff, emissiveIntensity: 0.3 }), ZONES.runway.x, 0.12, ZONES.runway.z + i * 3.4));
+      groundRoot.add(box(0.25, 0.2, 0.25, mat(0xfff4cc, { emissive: 0xffe08a, emissiveIntensity: 1.6 }), ZONES.runway.x - 6.2, 0.2, ZONES.runway.z + i * 4));
+      groundRoot.add(box(0.25, 0.2, 0.25, mat(0xfff4cc, { emissive: 0xffe08a, emissiveIntensity: 1.6 }), ZONES.runway.x + 6.2, 0.2, ZONES.runway.z + i * 4));
     }
 
     const comms = new THREE.Group();
-    comms.add(cyl(0.25, 0.4, 16, steel, 0, 8, 0, 10));
-    const dish = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12, 0, Math.PI), steel);
+    comms.add(cyl(0.28, 0.42, 16, steel, 0, 8, 0, 10));
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 12, 0, Math.PI), steel);
     dish.rotation.x = Math.PI / 2.4;
-    dish.position.set(0, 15.5, 0.4);
+    dish.position.set(0, 15.6, 0.4);
     comms.add(dish);
-    comms.position.set(ZONES.contact.x, 0, ZONES.contact.z - 5);
+    comms.position.set(ZONES.contact.x, 0, ZONES.contact.z - 16);
     groundRoot.add(comms);
 
     glowPad("lsu", 0xd4af67);
@@ -323,131 +480,56 @@ export function createWorld(canvas, hooks) {
     cone(10, -11);
     barrier(-14, -4, 0.2);
     barrier(14, -4, -0.2);
-  }
 
-  function buildCar() {
-    const g = new THREE.Group();
-    const body = mat(0xd8c07a, { metalness: 0.72, roughness: 0.24 });
-    const steel = mat(0xc5ccd4, { metalness: 0.85, roughness: 0.22 });
-    g.add(box(2.15, 0.42, 4.5, body, 0, 0.52, 0));
-    g.add(box(2.05, 0.18, 1.5, steel, 0, 0.78, 1.35));
-    g.add(box(1.95, 0.55, 2.15, steel, 0, 1.05, -0.2));
-    const glass = mat(0x1b2836, { metalness: 0.4, roughness: 0.1, transparent: true, opacity: 0.75 });
-    g.add(box(1.78, 0.38, 1.7, glass, 0, 1.12, -0.15));
-    g.add(box(2.2, 0.08, 4.4, mat(0xf0e2b0, { metalness: 0.8, roughness: 0.2 }), 0, 0.74, 0));
-    const light = mat(0xfff1c2, { emissive: 0xffe08a, emissiveIntensity: 1.6 });
-    g.add(box(0.35, 0.12, 0.12, light, -0.7, 0.55, 2.15));
-    g.add(box(0.35, 0.12, 0.12, light, 0.7, 0.55, 2.15));
-    const wheelM = mat(0x1a1d22, { roughness: 0.7 });
-    const wheels = [];
-    [[-1.05, 1.35], [1.05, 1.35], [-1.05, -1.35], [1.05, -1.35]].forEach(([x, z]) => {
-      const w = cyl(0.38, 0.38, 0.32, wheelM, x, 0.38, z, 12);
-      w.rotation.z = Math.PI / 2;
-      g.add(w);
-      wheels.push(w);
+    [[-18, -28], [18, -30], [-24, 8], [26, 10], [-55, 20], [58, 16], [-8, 44], [12, 48]].forEach(([x, z], i) => {
+      groundRoot.add(i % 2 ? palm(x, z) : cypress(x, z));
     });
-    g.userData.wheels = wheels;
-    return g;
-  }
-
-  function buildPlane() {
-    const g = new THREE.Group();
-    const skin = mat(0xe8edf2, { metalness: 0.55, roughness: 0.28 });
-    const fuselage = cyl(0.48, 0.58, 6.6, skin, 0, 0, 0, 16);
-    fuselage.rotation.x = Math.PI / 2;
-    g.add(fuselage);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.48, 1.3, 16), skin);
-    nose.rotation.x = Math.PI / 2;
-    nose.position.z = 3.9;
-    nose.castShadow = true;
-    g.add(nose);
-    g.add(box(9.2, 0.12, 1.7, skin, 0, 0, 0.15));
-    g.add(box(2.8, 0.1, 1.0, skin, 0, 0.15, -2.8));
-    g.add(box(0.12, 1.5, 1.2, skin, 0, 0.8, -2.8));
-    g.add(box(0.7, 0.45, 1.1, mat(0x1b2836, { metalness: 0.3, roughness: 0.15 }), 0, 0.42, 1.5));
-    const glow = mat(0x7ee0ff, { emissive: 0x7ee0ff, emissiveIntensity: 1.4 });
-    g.add(box(0.2, 0.08, 0.2, glow, -4.1, 0, 0.2));
-    g.add(box(0.2, 0.08, 0.2, glow, 4.1, 0, 0.2));
-    g.visible = false;
-    return g;
-  }
-
-  function buildStarship() {
-    const g = new THREE.Group();
-    const steel = mat(0xd5dbe2, { metalness: 0.88, roughness: 0.22 });
-    const body = cyl(0.7, 0.7, 6.4, steel, 0, 0, 0, 16);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.8, 16), steel);
-    nose.position.y = 4.1;
-    nose.castShadow = true;
-    g.add(body, nose);
-    g.add(box(0.08, 1.6, 1.3, steel, 0.85, 0.4, 0));
-    g.add(box(0.08, 1.6, 1.3, steel, -0.85, 0.4, 0));
-    const flame = new THREE.Mesh(
-      new THREE.ConeGeometry(0.55, 2.4, 12),
-      mat(0xffb15a, { emissive: 0xff7a22, emissiveIntensity: 2.4, transparent: true, opacity: 0.85 })
-    );
-    flame.position.y = -4.2;
-    flame.rotation.x = Math.PI;
-    g.add(flame);
-    g.userData.flame = flame;
-    g.visible = false;
-    return g;
-  }
-
-  function earthTexture() {
-    const c = document.createElement("canvas");
-    c.width = 1024;
-    c.height = 512;
-    const g = c.getContext("2d");
-    g.fillStyle = "#0b3d6e";
-    g.fillRect(0, 0, 1024, 512);
-    g.fillStyle = "#2f8a4e";
-    function landmass(pts) {
-      g.beginPath();
-      g.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
-      g.closePath();
-      g.fill();
+    [[-6, 18], [6, 18], [-6, -8], [6, -8], [-36, 0], [36, 0], [0, 40]].forEach(([x, z]) => groundRoot.add(lamp(x, z)));
+    const signs = [
+      ["LSU", ZONES.lsu.x + 8, ZONES.lsu.z + 2],
+      ["NEW ORLEANS", ZONES.nola.x - 8, ZONES.nola.z + 4],
+      ["PROJECTS", ZONES.projects.x + 10, ZONES.projects.z + 8],
+      ["CERTS", ZONES.certs.x - 10, ZONES.certs.z + 8],
+      ["STARBASE", ZONES.starbase.x - 12, ZONES.starbase.z + 12],
+      ["RUNWAY", ZONES.runway.x + 10, ZONES.runway.z - 8],
+      ["COMMS", ZONES.contact.x + 8, ZONES.contact.z + 2],
+    ];
+    signs.forEach(([label, x, z]) => {
+      const s = makeSign(label);
+      s.position.set(x, 0, z);
+      groundRoot.add(s);
+    });
+    for (let i = 0; i < 10; i++) {
+      groundRoot.add(cloudPuff(-70 + i * 16, 28 + (i % 3) * 3, -40 + (i % 4) * 18, 2.2 + (i % 3) * 0.4));
     }
-    landmass([[150, 90], [250, 80], [290, 140], [270, 230], [210, 280], [160, 250], [130, 170]]);
-    landmass([[230, 290], [280, 300], [300, 390], [250, 450], [210, 400], [215, 330]]);
-    landmass([[470, 110], [620, 95], [700, 140], [680, 190], [560, 200], [490, 170]]);
-    landmass([[500, 200], [610, 195], [640, 280], [600, 360], [530, 350], [495, 270]]);
-    landmass([[760, 150], [900, 145], [930, 200], [860, 230], [770, 210]]);
-    landmass([[820, 300], [880, 310], [870, 350], [820, 345]]);
-    g.fillStyle = "#dfeaf2";
-    g.fillRect(0, 0, 1024, 28);
-    g.fillRect(0, 484, 1024, 28);
-    g.fillStyle = "rgba(255, 230, 160, 0.55)";
-    for (let i = 0; i < 180; i++) {
-      g.fillRect((i * 53) % 1024, 80 + ((i * 29) % 340), 2, 2);
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
   }
 
-  function marsTexture() {
-    const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 256;
-    const g = c.getContext("2d");
-    g.fillStyle = "#b55232";
-    g.fillRect(0, 0, 512, 256);
-    g.fillStyle = "#8a341f";
-    for (let i = 0; i < 40; i++) {
-      g.beginPath();
-      g.ellipse((i * 67) % 512, (i * 41) % 256, 18 + (i % 9), 10, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  }
+  function buildCar() { return makeCar(); }
+  function buildPlane() { return makePlane(); }
+  function buildStarship() { return makeStarship(); }
 
+  const maps = earthMaps();
   const earth = new THREE.Mesh(
-    new THREE.SphereGeometry(18, 48, 32),
-    new THREE.MeshStandardMaterial({ map: earthTexture(), roughness: 0.7, metalness: 0.05 })
+    new THREE.SphereGeometry(18, 64, 40),
+    new THREE.MeshStandardMaterial({
+      map: maps.dayTex,
+      emissiveMap: maps.nightTex,
+      emissive: 0xffe0a0,
+      emissiveIntensity: 0.55,
+      roughness: 0.72,
+      metalness: 0.04,
+    })
+  );
+  const clouds = new THREE.Mesh(
+    new THREE.SphereGeometry(18.35, 48, 32),
+    new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      alphaMap: maps.cloudTex,
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false,
+      roughness: 1,
+    })
   );
   const atmosphere = new THREE.Mesh(
     new THREE.SphereGeometry(18.7, 48, 32),
@@ -461,30 +543,59 @@ export function createWorld(canvas, hooks) {
   );
   earth.position.set(0, 0, 0);
   atmosphere.position.copy(earth.position);
-  spaceRoot.add(earth, atmosphere);
+  clouds.position.copy(earth.position);
+  spaceRoot.add(earth, clouds, atmosphere);
 
   const mars = new THREE.Mesh(
-    new THREE.SphereGeometry(9, 36, 24),
-    new THREE.MeshStandardMaterial({ map: marsTexture(), roughness: 0.85 })
+    new THREE.SphereGeometry(9, 48, 32),
+    new THREE.MeshStandardMaterial({ map: makeMarsTexture(), roughness: 0.88 })
   );
+  mars.rotation.x = 0.35;
   mars.position.set(120, 8, -40);
-  const marsRing = new THREE.Mesh(
-    new THREE.TorusGeometry(12, 0.12, 8, 48),
-    mat(0xff8a5a, { emissive: 0xff6a3a, emissiveIntensity: 1.2 })
+  const marsAir = new THREE.Mesh(
+    new THREE.SphereGeometry(9.45, 32, 24),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      side: THREE.BackSide,
+      uniforms: {},
+      vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
+      fragmentShader: "varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2); gl_FragColor = vec4(0.95,0.55,0.32,f * 0.85); }",
+    })
   );
-  marsRing.position.copy(mars.position);
-  marsRing.rotation.x = Math.PI / 2.4;
-  spaceRoot.add(mars, marsRing);
+  marsAir.position.copy(mars.position);
+  marsAir.rotation.x = 0.35;
+  spaceRoot.add(mars, marsAir);
 
   const starlink = new THREE.Group();
-  const satGeo = new THREE.BoxGeometry(0.35, 0.08, 0.7);
-  const satMat = mat(0xdfe7ef, { metalness: 0.7, roughness: 0.25, emissive: 0x7ee0ff, emissiveIntensity: 0.8 });
-  for (let i = 0; i < 48; i++) {
-    const sat = new THREE.Mesh(satGeo, satMat);
-    const a = (i / 48) * Math.PI * 2;
-    sat.position.set(Math.cos(a) * 24, Math.sin(a * 2) * 1.4, Math.sin(a) * 24);
+  const satBody = new THREE.MeshPhysicalMaterial({ color: 0xdfe7ef, metalness: 0.85, roughness: 0.22 });
+  const panel = std(0x1c4f8a, { emissive: 0x3aa0ff, emissiveIntensity: 0.8, metalness: 0.4, roughness: 0.3 });
+  const orbitRing = new THREE.Mesh(
+    new THREE.TorusGeometry(24, 0.04, 8, 80),
+    std(0x7ee0ff, { emissive: 0x49c6ef, emissiveIntensity: 0.7, transparent: true, opacity: 0.45 })
+  );
+  orbitRing.rotation.x = Math.PI / 2;
+  starlink.add(orbitRing);
+  const orbitRingB = orbitRing.clone();
+  orbitRingB.rotation.x = Math.PI / 2.4;
+  orbitRingB.rotation.z = 0.4;
+  starlink.add(orbitRingB);
+  const sats = [];
+  for (let i = 0; i < 36; i++) {
+    const sat = new THREE.Group();
+    sat.add(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 0.35), satBody));
+    sat.add(new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.03, 0.42), panel));
+    const a = (i / 36) * Math.PI * 2;
+    sat.position.set(Math.cos(a) * 24, Math.sin(a * 2) * 1.2, Math.sin(a) * 24);
     sat.lookAt(0, 0, 0);
     starlink.add(sat);
+    sats.push(sat);
+  }
+  const linkMat = new THREE.LineBasicMaterial({ color: 0x7ee0ff, transparent: true, opacity: 0.35 });
+  for (let i = 0; i < sats.length; i++) {
+    const a = sats[i].position;
+    const b = sats[(i + 1) % sats.length].position;
+    const geo = new THREE.BufferGeometry().setFromPoints([a, b]);
+    starlink.add(new THREE.Line(geo, linkMat));
   }
   spaceRoot.add(starlink);
 
@@ -555,7 +666,7 @@ export function createWorld(canvas, hooks) {
       new THREE.SphereGeometry(0.35, 8, 8),
       mat(0xe8f4ff, { transparent: true, opacity: 0.28, roughness: 1 })
     );
-    p.position.set((Math.random() - 0.5) * 6, 2 + Math.random() * 8, ZONES.starbase.z + (Math.random() - 0.5) * 6);
+    p.position.set(ZONES.starbase.x + (Math.random() - 0.5) * 6, 2 + Math.random() * 8, ZONES.starbase.z + (Math.random() - 0.5) * 6);
     groundRoot.add(p);
     vapor.push(p);
   }
@@ -569,6 +680,8 @@ export function createWorld(canvas, hooks) {
     launching: 0,
     riding: false,
     snapCam: true,
+    showcase: null,
+    showcaseHold: false,
     car: { x: 0, z: 4, yaw: Math.PI, speed: 0 },
     plane: { x: 0, y: 18, z: 20, yaw: 0, pitch: 0, roll: 0, speed: 28 },
     ship: { x: 0, y: 28, z: 36, yaw: 0, pitch: 0, speed: 18 },
@@ -708,7 +821,10 @@ export function createWorld(canvas, hooks) {
     ship.visible = mode === "starship";
     state.snapCam = true;
     scene.background = new THREE.Color(mode === "starship" ? 0x05070d : 0xf0b27a);
-    scene.fog = mode === "starship" ? new THREE.Fog(0x05070d, 80, 320) : new THREE.Fog(0xe8a56a, 90, 240);
+    scene.fog = mode === "starship" ? new THREE.Fog(0x05070d, 80, 320) : new THREE.Fog(0xe8a56a, 150, 360);
+    skyDome.visible = mode !== "starship";
+    spaceFill.intensity = mode === "starship" ? 1.15 : 0;
+    scene.environment = mode === "starship" ? spaceEnv : envMap;
     if (mode === "airplane") {
       state.plane.x = state.car.x;
       state.plane.z = state.car.z;
@@ -743,21 +859,23 @@ export function createWorld(canvas, hooks) {
       setMode("car", true);
       return;
     }
-    if (dest === "earth") state.ship = { x: 0, y: 8, z: 42, yaw: Math.PI, pitch: 0, speed: 16 };
-    if (dest === "starlink" || dest === "ride") state.ship = { x: 24, y: 2, z: 8, yaw: -0.4, pitch: 0, speed: 14 };
-    if (dest === "mars") state.ship = { x: 120, y: 10, z: -16, yaw: Math.PI, pitch: 0, speed: 12 };
+    if (dest === "earth") state.ship = { x: 16, y: 4, z: 30, yaw: Math.PI, pitch: 0, speed: 16 };
+    if (dest === "starlink" || dest === "ride") state.ship = { x: 18, y: 3, z: 28, yaw: Math.PI, pitch: 0, speed: 14 };
+    if (dest === "mars") state.ship = { x: 136, y: 8, z: -24, yaw: Math.PI, pitch: 0, speed: 12 };
     if (dest === "galaxy") state.ship = { x: -8, y: 4, z: -92, yaw: Math.PI, pitch: 0, speed: 18 };
     state.snapCam = true;
   }
 
   function autopilot(id) {
     const zn = ZONES[id] || ZONES.about;
+    state.showcaseHold = false;
+    state.showcase = null;
     if (state.mode === "starship") setMode("car", true);
     if (state.mode === "airplane") {
-      state.auto = { type: "fly", x: zn.x, z: zn.z, panel: zn.panel, title: zn.title };
+      state.auto = { type: "fly", x: zn.arrive.x, z: zn.arrive.z, panel: zn.panel, title: zn.title, look: zn.look };
     } else {
       if (state.mode !== "car") setMode("car", true);
-      state.auto = { type: "drive", x: zn.x, z: zn.z, panel: zn.panel, title: zn.title };
+      state.auto = { type: "drive", x: zn.arrive.x, z: zn.arrive.z, panel: zn.panel, title: zn.title, look: zn.look };
     }
   }
 
@@ -783,12 +901,16 @@ export function createWorld(canvas, hooks) {
       let diff = targetYaw - state.car.yaw;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      state.car.yaw += THREE.MathUtils.clamp(diff, -2.4 * dt, 2.4 * dt);
-      state.car.speed = dist > 3 ? 22 : 0;
-      if (dist < 3.2) {
+      state.car.yaw += THREE.MathUtils.clamp(diff, -4.2 * dt, 4.2 * dt);
+      state.car.speed = dist > 4 ? 24 : 0;
+      if (dist < 4.5) {
         const panel = state.auto.panel;
         const title = state.auto.title;
+        state.showcase = state.auto.look;
+        state.showcaseHold = true;
+        state.car.speed = 0;
         state.auto = null;
+        state.snapCam = true;
         hooks.onOpen && hooks.onOpen(panel, title);
       }
     } else {
@@ -809,10 +931,24 @@ export function createWorld(canvas, hooks) {
     car.position.set(state.car.x, 0, state.car.z);
     car.rotation.y = state.car.yaw;
     car.userData.wheels.forEach((w) => {
-      w.rotation.x += state.car.speed * dt * 2.2;
+      w.rotation.x += state.car.speed * dt * 2.4;
     });
+    const boosting = !!(state.boost || state.keys.Space);
+    if (car.userData.glow) {
+      car.userData.glow.material.opacity = boosting ? 0.55 : 0;
+      car.userData.glow.material.emissiveIntensity = boosting ? 2.2 : 0;
+    }
+    if (car.userData.thruster) {
+      car.userData.thruster.material.opacity = boosting ? 0.85 : 0;
+      car.userData.thruster.material.emissiveIntensity = boosting ? 2.6 : 0;
+    }
     hitLetters(state.car.x, state.car.z, state.car.speed);
-    if (ax.boost && Math.abs(state.car.speed) > 4) emitSparks(state.car.x, 0.3, state.car.z, 3, true);
+    if (boosting && Math.abs(state.car.speed) > 4) emitSparks(state.car.x, 0.3, state.car.z, 3, true);
+    if (!state.auto && !state.showcaseHold) state.showcase = null;
+    if (state.showcaseHold && (ax.x || ax.y)) {
+      state.showcaseHold = false;
+      state.showcase = null;
+    }
     const zone = nearestZone(state.car.x, state.car.z);
     if (zone !== state.prompt) {
       state.prompt = zone;
@@ -856,12 +992,21 @@ export function createWorld(canvas, hooks) {
     state.plane.y = THREE.MathUtils.clamp(state.plane.y, 8, 48);
     plane.position.set(state.plane.x, state.plane.y, state.plane.z);
     plane.rotation.set(state.plane.pitch, state.plane.yaw, state.plane.roll);
-    if (Math.random() < 0.4) {
-      const t = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), trailMat);
-      t.position.set(state.plane.x - Math.sin(state.plane.yaw) * 3, state.plane.y, state.plane.z - Math.cos(state.plane.yaw) * 3);
-      t.userData.life = 0.8;
-      groundRoot.add(t);
-      trails.push(t);
+    if (Math.random() < 0.85) {
+      [-5.15, 5.15].forEach((side) => {
+        const t = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 2.4), trailMat);
+        const ox = Math.cos(state.plane.yaw) * side;
+        const oz = -Math.sin(state.plane.yaw) * side;
+        t.position.set(
+          state.plane.x - Math.sin(state.plane.yaw) * 3.4 + ox,
+          state.plane.y,
+          state.plane.z - Math.cos(state.plane.yaw) * 3.4 + oz
+        );
+        t.rotation.y = state.plane.yaw;
+        t.userData.life = 1.4;
+        groundRoot.add(t);
+        trails.push(t);
+      });
     }
     const zone = nearestZone(state.plane.x, state.plane.z);
     if (zone !== state.prompt) {
@@ -888,7 +1033,8 @@ export function createWorld(canvas, hooks) {
     }
     ship.position.set(state.ship.x, state.ship.y, state.ship.z);
     ship.rotation.set(state.ship.pitch, state.ship.yaw, 0);
-    ship.userData.flame.scale.setScalar(0.8 + (ax.boost ? 0.8 : 0.2) + Math.sin(clock.elapsedTime * 20) * 0.08);
+    ship.userData.flame.scale.setScalar(0.85 + (ax.boost ? 0.7 : 0.15) + Math.sin(clock.elapsedTime * 22) * 0.08);
+    if (Math.random() < 0.5) emitSparks(state.ship.x, state.ship.y - 3.2, state.ship.z, 2, false);
   }
 
   function updateLaunch(dt) {
@@ -899,8 +1045,15 @@ export function createWorld(canvas, hooks) {
     camera.lookAt(ZONES.starbase.x, 12 + t * 16, ZONES.starbase.z);
     emitSparks(ZONES.starbase.x, 1 + t * 8, ZONES.starbase.z, 6, true);
     if (stack) stack.position.y = Math.max(0, (t - 0.8) * 18);
+    const k = Math.min(1, t / 3.4);
+    const sky = new THREE.Color(0xf0b27a).lerp(new THREE.Color(0x243056), Math.min(1, k * 1.15));
+    if (k > 0.72) sky.lerp(new THREE.Color(0x05070d), (k - 0.72) / 0.28);
+    scene.background = sky;
+    if (scene.fog) scene.fog.color.copy(sky);
+    skyDome.visible = k < 0.85;
     if (t > 3.4) {
       if (stack) stack.position.y = 0;
+      skyDome.visible = false;
       setMode("starship", true);
     }
   }
@@ -919,8 +1072,8 @@ export function createWorld(canvas, hooks) {
   function updateCamera(dt) {
     if (state.mode === "launch") return;
     let target = car.position;
-    let back = camera.aspect < 0.8 ? 22 : 16;
-    let height = camera.aspect < 0.8 ? 10 : 8.4;
+    let back = camera.aspect < 0.8 ? 22 : 17;
+    let height = camera.aspect < 0.8 ? 11 : 9.2;
     let yaw = state.car.yaw;
     let side = 0;
     if (state.mode === "airplane") {
@@ -942,8 +1095,18 @@ export function createWorld(canvas, hooks) {
       target.z - Math.cos(yaw) * back - Math.sin(yaw) * side
     );
     const look = new THREE.Vector3(target.x, target.y + 1.4, target.z);
-    if (state.mode === "starship" && state.spaceDest === "mars") look.set(120, 8, -40);
-    if (state.mode === "starship" && state.spaceDest === "earth") look.set(0, 2, 0);
+    if (state.mode === "starship" && state.spaceDest === "mars") {
+      look.set(120, 8, -40);
+      desired.set(122, 16, -6);
+    }
+    if (state.mode === "starship" && (state.spaceDest === "earth" || state.spaceDest === "starlink")) {
+      look.set(0, 1, 0);
+      desired.set(0, 9, 54);
+    }
+    if (state.showcase && state.mode === "car") {
+      look.set(state.showcase.x - 2, 5, state.showcase.z);
+      desired.set(state.car.x + 16, 11, state.car.z + 15);
+    }
     if (state.snapCam) {
       camPos.copy(desired);
       camLook.copy(look);
@@ -957,7 +1120,7 @@ export function createWorld(canvas, hooks) {
   }
 
   function tick() {
-    const dt = Math.min(0.033, clock.getDelta());
+    const dt = Math.min(0.05, clock.getDelta());
     if (state.mode === "car") updateCar(dt);
     else if (state.mode === "airplane") updatePlane(dt);
     else if (state.mode === "starship") updateShip(dt);
@@ -965,8 +1128,15 @@ export function createWorld(canvas, hooks) {
     updateLetters(dt);
     updateLiveFlight(dt);
     earth.rotation.y += dt * 0.05;
+    clouds.rotation.y += dt * 0.07;
     starlink.rotation.y += dt * 0.12;
     mars.rotation.y += dt * 0.04;
+    marsAir.rotation.y += dt * 0.04;
+    waterMap.offset.x += dt * 0.015;
+    waterMap.offset.y += dt * 0.01;
+    skyDome.visible = state.mode !== "starship" && state.mode !== "launch" ? true : skyDome.visible;
+    if (state.mode === "starship") skyDome.visible = false;
+    if (state.mode === "car" || state.mode === "airplane") skyDome.visible = true;
     vapor.forEach((p, i) => {
       p.position.y += dt * (1.2 + (i % 5) * 0.2);
       p.material.opacity = 0.12 + 0.16 * Math.sin(clock.elapsedTime + i);
@@ -1010,6 +1180,8 @@ export function createWorld(canvas, hooks) {
 
   function resetVehicle() {
     state.auto = null;
+    state.showcaseHold = false;
+    state.showcase = null;
     if (state.mode === "car" || state.mode === "launch") {
       state.car = { x: 0, z: 4, yaw: Math.PI, speed: 0 };
     } else if (state.mode === "airplane") {

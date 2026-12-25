@@ -131,7 +131,7 @@ img { max-width: 100%; }
   gap: 6px;
   flex: 0 0 auto;
 }
-.quick button, .dock button, .spacebar button, .drawer button, .portfolio button, .touch-actions button, .prompt button {
+.quick button, .quick .quick-btn, .dock button, .spacebar button, .drawer button, .portfolio button, .touch-actions button, .prompt button {
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.06);
   color: var(--ink);
@@ -141,9 +141,15 @@ img { max-width: 100%; }
   letter-spacing: 0.08em;
   font-size: 11px;
 }
-.quick button:hover, .dock button:hover, .spacebar button:hover, .touch-actions button:hover {
+.quick button:hover, .quick .quick-btn:hover, .dock button:hover, .spacebar button:hover, .touch-actions button:hover {
   border-color: var(--gold);
   color: var(--gold);
+}
+.quick .quick-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
 }
 .quick button[aria-pressed="true"], .dock button[aria-pressed="true"], .spacebar button[aria-pressed="true"] {
   background: rgba(228, 194, 122, 0.18);
@@ -187,6 +193,8 @@ img { max-width: 100%; }
   background: var(--glass);
 }
 body.mode-starship .spacebar { display: flex; }
+body.drawer-open .dock, body.portfolio-open .dock,
+body.drawer-open .spacebar, body.portfolio-open .spacebar { display: none; }
 
 .prompt {
   position: absolute;
@@ -367,11 +375,25 @@ noscript .fallback, .fallback {
   .joy { bottom: calc(168px + var(--safe-b)); }
   .touch-actions { bottom: calc(176px + var(--safe-b)); }
   .dock { padding-bottom: 8px; flex-wrap: wrap; }
-  body.drawer-open .joy, body.drawer-open .touch-actions, body.drawer-open .dock { display: none; }
+  body.drawer-open .joy, body.drawer-open .touch-actions, body.drawer-open .dock,
+  body.portfolio-open .joy, body.portfolio-open .touch-actions, body.portfolio-open .dock,
+  body.drawer-open .spacebar, body.portfolio-open .spacebar { display: none; }
+  .spacebar {
+    left: calc(8px + var(--safe-l));
+    right: calc(8px + var(--safe-r));
+    transform: none;
+    width: auto;
+    max-width: calc(100vw - 16px);
+    flex-wrap: wrap;
+    justify-content: center;
+    bottom: calc(168px + var(--safe-b));
+  }
+  body.mode-starship .prompt { bottom: calc(230px + var(--safe-b)); }
 }
 
 @media (max-width: 430px) {
-  .brand span { display: none; }
+  .brand span span { display: none; }
+  .brand strong { font-size: 11px; letter-spacing: 0.1em; }
   .pill { font-size: 10px; padding: 3px 6px; }
-  .quick button, .dock button { padding: 6px 7px; font-size: 10px; }
+  .quick button, .quick .quick-btn, .dock button { padding: 6px 7px; font-size: 10px; }
 }

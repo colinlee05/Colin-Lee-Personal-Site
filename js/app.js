@@ -97,9 +97,12 @@ function localTurnstileHost() {
 function ensureTurnstile() {
   const box = $("turnstile-box");
   if (!box) return;
-  if (turnstileWidget != null) return;
+  if (window.turnstile && turnstileWidget != null && turnstileWidget !== "local") {
+    try { window.turnstile.remove(turnstileWidget); } catch (err) { /* remount below */ }
+  }
+  turnstileWidget = null;
+  box.replaceChildren();
   if (localTurnstileHost()) {
-    box.replaceChildren();
     const note = document.createElement("p");
     note.className = "turnstile-local";
     note.textContent = "Cloudflare check runs on colinlee.me.";
@@ -159,6 +162,9 @@ function openDrawer(panel, title) {
   drawer.hidden = false;
   drawer.classList.add("on");
   document.body.classList.add("drawer-open");
+  document.body.classList.remove("portfolio-open");
+  portfolio.classList.remove("on");
+  portfolio.hidden = true;
   drawerKicker.textContent = meta.kicker;
   drawerTitle.textContent = title || meta.title;
   fillFromPanel(drawerBody, meta.panel);
@@ -196,7 +202,9 @@ function fillPortfolio() {
 }
 
 function setModeButtons(mode) {
-  document.body.className = "mode-" + (mode === "launch" ? "car" : mode) + (currentPanel ? " drawer-open" : "");
+  document.body.className = "mode-" + (mode === "launch" ? "car" : mode)
+    + (currentPanel ? " drawer-open" : "")
+    + (portfolio.classList.contains("on") ? " portfolio-open" : "");
   document.querySelectorAll("[data-mode]").forEach((btn) => {
     if (!btn.closest(".dock")) return;
     btn.setAttribute("aria-pressed", btn.dataset.mode === mode ? "true" : "false");
@@ -246,12 +254,15 @@ function bindHud() {
   $("btn-launch").addEventListener("click", () => world.startLaunch());
   $("btn-portfolio").addEventListener("click", () => {
     fillPortfolio();
+    closeDrawer();
     portfolio.hidden = false;
     portfolio.classList.add("on");
+    document.body.classList.add("portfolio-open");
   });
   $("portfolio-close").addEventListener("click", () => {
     portfolio.classList.remove("on");
     portfolio.hidden = true;
+    document.body.classList.remove("portfolio-open");
   });
   $("drawer-close").addEventListener("click", closeDrawer);
   $("prompt-go").addEventListener("click", () => {
@@ -303,6 +314,7 @@ function bindHud() {
       closeDrawer();
       portfolio.classList.remove("on");
       portfolio.hidden = true;
+      document.body.classList.remove("portfolio-open");
     }
   });
 }
