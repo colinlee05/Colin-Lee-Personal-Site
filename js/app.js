@@ -46,9 +46,13 @@ function beep(freq, dur) {
   } catch (err) { /* audio optional */ }
 }
 
-function panelHtml(name) {
+function fillFromPanel(target, name) {
+  target.replaceChildren();
   const node = templates.querySelector('[data-panel="' + name + '"]');
-  return node ? node.innerHTML : "";
+  if (!node) return;
+  Array.from(node.childNodes).forEach((child) => {
+    target.appendChild(child.cloneNode(true));
+  });
 }
 
 function bindPassword() {
@@ -157,7 +161,7 @@ function openDrawer(panel, title) {
   document.body.classList.add("drawer-open");
   drawerKicker.textContent = meta.kicker;
   drawerTitle.textContent = title || meta.title;
-  drawerBody.innerHTML = panelHtml(meta.panel);
+  fillFromPanel(drawerBody, meta.panel);
   if (panel === "projects") bindPassword();
   if (panel === "contact") {
     bindContact();
@@ -180,9 +184,12 @@ function closeDrawer() {
 }
 
 function fillPortfolio() {
-  portfolioBody.innerHTML = ["about", "lsu", "nola", "projects", "certs", "contact"]
-    .map((id) => "<section>" + panelHtml(id) + "</section>")
-    .join("");
+  portfolioBody.replaceChildren();
+  ["about", "lsu", "nola", "projects", "certs", "contact"].forEach((id) => {
+    const section = document.createElement("section");
+    fillFromPanel(section, id);
+    portfolioBody.appendChild(section);
+  });
   bindPassword();
   bindContact();
   ensureTurnstile();
