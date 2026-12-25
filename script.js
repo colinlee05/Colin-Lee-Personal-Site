@@ -1,161 +1,247 @@
 (function () {
-  const html = document.documentElement;
-  const body = document.body;
-  const hamburger = document.querySelector(".hamburger");
-  const navLinks = document.querySelector(".nav-links");
-  const darkModeToggle = document.getElementById("dark-mode-toggle");
-  const header = document.getElementById("header");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clockEl = document.getElementById("ct-clock");
+  const railLinks = Array.prototype.slice.call(document.querySelectorAll(".rail-list a"));
+  const sections = ["intro", "work", "flight", "record", "contact"]
+    .map(function (id) { return document.getElementById(id); })
+    .filter(Boolean);
 
-  function isDark() {
-    return html.classList.contains("dark-mode") || body.classList.contains("dark-mode");
+  function pad(n) {
+    return String(n).padStart(2, "0");
   }
 
-  function applyTheme(theme) {
-    const dark = theme === "dark";
-    html.classList.toggle("dark-mode", dark);
-    body.classList.toggle("dark-mode", dark);
-    if (darkModeToggle) {
-      darkModeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  function tickClock() {
+    if (!clockEl) return;
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Chicago",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    }).formatToParts(new Date());
+    const map = {};
+    parts.forEach(function (part) { map[part.type] = part.value; });
+    clockEl.textContent = pad(map.hour) + ":" + pad(map.minute) + ":" + pad(map.second);
+  }
+
+  tickClock();
+  window.setInterval(tickClock, 1000);
+
+  function markSection(id) {
+    railLinks.forEach(function (link) {
+      const on = link.getAttribute("data-section") === id;
+      link.classList.toggle("is-active", on);
+      if (on) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(function (entries) {
+      const visible = entries
+        .filter(function (entry) { return entry.isIntersecting; })
+        .sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; })[0];
+      if (visible && visible.target.id) markSection(visible.target.id);
+    }, { rootMargin: "-30% 0px -55% 0px", threshold: [0.1, 0.25, 0.5] });
+    sections.forEach(function (section) { observer.observe(section); });
+  }
+
+  const projects = [
+    {
+      url: "vexel.wtf",
+      href: "https://vexel.wtf",
+      note: "Neighborhood websites for Baton Rouge and New Orleans shops"
+    },
+    {
+      url: "subleaux.com",
+      href: "https://subleaux.com",
+      note: "Lease-takeover matching for LSU and Southern University students"
+    },
+    {
+      url: "socials.colinlee.me",
+      href: "https://socials.colinlee.me",
+      note: "Socials hub with a local clock and project links"
+    },
+    {
+      url: "jellyfin.colinlee.me",
+      href: "https://jellyfin.colinlee.me",
+      note: "Self-hosted on LEE-PC via Cloudflare Tunnel"
+    },
+    {
+      url: "trybrainbreak.com",
+      href: "https://trybrainbreak.com",
+      note: "Client site · trybrainbreak.com"
     }
-    try {
-      localStorage.setItem("theme", dark ? "dark" : "light");
-    } catch (err) { /* private mode */ }
-    if (typeof turnstileWidget !== "undefined" && window.turnstile && turnstileWidget != null && turnstileWidget !== "local") {
-      window.turnstile.remove(turnstileWidget);
-      turnstileWidget = null;
-      ensureTurnstile();
-    }
-  }
+  ];
 
-  if (darkModeToggle) {
-    darkModeToggle.addEventListener("click", function () {
-      applyTheme(isDark() ? "light" : "dark");
+  const tabs = Array.prototype.slice.call(document.querySelectorAll("#project-index [role='tab']"));
+  const plates = Array.prototype.slice.call(document.querySelectorAll(".plate"));
+  const stageUrl = document.getElementById("stage-url");
+  const stageVisit = document.getElementById("stage-visit");
+  const stageNote = document.getElementById("stage-note");
+  const stage = document.getElementById("project-stage");
+  let activeProject = 0;
+
+  function showProject(index) {
+    const next = (index + projects.length) % projects.length;
+    activeProject = next;
+    const project = projects[next];
+    tabs.forEach(function (tab, i) {
+      const on = i === next;
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
     });
-  }
-
-  function closeMenu() {
-    if (!hamburger || !navLinks) return;
-    hamburger.setAttribute("aria-expanded", "false");
-    hamburger.setAttribute("aria-label", "Open menu");
-    navLinks.classList.remove("active");
-    body.classList.remove("nav-open");
-  }
-
-  if (hamburger && navLinks) {
-    hamburger.addEventListener("click", function () {
-      const expanded = hamburger.getAttribute("aria-expanded") === "true";
-      hamburger.setAttribute("aria-expanded", expanded ? "false" : "true");
-      hamburger.setAttribute("aria-label", expanded ? "Open menu" : "Close menu");
-      navLinks.classList.toggle("active", !expanded);
-      body.classList.toggle("nav-open", !expanded);
+    plates.forEach(function (plate, i) {
+      const on = i === next;
+      plate.classList.toggle("is-active", on);
+      plate.hidden = !on;
     });
-
-    navLinks.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", closeMenu);
-    });
+    if (stageUrl) stageUrl.textContent = project.url;
+    if (stageVisit) stageVisit.href = project.href;
+    if (stageNote) stageNote.textContent = project.note;
+    if (stage && tabs[next]) stage.setAttribute("aria-labelledby", tabs[next].id);
   }
 
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") closeMenu();
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      showProject(Number(tab.getAttribute("data-project")));
+    });
+    tab.addEventListener("mouseenter", function () {
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        showProject(Number(tab.getAttribute("data-project")));
+      }
+    });
   });
 
-  const funFactBtn = document.getElementById("fun-fact-btn");
-  const funFact = document.getElementById("fun-fact");
-  if (funFactBtn && funFact) {
-    funFactBtn.addEventListener("click", function () {
-      funFact.classList.toggle("hidden");
-    });
-  }
-
-  const passwordInput = document.getElementById("password-input");
-  const strengthBar = document.getElementById("strength-bar");
-  const strengthText = document.getElementById("strength-text");
-
-  function assessPasswordStrength(password) {
-    let strength = 0;
-    const passLength = password.length;
-    if (passLength < 8) strength = 0;
-    else if (passLength < 12) strength = 1;
-    else strength = 2;
-
-    if (strength > 0) {
-      if (password.match(/[a-z]/)) strength++;
-      if (password.match(/[A-Z]/)) strength++;
-      if (password.match(/[0-9]/)) strength++;
-      if (password.match(/[^a-zA-Z0-9]/)) strength++;
+  document.addEventListener("keydown", function (event) {
+    const work = document.getElementById("work");
+    if (!work) return;
+    const rect = work.getBoundingClientRect();
+    const inView = rect.top < window.innerHeight * 0.7 && rect.bottom > 80;
+    if (!inView) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+      event.preventDefault();
+      showProject(activeProject + 1);
+    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      showProject(activeProject - 1);
     }
+  });
 
-    switch (strength) {
-      case 0:
-      case 1:
-        return { level: "Weak", color: "#c0392b", width: 25 };
-      case 2:
-      case 3:
-        return { level: "Medium", color: "#d68910", width: 66 };
-      case 4:
-      case 5:
-      case 6:
-        return { level: "Strong", color: "#1e8449", width: 100 };
-      default:
-        return { level: "Weak", color: "#c0392b", width: 0 };
+  showProject(0);
+
+  const strip = document.querySelector(".flight-strip");
+  const callsignEl = document.getElementById("flight-callsign");
+  const altEl = document.getElementById("flight-alt");
+  const posEl = document.getElementById("flight-pos");
+  const obsEl = document.getElementById("flight-obs");
+  const ageEl = document.getElementById("flight-age");
+  const plot = document.getElementById("flight-plot");
+  const dot = document.getElementById("flight-dot");
+  const ring = document.getElementById("flight-ring");
+
+  const MAP = { minLon: -125, maxLon: -66.5, minLat: 24.2, maxLat: 49.6, w: 720, h: 400 };
+
+  function projectPoint(lat, lon) {
+    const x = ((lon - MAP.minLon) / (MAP.maxLon - MAP.minLon)) * MAP.w;
+    const y = ((MAP.maxLat - lat) / (MAP.maxLat - MAP.minLat)) * MAP.h;
+    return { x: x, y: y };
+  }
+
+  function formatCoord(lat, lon) {
+    const ns = lat >= 0 ? "N" : "S";
+    const ew = lon >= 0 ? "E" : "W";
+    return Math.abs(lat).toFixed(2) + "°" + ns + "  " + Math.abs(lon).toFixed(2) + "°" + ew;
+  }
+
+  function ageLabel(ts) {
+    const age = Date.now() - ts;
+    if (!isFinite(age) || age < 0) return "updated just now";
+    const mins = Math.floor(age / 60000);
+    if (mins < 1) return "updated just now";
+    if (mins === 1) return "updated 1m ago";
+    return "updated " + mins + "m ago";
+  }
+
+  function setFlightFallback() {
+    if (strip) strip.classList.remove("is-live");
+    if (callsignEl) callsignEl.textContent = "—";
+    if (altEl) altEl.textContent = "—";
+    if (posEl) posEl.textContent = "—";
+    if (obsEl) obsEl.textContent = "No matching flight right now";
+    if (ageEl) ageEl.textContent = "Offline";
+    if (plot) plot.setAttribute("hidden", "");
+  }
+
+  function setFlightLive(data) {
+    const lat = Number(data.lat);
+    const lon = Number(data.lon);
+    const alt = Number(data.alt_ft);
+    const ts = Number(data.ts);
+    if (strip) strip.classList.add("is-live");
+    if (callsignEl) callsignEl.textContent = String(data.callsign);
+    if (altEl) altEl.textContent = isFinite(alt) ? alt.toLocaleString("en-US") + " ft" : "—";
+    if (posEl) posEl.textContent = isFinite(lat) && isFinite(lon) ? formatCoord(lat, lon) : "—";
+    if (obsEl) {
+      obsEl.textContent = isFinite(ts) ? ageLabel(ts) : "Live";
+      if (isFinite(ts)) obsEl.setAttribute("data-ts", String(ts));
+    }
+    if (ageEl) ageEl.textContent = isFinite(ts) ? ageLabel(ts) : "Live";
+    if (plot && dot && ring && isFinite(lat) && isFinite(lon)) {
+      const pt = projectPoint(lat, lon);
+      dot.setAttribute("cx", pt.x.toFixed(1));
+      dot.setAttribute("cy", pt.y.toFixed(1));
+      ring.setAttribute("cx", pt.x.toFixed(1));
+      ring.setAttribute("cy", pt.y.toFixed(1));
+      plot.removeAttribute("hidden");
     }
   }
 
-  if (passwordInput && strengthBar && strengthText) {
-    passwordInput.addEventListener("input", function () {
-      const password = passwordInput.value;
-      if (password.length === 0) {
-        strengthBar.style.width = "0%";
-        strengthText.textContent = "";
-        return;
-      }
-      const result = assessPasswordStrength(password);
-      strengthBar.style.width = result.width + "%";
-      strengthBar.style.backgroundColor = result.color;
-      strengthText.textContent = "Strength: " + result.level;
-      strengthText.style.color = result.color;
-    });
-  }
-
-  const backToTop = document.getElementById("back-to-top");
-  if (backToTop) {
-    window.addEventListener("scroll", function () {
-      backToTop.classList.toggle("visible", window.scrollY > 300);
-    }, { passive: true });
-
-    backToTop.addEventListener("click", function () {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
-
-  let lastScrollTop = 0;
-  if (header) {
-    window.addEventListener("scroll", function () {
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-      if (window.innerWidth <= 980) {
-        if (scrollTop > lastScrollTop && scrollTop > 120 && !body.classList.contains("nav-open")) {
-          header.classList.add("hidden");
-        } else {
-          header.classList.remove("hidden");
+  function loadFlight() {
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(function () { ctrl.abort(); }, 4000);
+    fetch("/api/flight", { signal: ctrl.signal, headers: { accept: "application/json" } })
+      .then(function (res) {
+        if (!res.ok) throw new Error("offline");
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || !data.callsign || data.alt_ft == null) {
+          setFlightFallback();
+          return;
         }
-      } else {
-        header.classList.remove("hidden");
-      }
-      lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
-    }, { passive: true });
+        setFlightLive(data);
+      })
+      .catch(function () {
+        setFlightFallback();
+      })
+      .then(function () {
+        window.clearTimeout(timer);
+      });
   }
+
+  setFlightFallback();
+  loadFlight();
+  window.setInterval(loadFlight, 60000);
+  window.setInterval(function () {
+    if (!strip || !strip.classList.contains("is-live") || !obsEl) return;
+    const current = obsEl.getAttribute("data-ts");
+    if (current) {
+      const label = ageLabel(Number(current));
+      obsEl.textContent = label;
+      if (ageEl) ageEl.textContent = label;
+    }
+  }, 30000);
 
   const contactForm = document.querySelector("#contact form");
   const formStatus = document.getElementById("form-status");
   let turnstileWidget = null;
   let formStatusTimer = 0;
 
-  applyTheme(isDark() ? "dark" : "light");
-
   function showFormMessage(text, type) {
     if (!formStatus) return;
     formStatus.hidden = false;
-    formStatus.className = "form-message " + type;
+    formStatus.className = "form-status " + type;
     formStatus.textContent = text;
     window.clearTimeout(formStatusTimer);
     formStatusTimer = window.setTimeout(function () {
@@ -185,7 +271,7 @@
     turnstileWidget = window.turnstile.render(box, {
       sitekey: "0x4AAAAAAB1PvBKaMsHMUxVJ",
       action: "managed",
-      theme: isDark() ? "dark" : "light",
+      theme: "dark"
     });
   }
 
@@ -206,27 +292,27 @@
       try {
         const response = await fetch(contactForm.action, {
           method: "POST",
-          body: formData,
+          body: formData
         });
 
         if (response.ok) {
           try {
             const data = await response.json();
             if (data.success) {
-              showFormMessage("Message successfully sent! 👍", "success");
+              showFormMessage("Message sent.", "success");
               contactForm.reset();
             } else {
-              showFormMessage("Message not delivered. Please try again. ⚠️", "error");
+              showFormMessage("Message not delivered. Please try again.", "error");
             }
           } catch (jsonError) {
-            showFormMessage("Message successfully sent! 👍", "success");
+            showFormMessage("Message sent.", "success");
             contactForm.reset();
           }
         } else {
-          showFormMessage("Message not delivered. Please try again. ⚠️", "error");
+          showFormMessage("Message not delivered. Please try again.", "error");
         }
       } catch (error) {
-        showFormMessage("Message not delivered. Please try again. ⚠️", "error");
+        showFormMessage("Message not delivered. Please try again.", "error");
       } finally {
         submitButton.disabled = false;
         if (window.turnstile && turnstileWidget !== "local") {
@@ -246,160 +332,7 @@
     }
   }, 250);
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const progressBar = document.getElementById("scroll-progress-bar");
-
-  function updateProgress() {
-    if (!progressBar) return;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-    progressBar.style.width = (ratio * 100).toFixed(2) + "%";
-  }
-
-  window.addEventListener("scroll", updateProgress, { passive: true });
-  window.addEventListener("resize", updateProgress);
-  updateProgress();
-
-  if (!reduceMotion) {
-    const scrollObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          scrollObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-
-    document.querySelectorAll("main > section").forEach(function (section) {
-      section.classList.add("fade-in-section");
-      if (section.id === "about") section.classList.add("is-visible");
-      scrollObserver.observe(section);
-    });
-
-    document.querySelectorAll(".reveal-card").forEach(function (card, index) {
-      card.style.transitionDelay = ((index % 4) * 0.08) + "s";
-      scrollObserver.observe(card);
-    });
-  } else {
-    document.querySelectorAll(".reveal-card, main > section").forEach(function (el) {
-      el.classList.add("is-visible");
-    });
-  }
-
-  function setFlipped(card, flipped) {
-    card.classList.toggle("is-flipped", flipped);
-    card.querySelectorAll(".flip-cue").forEach(function (btn) {
-      btn.setAttribute("aria-expanded", flipped ? "true" : "false");
-    });
-  }
-
-  document.querySelectorAll("[data-flip]").forEach(function (card) {
-    card.addEventListener("click", function (event) {
-      if (event.target.closest("a, input, textarea, label, button.btn-cta")) return;
-      const cue = event.target.closest(".flip-cue");
-      if (cue || event.target === card || event.target.closest(".flip-face")) {
-        if (event.target.closest("a, input, textarea")) return;
-        setFlipped(card, !card.classList.contains("is-flipped"));
-      }
-    });
-
-    card.addEventListener("keydown", function (event) {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      if (event.target.closest("a, input, textarea, .flip-cue")) return;
-      if (event.target === card) {
-        event.preventDefault();
-        setFlipped(card, !card.classList.contains("is-flipped"));
-      }
-    });
-  });
-
-  const canTilt = window.matchMedia("(hover: hover) and (pointer: fine)").matches && !reduceMotion;
-  if (canTilt) {
-    document.querySelectorAll("[data-flip]").forEach(function (card) {
-      card.addEventListener("pointermove", function (event) {
-        if (card.classList.contains("is-flipped")) return;
-        const rect = card.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
-        const tiltY = ((x - 0.5) * 10).toFixed(2);
-        const tiltX = ((0.5 - y) * 8).toFixed(2);
-        card.style.setProperty("--tilt-x", tiltX + "deg");
-        card.style.setProperty("--tilt-y", tiltY + "deg");
-        card.style.setProperty("--sheen-x", (x * 100).toFixed(1) + "%");
-        card.style.setProperty("--sheen-y", (y * 100).toFixed(1) + "%");
-        card.classList.add("is-tilting");
-      });
-      card.addEventListener("pointerleave", function () {
-        card.classList.remove("is-tilting");
-        card.style.removeProperty("--tilt-x");
-        card.style.removeProperty("--tilt-y");
-      });
-    });
-  }
-
-  function flightHost() {
-    return location.hostname === "colinlee.me" || location.hostname === "www.colinlee.me";
-  }
-
-  function formatCoord(lat, lon) {
-    if (typeof lat !== "number" || typeof lon !== "number") return "";
-    const ns = lat >= 0 ? "N" : "S";
-    const ew = lon >= 0 ? "E" : "W";
-    return Math.abs(lat).toFixed(2) + ns + " " + Math.abs(lon).toFixed(2) + ew;
-  }
-
-  function setAviationFallback() {
-    const card = document.getElementById("aviation-card");
-    const titleEl = document.getElementById("flight-title");
-    const detailEl = document.getElementById("flight-detail");
-    const backEl = document.getElementById("flight-back-detail");
-    if (card) card.classList.remove("is-live");
-    if (titleEl) titleEl.textContent = "Baton Rouge airspace";
-    if (detailEl) detailEl.textContent = "KBTR · 30.45N 91.15W · standing by";
-    if (backEl) {
-      backEl.textContent = flightHost()
-        ? "No live matching aircraft right now. Showing Baton Rouge airspace until /api/flight reports a callsign and altitude."
-        : "Local preview shows Baton Rouge airspace. On colinlee.me this card reads live /api/flight callsign and altitude when a matching aircraft is overhead.";
-    }
-  }
-
-  function showLiveFlight(data) {
-    const card = document.getElementById("aviation-card");
-    const titleEl = document.getElementById("flight-title");
-    const detailEl = document.getElementById("flight-detail");
-    const backEl = document.getElementById("flight-back-detail");
-    const alt = Number(data.alt_ft);
-    const coords = formatCoord(Number(data.lat), Number(data.lon));
-    if (card) card.classList.add("is-live");
-    if (titleEl) titleEl.textContent = String(data.callsign) + " · " + alt.toLocaleString("en-US") + " ft";
-    if (detailEl) detailEl.textContent = coords ? "Live · near " + coords : "Live overhead telemetry";
-    if (backEl) {
-      backEl.textContent = String(data.callsign) + " is overhead at " + alt.toLocaleString("en-US") + " ft" + (coords ? " near " + coords : "") + ".";
-    }
-  }
-
-  setAviationFallback();
-
-  if (flightHost()) {
-    const ctrl = new AbortController();
-    const timer = window.setTimeout(function () { ctrl.abort(); }, 3500);
-    fetch("/api/flight", { signal: ctrl.signal })
-      .then(function (res) {
-        if (!res.ok) throw new Error("offline");
-        return res.json();
-      })
-      .then(function (data) {
-        if (!data || !data.callsign || data.alt_ft == null) {
-          setAviationFallback();
-          return;
-        }
-        showLiveFlight(data);
-      })
-      .catch(function () {
-        setAviationFallback();
-      })
-      .then(function () {
-        window.clearTimeout(timer);
-      });
+  if (reduceMotion) {
+    document.documentElement.classList.add("reduce-motion");
   }
 })();
