@@ -220,7 +220,6 @@
         view.classList.toggle("is-active", on);
         view.setAttribute("aria-hidden", on ? "false" : "true");
       });
-      stage.classList.toggle("is-portrait", views[index] && views[index].getAttribute("data-fit") === "contain");
       buttons.forEach(function (button, i) {
         const on = i === index;
         button.classList.toggle("is-active", on);
