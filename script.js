@@ -1,31 +1,9 @@
 (function () {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const clockEl = document.getElementById("ct-clock");
   const railLinks = Array.prototype.slice.call(document.querySelectorAll(".rail-list a"));
-  const sections = ["intro", "work", "flight", "record", "contact"]
+  const sections = ["about", "projects", "interests", "background", "contact"]
     .map(function (id) { return document.getElementById(id); })
     .filter(Boolean);
-
-  function pad(n) {
-    return String(n).padStart(2, "0");
-  }
-
-  function tickClock() {
-    if (!clockEl) return;
-    const parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/Chicago",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false
-    }).formatToParts(new Date());
-    const map = {};
-    parts.forEach(function (part) { map[part.type] = part.value; });
-    clockEl.textContent = pad(map.hour) + ":" + pad(map.minute) + ":" + pad(map.second);
-  }
-
-  tickClock();
-  window.setInterval(tickClock, 1000);
 
   function markSection(id) {
     railLinks.forEach(function (link) {
@@ -50,27 +28,27 @@
     {
       url: "vexel.wtf",
       href: "https://vexel.wtf",
-      note: "Neighborhood websites for Baton Rouge and New Orleans shops"
+      note: "Websites for local shops in Baton Rouge and New Orleans."
     },
     {
       url: "subleaux.com",
       href: "https://subleaux.com",
-      note: "Lease-takeover matching for LSU and Southern University students"
+      note: "Helps LSU and Southern students find someone to take over a lease."
     },
     {
       url: "alumshift.vexel.wtf",
       href: "https://alumshift.vexel.wtf",
-      note: "Graduation checklist showing when school email, files, and discounts expire—scanning inbox exports locally on-device."
+      note: "A graduation checklist that shows when school email, files, and student discounts expire."
     },
     {
       url: "socials.colinlee.me",
       href: "https://socials.colinlee.me",
-      note: "Socials hub with a local clock and project links"
+      note: "A simple page that gathers my social links and projects in one place."
     },
     {
       url: "trybrainbreak.com",
       href: "https://trybrainbreak.com",
-      note: "Creative-therapy mental wellness guide across film, music, art, and writing, built with Andrew Davis."
+      note: "A mental wellness guide built around film, music, art, and writing, made with Andrew Davis."
     }
   ];
 
@@ -114,7 +92,7 @@
   });
 
   document.addEventListener("keydown", function (event) {
-    const work = document.getElementById("work");
+    const work = document.getElementById("projects");
     if (!work) return;
     const rect = work.getBoundingClientRect();
     const inView = rect.top < window.innerHeight * 0.7 && rect.bottom > 80;
@@ -229,11 +207,11 @@
     }
   }, 250);
 
-  document.querySelectorAll("[data-deck-stage]").forEach(function (stage) {
-    const card = stage.closest(".deck-card");
+  document.querySelectorAll("[data-interest-stage]").forEach(function (stage) {
+    const card = stage.closest(".interest-card");
     if (!card) return;
-    const views = Array.prototype.slice.call(stage.querySelectorAll(".deck-view"));
-    const buttons = Array.prototype.slice.call(card.querySelectorAll(".deck-view-btn"));
+    const views = Array.prototype.slice.call(stage.querySelectorAll(".interest-view"));
+    const buttons = Array.prototype.slice.call(card.querySelectorAll(".interest-view-btn"));
     if (!views.length || !buttons.length) return;
 
     function showView(index) {
@@ -242,7 +220,6 @@
         view.classList.toggle("is-active", on);
         view.setAttribute("aria-hidden", on ? "false" : "true");
       });
-      stage.classList.toggle("is-portrait", views[index] && views[index].getAttribute("data-fit") === "contain");
       buttons.forEach(function (button, i) {
         const on = i === index;
         button.classList.toggle("is-active", on);
