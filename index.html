@@ -32,7 +32,10 @@
 
     <header class="telemetry-bar">
         <p class="telemetry-id"><span class="wide">Colin Lee · Baton Rouge / New Orleans</span><span class="narrow">Colin Lee · BR / NOLA</span></p>
-        <p class="telemetry-clock"><span id="ct-clock">--:--:--</span> CT</p>
+        <div class="telemetry-end">
+            <a class="telemetry-resume" href="resume.pdf" target="_blank" rel="noopener noreferrer">Résumé PDF</a>
+            <p class="telemetry-clock"><span id="ct-clock">--:--:--</span> CT</p>
+        </div>
     </header>
 
     <div class="shell">
@@ -45,6 +48,7 @@
                 <li><a href="#record" data-section="record"><span>03</span> Record</a></li>
                 <li><a href="#contact" data-section="contact"><span>04</span> Contact</a></li>
             </ol>
+            <a class="rail-resume" href="resume.pdf" target="_blank" rel="noopener noreferrer">Résumé PDF</a>
             <p class="rail-foot">CL-2026<br>colinlee.me</p>
         </nav>
 
@@ -79,9 +83,9 @@
                     </div>
                     <p class="bio">I study Information Systems and Analytics at LSU, with a Cyber Risk concentration and a Computer Science minor. I build live sites for Louisiana shops and students, and I follow the vehicles and networks that make those systems physical: Starship, Starlink, and the airliners that carry them.</p>
                     <ul class="direct-links">
-                        <li><a href="resume.pdf" target="_blank" rel="noopener noreferrer">Résumé PDF</a></li>
-                        <li><a href="https://github.com/colinlee05" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-                        <li><a href="https://www.linkedin.com/in/colinlee05" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                        <li><a class="pill pill-primary" href="resume.pdf" target="_blank" rel="noopener noreferrer">Résumé PDF</a></li>
+                        <li><a class="pill" href="https://github.com/colinlee05" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                        <li><a class="pill" href="https://www.linkedin.com/in/colinlee05" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
                         <li><a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">Credly</a></li>
                     </ul>
                 </div>
@@ -160,69 +164,108 @@
                     <p class="rule-label">Interests, photographed</p>
                 </div>
 
-                <article class="deck-row">
-                    <figure class="deck-photo">
-                        <span class="cross c-tl" aria-hidden="true"></span>
-                        <span class="cross c-tr" aria-hidden="true"></span>
-                        <span class="cross c-bl" aria-hidden="true"></span>
-                        <span class="cross c-br" aria-hidden="true"></span>
-                        <img src="assets/flight-deck/starship.webp" alt="Starship SN9 standing at Starbase" width="1200" height="800" loading="eager" decoding="async">
-                        <figcaption>
-                            <span>FIG. 02 — STARSHIP AT STARBASE</span>
-                            <span class="photo-credit">Photo: Jared Krahn (CC BY-SA 4.0)</span>
-                        </figcaption>
-                    </figure>
-                    <div class="deck-note">
-                        <p class="deck-kicker">Starship / SpaceX</p>
-                        <h3>A fully stacked vehicle at Starbase.</h3>
-                        <p>Super Heavy, the hot-stage ring, and Starship — the same stack that pulled the rest of this dossier toward aviation, networks, and flight hardware.</p>
-                    </div>
-                </article>
+                <div class="deck-grid">
+                    <article class="deck-card">
+                        <figure class="deck-photo deck-photo-contain">
+                            <span class="cross c-tl" aria-hidden="true"></span>
+                            <span class="cross c-tr" aria-hidden="true"></span>
+                            <span class="cross c-bl" aria-hidden="true"></span>
+                            <span class="cross c-br" aria-hidden="true"></span>
+                            <div class="deck-stage">
+                                <img src="assets/flight-deck/starship-fullstack.webp" alt="Full-stack Starship, Booster 7 and Ship 24, on the Starbase orbital launch mount" width="897" height="1600" loading="eager" decoding="async">
+                            </div>
+                            <figcaption>
+                                <span>FIG. 02 — STARSHIP · FULL STACK</span>
+                                <span class="photo-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Full_Stack_starship.jpg" target="_blank" rel="noopener noreferrer">Jenny Hautmann / Supercluster</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)</span>
+                            </figcaption>
+                        </figure>
+                        <div class="deck-note">
+                            <p class="deck-kicker">Starship · Full Stack</p>
+                            <h3>Booster 7 and Ship 24 on the mount.</h3>
+                            <p>I follow Starbase and Starship development closely — still waiting to catch a first launch in person.</p>
+                        </div>
+                    </article>
 
-                <article class="deck-row">
-                    <figure class="deck-photo">
-                        <span class="cross c-tl" aria-hidden="true"></span>
-                        <span class="cross c-tr" aria-hidden="true"></span>
-                        <span class="cross c-bl" aria-hidden="true"></span>
-                        <span class="cross c-br" aria-hidden="true"></span>
-                        <img src="assets/flight-deck/starlink.webp" alt="Falcon 9 Starlink night launch" width="1200" height="801" loading="eager" decoding="async">
-                        <figcaption>
-                            <span>FIG. 03 — FALCON 9 · STARLINK</span>
-                            <span class="photo-credit">Photo: U.S. Space Force (Public Domain)</span>
-                        </figcaption>
-                    </figure>
-                    <div class="deck-note">
-                        <p class="deck-kicker">Starlink &amp; Networking</p>
-                        <h3>Dish, constellation, cabin, tunnel.</h3>
-                        <p>Starlink is the thread from a backyard terminal to an airliner at cruise, and the same networking habit that put Jellyfin on LEE-PC behind a Cloudflare Tunnel.</p>
-                    </div>
-                </article>
+                    <article class="deck-card">
+                        <figure class="deck-photo">
+                            <span class="cross c-tl" aria-hidden="true"></span>
+                            <span class="cross c-tr" aria-hidden="true"></span>
+                            <span class="cross c-bl" aria-hidden="true"></span>
+                            <span class="cross c-br" aria-hidden="true"></span>
+                            <div class="deck-stage" data-deck-stage>
+                                <img class="deck-view is-active" data-fit="cover" src="assets/flight-deck/cybercab-smile.webp" alt="Colin Lee smiling in front of a gold Tesla Cybercab with the butterfly door open in Dallas" width="1600" height="1200" loading="eager" decoding="async">
+                                <img class="deck-view" data-fit="contain" src="assets/flight-deck/cybercab-street.webp" alt="Gold Tesla Cybercab parked on a Dallas street with the butterfly door raised" width="1200" height="1600" loading="eager" decoding="async">
+                            </div>
+                            <div class="deck-views" role="group" aria-label="Cybercab photo views">
+                                <button type="button" class="deck-view-btn is-active" data-view="0" aria-pressed="true">With Colin</button>
+                                <button type="button" class="deck-view-btn" data-view="1" aria-pressed="false">Street</button>
+                            </div>
+                            <figcaption>
+                                <span>FIG. 03 — TESLA CYBERCAB</span>
+                                <span class="photo-credit">Photo: Colin Lee</span>
+                            </figcaption>
+                        </figure>
+                        <div class="deck-note">
+                            <p class="deck-kicker">Autonomy · Tesla Cybercab</p>
+                            <h3>A round-trip ride with no wheel.</h3>
+                            <p>Round-trip autonomous Cybercab ride in Dallas, December 2026 — butterfly doors, no steering wheel, and the vehicle already in service.</p>
+                        </div>
+                    </article>
 
-                <article class="deck-row">
-                    <figure class="deck-photo">
-                        <span class="cross c-tl" aria-hidden="true"></span>
-                        <span class="cross c-tr" aria-hidden="true"></span>
-                        <span class="cross c-bl" aria-hidden="true"></span>
-                        <span class="cross c-br" aria-hidden="true"></span>
-                        <img src="assets/flight-deck/cybercab.webp" alt="Gold Tesla Cybercab on I-280" width="1200" height="675" loading="eager" decoding="async">
-                        <figcaption>
-                            <span>FIG. 04 — TESLA CYBERCAB</span>
-                            <span class="photo-credit">Photo: Daniel Lu (CC BY-SA 4.0)</span>
-                        </figcaption>
-                    </figure>
-                    <div class="deck-note">
-                        <p class="deck-kicker">Autonomy / Tesla FSD</p>
-                        <h3>Rides without a wheel. Packages without a driver.</h3>
-                        <p>Dallas Cybercab rides with no steering wheel, and a Zipline drone delivery in December 2026 — autonomy as something already ridden, not a moodboard.</p>
-                    </div>
-                </article>
+                    <article class="deck-card">
+                        <figure class="deck-photo">
+                            <span class="cross c-tl" aria-hidden="true"></span>
+                            <span class="cross c-tr" aria-hidden="true"></span>
+                            <span class="cross c-bl" aria-hidden="true"></span>
+                            <span class="cross c-br" aria-hidden="true"></span>
+                            <div class="deck-stage" data-deck-stage>
+                                <img class="deck-view is-active" data-fit="cover" src="assets/flight-deck/aviation-boarding.webp" alt="Young Colin Lee boarding a Southwest 737 via airstairs on the tarmac" width="1600" height="1200" loading="eager" decoding="async">
+                                <img class="deck-view" data-fit="cover" src="assets/flight-deck/aviation-window.webp" alt="Young Colin Lee at an airport window watching a Southwest 737" width="1600" height="1200" loading="eager" decoding="async">
+                            </div>
+                            <div class="deck-views" role="group" aria-label="Aviation photo views">
+                                <button type="button" class="deck-view-btn is-active" data-view="0" aria-pressed="true">Boarding</button>
+                                <button type="button" class="deck-view-btn" data-view="1" aria-pressed="false">Window</button>
+                            </div>
+                            <figcaption>
+                                <span>FIG. 04 — COMMERCIAL AVIATION</span>
+                                <span class="photo-credit">Photo: Colin Lee</span>
+                            </figcaption>
+                        </figure>
+                        <div class="deck-note">
+                            <p class="deck-kicker">Aviation · Lifelong Habit</p>
+                            <h3>Airplanes first, then everything else.</h3>
+                            <p>A lifelong love of airplanes and commercial aviation — from watching Southwest jets at the window to boarding a 737 on the tarmac.</p>
+                        </div>
+                    </article>
+
+                    <article class="deck-card">
+                        <figure class="deck-photo">
+                            <span class="cross c-tl" aria-hidden="true"></span>
+                            <span class="cross c-tr" aria-hidden="true"></span>
+                            <span class="cross c-bl" aria-hidden="true"></span>
+                            <span class="cross c-br" aria-hidden="true"></span>
+                            <div class="deck-stage">
+                                <img src="assets/flight-deck/starlink.webp" alt="Falcon 9 launching Starlink 10-49 at night" width="1200" height="801" loading="eager" decoding="async">
+                            </div>
+                            <figcaption>
+                                <span>FIG. 05 — FALCON 9 · STARLINK 10-49</span>
+                                <span class="photo-credit">Photo: Noah Bachman / U.S. Space Force (Public Domain)</span>
+                            </figcaption>
+                        </figure>
+                        <div class="deck-note">
+                            <p class="deck-kicker">Orbital Networks · Starlink</p>
+                            <h3>Dish, constellation, cabin, tunnel.</h3>
+                            <p>Starlink is the thread from a backyard terminal to an airliner at cruise, and the same networking habit that put Jellyfin on LEE-PC behind a Cloudflare Tunnel.</p>
+                        </div>
+                    </article>
+                </div>
             </section>
 
             <section id="record" class="section" aria-labelledby="record-title">
                 <div class="section-head">
                     <p class="idx">03</p>
                     <h2 id="record-title">Record</h2>
-                    <p class="rule-label">Education, credentials, work</p>
+                    <a class="resume-download pill pill-primary" href="resume.pdf" target="_blank" rel="noopener noreferrer">Download Résumé (PDF)</a>
                 </div>
 
                 <table class="record-table">
