@@ -213,7 +213,7 @@
     const whisper = document.querySelector(".whisper");
     const whisperH = whisper ? whisper.offsetHeight : 80;
     const dock = cramped ? 132 : 0;
-    const bottomReserve = cramped ? dock + 58 : Math.max(whisperH + 16, 40);
+    const bottomReserve = cramped ? dock + 58 : 40;
     const topReserve = cramped ? 62 : 86;
     let H = Math.min(h - topReserve - bottomReserve - 8, cramped ? w * 0.92 : h * 0.64);
     H = clamp(H, 220, 780);
@@ -686,7 +686,7 @@
     }
     var portrait = window.innerHeight > window.innerWidth * 1.05;
     html.classList.toggle("cramped", portrait);
-    html.classList.toggle("portrait", portrait);
+    html.classList.toggle("phone-view", portrait);
     var px = Math.min(window.devicePixelRatio || 1, 3);
     if (!portrait) {
       var margin = 14;
@@ -769,7 +769,7 @@
     termHot.style.left = geo.comp.x - 8 + "px";
     termHot.style.top = geo.comp.y - 8 + "px";
     termHot.style.width = geo.comp.w + 20 + "px";
-    termHot.style.height = geo.base - geo.comp.y + 10 + "px";
+    termHot.style.height = Math.max(geo.comp.h + 42, geo.base - geo.comp.y + 10) + "px";
   }
 
   function idOfCallout(el) {
@@ -1428,7 +1428,20 @@
     a.href = href;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
-    a.textContent = href;
+    const safe = href.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const parts = [];
+    let buf = "";
+    for (let i = 0; i < safe.length; i++) {
+      buf += safe[i];
+      if (safe[i] === "/" || safe[i] === "#" || safe[i] === "?") {
+        parts.push(buf);
+        buf = "";
+      }
+    }
+    if (buf) parts.push(buf);
+    a.innerHTML = parts.map(function (part) {
+      return '<span class="url-keep">' + part + "</span>";
+    }).join("<wbr>");
     block.appendChild(a);
     termLog.appendChild(block);
     termLog.scrollTop = termLog.scrollHeight;
@@ -1680,7 +1693,7 @@
         showFormMessage("Message not delivered. Please try again. ⚠️", "error");
       } finally {
         submitButton.disabled = false;
-        if (window.turnstile) {
+        if (window.turnstile && turnstileWidget !== "local") {
           if (turnstileWidget != null) window.turnstile.reset(turnstileWidget);
           else window.turnstile.reset();
         }
@@ -1697,10 +1710,24 @@
     setTimeout(function () { message.remove(); }, 5300);
   }
 
+  function localTurnstileHost() {
+    return location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  }
+
   function ensureTurnstile() {
-    if (!window.turnstile || turnstileWidget != null) return;
+    if (turnstileWidget != null) return;
     const box = document.getElementById("turnstile-box");
     if (!box) return;
+    if (localTurnstileHost()) {
+      box.replaceChildren();
+      const note = document.createElement("p");
+      note.className = "turnstile-local";
+      note.textContent = "Cloudflare check runs on colinlee.me.";
+      box.appendChild(note);
+      turnstileWidget = "local";
+      return;
+    }
+    if (!window.turnstile) return;
     turnstileWidget = window.turnstile.render(box, {
       sitekey: "0x4AAAAAAB1PvBKaMsHMUxVJ",
       action: "managed",
@@ -1711,7 +1738,7 @@
   let turnstileTries = 0;
   const turnstileTimer = setInterval(function () {
     turnstileTries++;
-    if (window.turnstile || turnstileTries > 40) {
+    if (window.turnstile || localTurnstileHost() || turnstileTries > 40) {
       clearInterval(turnstileTimer);
       if (!sceneOn() || (location.hash === "#contact")) ensureTurnstile();
     }

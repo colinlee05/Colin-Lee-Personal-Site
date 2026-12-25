@@ -294,188 +294,166 @@
     ctx.restore();
   }
 
-  /* Tiger Stadium west facade after LSU Tiger Stadium.jpg:
-     wide left concrete pier, glass seating bay with interior decks, pier,
-     glass elevator shaft, pier, vertical slat sunscreen, stepped right-end
-     decks, louvered crown with TIGER STADIUM, four lamp-grid masts, and
-     numbered west gates. */
+  /* Tiger Stadium as the real bowl: an elliptical rim sitting on the ground,
+     three seating decks stepping down to the field, the west facade band with
+     TIGER STADIUM, numbered gates, side ramps, and four lamp-grid masts. */
   function stadium(ctx, x, y, s) {
     var rng = mulberry32((Math.round(x * 11 + y * 5) ^ 0x71ce) >>> 0);
-    var w = 284 * s;
-    var left = x - w / 2;
-    var bodyH = 108 * s;
-    var top = y - bodyH;
-    var crown = top + 1.2 * s;
-    var crownBot = crown + 28 * s;
+    var rx = 128 * s;
+    var ry = 40 * s;
+    var wall = 86 * s;
+    var rimY = y - wall;
+    var nearY = y - 16 * s;
     ctx.save();
     ctx.fillStyle = INK;
 
-    function pier(px, pw, topY) {
-      stipplePoly(ctx, rect(px, topY, pw, y - topY), rng, {
-        wash: 0.32, density: 0.105, fill: 0.94, edge: 1
-      });
-      stippleLine(ctx, px + 2.1 * s, topY + 2.6 * s, px + 2.1 * s, y - 1.4 * s, rng, 1.3, 0.12, 0.36);
-      stippleLine(ctx, px + pw - 2.1 * s, topY + 2.6 * s, px + pw - 2.1 * s, y - 1.4 * s, rng, 1.3, 0.12, 0.32);
-    }
-
-    function decks(bx, bw, count) {
-      var d;
-      for (d = 1; d <= count; d++) {
-        var yy = crownBot + 7 * s + ((y - 22 * s) - (crownBot + 7 * s)) * d / (count + 1);
-        stippleLine(ctx, bx + 1.8 * s, yy, bx + bw - 1.8 * s, yy, rng, 1.02, 0.08, 0.96);
-        stippleLine(ctx, bx + 2.4 * s, yy + 2.8 * s, bx + bw - 2.4 * s, yy + 2.8 * s, rng, 1.18, 0.07, 0.38);
+    function ellipse(cx, cy, erx, ery, a0, a1) {
+      var pts = [];
+      var n = 28;
+      var i;
+      for (i = 0; i <= n; i++) {
+        var a = a0 + (a1 - a0) * (i / n);
+        pts.push([cx + Math.cos(a) * erx, cy + Math.sin(a) * ery]);
       }
+      return pts;
     }
 
-    function glassBay(bx, bw) {
-      stipplePoly(ctx, rect(bx, crownBot, bw, y - 18 * s - crownBot), rng, {
-        wash: 0.03, density: 0.01, fill: 0.2, edge: 0.98
-      });
-      decks(bx, bw, 7);
-      var coln;
-      for (coln = 1; coln <= 3; coln++) {
-        var cx = bx + (bw * coln) / 4;
-        stippleLine(ctx, cx, crownBot + 8 * s, cx, y - 20 * s, rng, 1.15, 0.08, 0.55);
+    function strokePts(pts, spacing, alpha) {
+      var i;
+      for (i = 1; i < pts.length; i++) {
+        stippleLine(ctx, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], rng, spacing, 0.7, alpha);
       }
-      var mull;
-      var mulls = Math.max(5, Math.round(bw / (7.2 * s)));
-      for (mull = 1; mull < mulls; mull++) {
-        var mx = bx + (bw * mull) / mulls;
-        stippleLine(ctx, mx, crownBot + 1.2 * s, mx, y - 19.2 * s, rng, 1.2, 0.05, 0.42);
-      }
-    }
-
-    function slatBay(bx, bw) {
-      stipplePoly(ctx, rect(bx, crownBot, bw, y - 18 * s - crownBot), rng, {
-        wash: 0.02, density: 0.008, fill: 0.14, edge: 0.98
-      });
-      decks(bx, bw, 5);
-      var slat;
-      var slats = Math.max(10, Math.round(bw / (2.45 * s)));
-      for (slat = 1; slat < slats; slat++) {
-        var vx = bx + (bw * slat) / slats;
-        stippleLine(ctx, vx, crownBot + 1.4 * s, vx, y - 19.2 * s, rng, 1.04, 0.05, 0.82);
-      }
-    }
-
-    pier(left, 48 * s, crown + 6 * s);
-    glassBay(left + 48 * s, 70 * s);
-    pier(left + 118 * s, 24 * s, crown + 14 * s);
-    stipplePoly(ctx, rect(left + 142 * s, crownBot - 3 * s, 16 * s, y - 18 * s - (crownBot - 3 * s)), rng, {
-      wash: 0.05, density: 0.018, fill: 0.3, edge: 1
-    });
-    var shaft;
-    for (shaft = 1; shaft <= 4; shaft++) {
-      var sx = left + 142 * s + (16 * s * shaft) / 5;
-      stippleLine(ctx, sx, crownBot - 1 * s, sx, y - 19 * s, rng, 1.08, 0.06, 0.72);
-    }
-    var pane;
-    for (pane = 1; pane <= 8; pane++) {
-      var py = crownBot + pane * 7.4 * s;
-      stippleLine(ctx, left + 143.2 * s, py, left + 156.8 * s, py, rng, 1.1, 0.06, 0.5);
-    }
-    pier(left + 158 * s, 24 * s, crown + 14 * s);
-    slatBay(left + 182 * s, 46 * s);
-
-    var step;
-    for (step = 0; step < 10; step++) {
-      var sy = y - 8.4 * s - step * 8.1 * s;
-      var sx0 = left + 224 * s;
-      var sw = 28 * s + step * 4.6 * s;
-      stipplePoly(ctx, [
-        [sx0, sy],
-        [sx0 + sw, sy - 2.2 * s],
-        [sx0 + sw - 1.4 * s, sy - 7.2 * s],
-        [sx0 + 1.2 * s, sy - 5.6 * s]
-      ], rng, { wash: 0.3, density: 0.1, fill: 0.92, edge: 1 });
-      stippleLine(ctx, sx0 + 2.2 * s, sy - 2.6 * s, sx0 + sw - 2.4 * s, sy - 4.1 * s, rng, 1.05, 0.06, 0.62);
-      stippleLine(ctx, sx0 + sw - 1.2 * s, sy - 2.2 * s, sx0 + sw - 1.2 * s, sy - 7.4 * s, rng, 1.0, 0.06, 0.88);
-    }
-
-    stipplePoly(ctx, [
-      [left + 1.2 * s, crownBot],
-      [left + 234 * s, crownBot - 7 * s],
-      [left + 230 * s, crown],
-      [left + 3.4 * s, crown + 2.4 * s]
-    ], rng, { wash: 0.22, density: 0.052, fill: 0.72, edge: 1 });
-    var louver;
-    for (louver = 0; louver < 7; louver++) {
-      var ly = crown + 2.6 * s + louver * 2.05 * s;
-      stippleLine(ctx, left + 8 * s, ly, left + 216 * s, ly - 1.4 * s, rng, 1.06, 0.06, 0.58);
     }
 
     ctx.fillStyle = SKY;
-    ctx.globalAlpha = 0.94;
-    ctx.fillRect(left + 24 * s, crown + 13.2 * s, 194 * s, 13.2 * s);
-    if (s >= 0.34) {
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.ellipse(x, rimY, rx + 3 * s, ry + 3 * s, 0, Math.PI, 0, true);
+    ctx.lineTo(x + rx + 3 * s, nearY);
+    ctx.ellipse(x, nearY, rx + 3 * s, ry * 0.78, 0, 0, Math.PI, false);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = INK;
+
+    var outer = ellipse(x, rimY, rx, ry, Math.PI, Math.PI * 2);
+    var nearRim = ellipse(x, nearY, rx * 0.99, ry * 0.78, 0, Math.PI);
+    var base = ellipse(x, y - 2 * s, rx * 0.98, ry * 0.62, 0, Math.PI);
+    strokePts(outer, 1.25, 0.98);
+    strokePts(nearRim, 1.3, 0.96);
+    strokePts(base, 1.4, 0.9);
+    stippleLine(ctx, x - rx, rimY, x - rx * 0.99, nearY, rng, 1.25, 0.8, 0.95);
+    stippleLine(ctx, x + rx, rimY, x + rx * 0.99, nearY, rng, 1.25, 0.8, 0.95);
+
+    var rib;
+    for (rib = -4; rib <= 4; rib++) {
+      if (rib === 0) continue;
+      var topX = x + rib * rx * 0.18;
+      var botX = x + rib * rx * 0.16;
+      stippleLine(ctx, topX, rimY + ry * 0.22, botX, nearY - 2 * s, rng, 1.45, 0.55, 0.58);
+    }
+
+    var deck;
+    for (deck = 0; deck < 4; deck++) {
+      var t = deck / 4;
+      var erx = rx * (0.92 - t * 0.18);
+      var ery = ry * (0.7 - t * 0.1);
+      var ey = rimY + 12 * s + deck * 13 * s;
+      strokePts(ellipse(x, ey, erx, ery, Math.PI * 1.02, Math.PI * 1.98), 1.2, 0.92);
+      strokePts(ellipse(x, ey + 4.2 * s, erx * 0.97, ery * 0.9, Math.PI * 1.06, Math.PI * 1.94), 1.35, 0.5);
+    }
+
+    ctx.globalAlpha = 0.92;
+    ctx.beginPath();
+    ctx.ellipse(x, rimY + 52 * s, rx * 0.38, ry * 0.28, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(0.8, 1.05 * s);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(x, rimY + 52 * s, rx * 0.16, ry * 0.12, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    var bandTop = y - 16 * s;
+    stipplePoly(ctx, [
+      [x - rx * 0.92, bandTop],
+      [x + rx * 0.92, bandTop],
+      [x + rx * 0.96, y - 1 * s],
+      [x - rx * 0.96, y - 1 * s]
+    ], rng, { wash: 0.16, density: 0.04, fill: 0.7, edge: 0.96 });
+
+    if (s >= 0.32) {
       ctx.globalAlpha = 1;
-      ctx.font = "500 " + Math.max(7.6, 9.6 * s) + "px IBM Plex Mono, ui-monospace, monospace";
+      ctx.font = "500 " + Math.max(6.4, 8.4 * s) + "px IBM Plex Mono, ui-monospace, monospace";
       ctx.fillStyle = INK;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       var letters = "TIGER STADIUM";
-      var span = 178 * s;
-      var start = left + 32 * s;
+      var span = rx * 1.35;
       var i;
       for (i = 0; i < letters.length; i++) {
         if (letters[i] === " ") continue;
-        ctx.fillText(letters[i], start + (span * i) / (letters.length - 1), crown + 19.6 * s);
+        ctx.fillText(letters[i], x - span / 2 + (span * i) / (letters.length - 1), bandTop + 7.2 * s);
       }
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
     }
 
-    var gates = [
-      { n: "3", gx: left + 54 * s },
-      { n: "4", gx: left + 92 * s },
-      { n: "5", gx: left + 148 * s },
-      { n: "6", gx: left + 188 * s }
-    ];
+    var gates = [-0.55, -0.2, 0.18, 0.52];
     var g;
     for (g = 0; g < gates.length; g++) {
-      stipplePoly(ctx, rect(gates[g].gx, y - 16.4 * s, 13.4 * s, 16.4 * s), rng, { wash: 0.03, density: 0.02, edge: 0.96 });
-      ctx.globalAlpha = 0.94;
+      var gx = x + gates[g] * rx;
+      stipplePoly(ctx, [
+        [gx - 5.2 * s, y - 13 * s],
+        [gx + 5.2 * s, y - 13 * s],
+        [gx + 5.2 * s, y - 1 * s],
+        [gx - 5.2 * s, y - 1 * s]
+      ], rng, { wash: 0.04, density: 0.02, edge: 0.94 });
       ctx.beginPath();
-      ctx.arc(gates[g].gx + 6.7 * s, y - 20.4 * s, 3.6 * s, Math.PI, 0);
+      ctx.arc(gx, y - 13 * s, 5.2 * s, Math.PI, 0);
       ctx.strokeStyle = INK;
-      ctx.lineWidth = Math.max(0.9, 1.05 * s);
+      ctx.globalAlpha = 0.94;
+      ctx.lineWidth = Math.max(0.8, 1 * s);
       ctx.stroke();
-      if (s >= 0.42) {
-        ctx.globalAlpha = 0.96;
-        ctx.font = Math.max(5, 5.8 * s) + "px IBM Plex Mono, ui-monospace, monospace";
-        ctx.fillStyle = INK;
-        ctx.fillText(gates[g].n, gates[g].gx + 4.1 * s, y - 18.2 * s);
-      }
     }
 
+    function ramp(side) {
+      var x0 = x + side * rx * 0.78;
+      var steps;
+      for (steps = 0; steps < 5; steps++) {
+        var yy = y - 4 * s - steps * 6.2 * s;
+        var inward = side * (8 * s + steps * 3.2 * s);
+        stippleLine(ctx, x0, yy, x0 - inward, yy - 2.2 * s, rng, 1.2, 0.6, 0.9);
+      }
+    }
+    ramp(-1);
+    ramp(1);
+
     function light(mx) {
-      stippleLine(ctx, mx, crown + 0.2 * s, mx, crown - 46 * s, rng, 1.02, 0.12, 0.98);
-      stippleLine(ctx, mx - 1.6 * s, crown - 9 * s, mx + 1.6 * s, crown - 9 * s, rng, 1.1, 0.08, 0.7);
-      var bankW = 16.2 * s;
-      var bankH = 23.4 * s;
+      stippleLine(ctx, mx, rimY - 2 * s, mx, rimY - 38 * s, rng, 1.05, 0.5, 0.98);
+      var bankW = 13 * s;
+      var bankH = 18 * s;
       var bx = mx - bankW / 2;
-      var by = crown - 72 * s;
-      stipplePoly(ctx, rect(bx, by, bankW, bankH), rng, {
-        wash: 0.08, density: 0.03, fill: 0.4, edge: 1
-      });
+      var by = rimY - 58 * s;
+      stipplePoly(ctx, [
+        [bx, by], [bx + bankW, by], [bx + bankW, by + bankH], [bx, by + bankH]
+      ], rng, { wash: 0.08, density: 0.03, fill: 0.4, edge: 1 });
       var row;
       var col;
-      for (row = 0; row < 6; row++) {
-        for (col = 0; col < 4; col++) {
-          var lx = bx + 1.7 * s + col * 3.4 * s;
-          var ly = by + 1.9 * s + row * 3.4 * s;
+      for (row = 0; row < 5; row++) {
+        for (col = 0; col < 3; col++) {
           ctx.globalAlpha = 0.95;
           ctx.fillStyle = INK;
-          ctx.fillRect(lx, ly, Math.max(1.1, 1.75 * s), Math.max(1.1, 1.75 * s));
+          ctx.fillRect(bx + 1.6 * s + col * 3.4 * s, by + 1.8 * s + row * 3.1 * s, Math.max(1, 1.5 * s), Math.max(1, 1.5 * s));
         }
       }
     }
-    light(left + 40 * s);
-    light(left + 108 * s);
-    light(left + 164 * s);
-    light(left + 214 * s);
+    light(x - rx * 0.72);
+    light(x - rx * 0.28);
+    light(x + rx * 0.28);
+    light(x + rx * 0.72);
     ctx.restore();
   }
+
+
 
   /* LSU Memorial Tower after the 2007 Parade Ground elevation:
      wide classical base, four columns, flanking wings, MEMORIAL TOWER lintel,
@@ -490,8 +468,10 @@
     var shaftBot = y - 78 * s;
     ctx.save();
     ctx.fillStyle = SKY;
-    ctx.globalAlpha = 0.94;
-    ctx.fillRect(x - baseW / 2 - 30 * s, top - 14 * s, baseW + 60 * s, h + 18 * s);
+    ctx.globalAlpha = 1;
+    ctx.fillRect(x - baseW / 2 - 4 * s, y - 80 * s, baseW + 8 * s, 80 * s);
+    ctx.fillRect(x - shaftW / 2 - 3 * s, top + 18 * s, shaftW + 6 * s, (y - 78 * s) - (top + 18 * s));
+    ctx.fillRect(x - 20 * s, top - 6 * s, 40 * s, 36 * s);
     ctx.fillStyle = INK;
     ctx.globalAlpha = 1;
 
@@ -635,8 +615,16 @@
     var rng = mulberry32((Math.round(x * 19 + y) ^ 0xd15) >>> 0);
     ctx.save();
     ctx.fillStyle = SKY;
-    ctx.globalAlpha = 0.96;
-    ctx.fillRect(x - 78 * s, y - 58 * s, 162 * s, 64 * s);
+    ctx.globalAlpha = 0.98;
+    ctx.beginPath();
+    ctx.moveTo(x - 90 * s, y + 3 * s);
+    ctx.lineTo(x - 72 * s, y - 10 * s);
+    ctx.lineTo(x - 64 * s, y - 50 * s);
+    ctx.lineTo(x + 58 * s, y - 44 * s);
+    ctx.lineTo(x + 64 * s, y - 8 * s);
+    ctx.lineTo(x + 48 * s, y + 3 * s);
+    ctx.closePath();
+    ctx.fill();
     ctx.fillStyle = INK;
 
     ctx.beginPath();

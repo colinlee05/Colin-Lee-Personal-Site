@@ -932,11 +932,11 @@
     var tower = buildTowerLines(towerX);
     var pad = buildPadLines(cramped);
     var marginTop = cramped ? 108 : 76;
-    var marginBot = cramped ? 200 : 46;
+    var marginBot = cramped ? 252 : 46;
     var scale = (h - marginTop - marginBot) / (TOWER + 8);
     var cam = {
       scale: scale,
-      ox: w * (cramped ? 0.48 : 0.5),
+      ox: w * (cramped ? 0.36 : 0.5),
       oy: h - marginBot,
       lookX: 0,
       lookY: 0,
@@ -964,12 +964,12 @@
     var mid = P(0, 80, 0);
     var side = P(11, 90, 0);
     var towerL = P(-21 - 4.1, 120, 0);
-    var compW = cramped ? 58 : 86;
+    var compW = cramped ? 62 : 86;
     var compH = compW * 0.72;
     var compAnchor = P(cramped ? 16 : 30, 0, 8);
     var comp = {
-      x: cramped ? Math.min(w - compW - 10, 248) : Math.min(w - compW - 16, compAnchor.x + 8),
-      y: ground.y - compH - (cramped ? 86 : 6),
+      x: cramped ? 16 : Math.min(w - compW - 16, compAnchor.x + 8),
+      y: cramped ? ground.y + 10 : ground.y - compH - 6,
       w: compW,
       h: compH
     };
@@ -991,10 +991,10 @@
       anchors: {
         nose: { x: tip.x + 8, y: tip.y + 4 },
         ship: { x: P(R + 2.2, BELL + BOOST + 30, 0).x, y: P(R + 2.2, BELL + BOOST + 30, 0).y },
-        home: coastSpot(cam, cramped ? -150 : -598, 22),
+        home: cramped ? { x: 34, y: ground.y - 28 } : coastSpot(cam, -598, 22),
         dish: coastSpot(cam, cramped ? -110 : -452, 14),
-        stadium: cramped ? { x: w - 128, y: ground.y - 48 } : coastSpot(cam, -268, 48),
-        memorial: cramped ? { x: w - 36, y: ground.y - 108 } : coastSpot(cam, 528, 108),
+        stadium: cramped ? { x: w - 168, y: ground.y - 34 } : coastSpot(cam, -268, 48),
+        memorial: cramped ? { x: w - 46, y: ground.y - 72 } : coastSpot(cam, 528, 108),
         office: coastSpot(cam, cramped ? 70 : 210, 26),
         terminal: { x: comp.x + comp.w * 0.72, y: comp.y + comp.h * 0.28 },
         keys: { x: comp.x + comp.w * 0.35, y: comp.y + comp.h * 0.82 }
@@ -1039,8 +1039,9 @@
   var T_SPLIT = 12.2;
   var CATCH_X = -8;
   var CATCH_Y = 92;
-  var CATCH2_X = -6.5;
+  var CATCH2_X = 5.4;
   var CATCH2_Y = 86;
+  var CATCH2_Z = 3.4;
   var T_END = 67.2;
 
   var ANCHOR_Y = [
@@ -1236,18 +1237,18 @@
     return 44 + u * 23.2;
   }
 
-  var SHOW = 62;
+  var SHOW = 38;
 
   function storyTime(real) {
     return lin([
       { t: 0, v: 0 },
-      { t: 18, v: 50 },
-      { t: 22, v: 72 },
-      { t: 34, v: 118 },
-      { t: 40, v: 133 },
-      { t: 44, v: 146 },
-      { t: 56, v: 172 },
-      { t: 62, v: 180 }
+      { t: 12.5, v: 50 },
+      { t: 14.6, v: 72 },
+      { t: 20.4, v: 118 },
+      { t: 23.6, v: 133 },
+      { t: 26.6, v: 146 },
+      { t: 34.2, v: 172 },
+      { t: 38, v: 180 }
     ], real);
   }
 
@@ -1401,8 +1402,8 @@
     var lx = lin([
       { t: 48.4, v: 120 },
       { t: 56.2, v: 62 },
-      { t: 60.4, v: 22 },
-      { t: 63.2, v: CATCH2_X + 6 },
+      { t: 60.4, v: 28 },
+      { t: 63.2, v: CATCH2_X + 10 },
       { t: 64.8, v: CATCH2_X },
       { t: 67.2, v: CATCH2_X }
     ], t);
@@ -1424,6 +1425,7 @@
       { t: 67.2, v: 0 }
     ], t);
     pose.landShip = bodyPose(lx, ly, lrot, SHIP / 2);
+    pose.landShip.z = mix(0, CATCH2_Z, smooth(span(t, 60.2, 63.6)));
     pose.landShip.thrust = ramp(t, 58.8, 59.8) * (1 - ramp(t, 65.4, 66.1));
     pose.landShip.plume = pose.landShip.thrust > 0.04
       ? pose.landShip.thrust
@@ -1777,11 +1779,29 @@
       ctx.font = "9px IBM Plex Mono, ui-monospace, monospace";
       ctx.fillStyle = INK;
       ctx.globalAlpha = 0.96;
-      drawHome(ctx, 46, ground.y, 0.48);
-      ctx.fillText("Home", 14, ground.y - 70);
-      drawStadium(ctx, model.w - 132, ground.y, 0.44);
-      drawMemorial(ctx, model.w - 28, ground.y, 0.58);
-      ctx.fillText("LSU", model.w - 168, ground.y - 78);
+      var homeS = 0.26;
+      var memS = 0.32;
+      var homeX = 22;
+      var memX = model.w - 28;
+      var memHalf = 94 * memS;
+      var padLeft = project({ x: -30, y: 0, z: 10 }, cam).x;
+      var padRight = project({ x: 18, y: 0, z: 12 }, cam).x;
+      var memLeft = memX - memHalf;
+      var corridor = memLeft - 8 - (padRight + 8);
+      var stadS = Math.max(0.36, Math.min(0.52, corridor / 256));
+      var stadHalf = 128 * stadS;
+      var stadX = padRight + 8 + stadHalf;
+      if (stadX + stadHalf > memLeft - 6) {
+        stadS = Math.max(0.32, (memLeft - 6 - padRight - 8) / 256);
+        stadHalf = 128 * stadS;
+        stadX = padRight + 8 + stadHalf;
+      }
+      if (homeX + 72 * homeS > padLeft - 8) homeX = Math.max(20, padLeft - 8 - 72 * homeS);
+      drawHome(ctx, homeX, ground.y, homeS);
+      ctx.fillText("Home", 6, ground.y - 48);
+      drawStadium(ctx, stadX, ground.y, stadS);
+      drawMemorial(ctx, memX, ground.y, memS);
+      ctx.fillText("LSU", memX - 12, ground.y - 292 * memS - 4);
     } else {
       site(-598, drawHome, "Home, New Orleans", 176, 82, 1.02);
       site(-452, drawDish, "", 0, 54, 1.12);
@@ -2483,7 +2503,8 @@
       var dishGround = project({ x: 0, y: 0, z: 0 }, cam).y;
       ctx.save();
       ctx.globalAlpha = 0.96;
-      drawDish(ctx, 118, dishGround, 0.92);
+      var dishPadLeft = project({ x: -30, y: 0, z: 10 }, cam).x;
+      drawDish(ctx, Math.max(40, dishPadLeft - 22), dishGround, 0.42);
       ctx.restore();
     }
     if (!model.cramped) {
@@ -2568,9 +2589,11 @@
       drawPlume(ctx, cam, ship, -0.25, sPow, t, 90);
       drawCore(ctx, cam, ship, -0.15, 2.05, sPow, 3);
     }
+    drawChopsticks(ctx, cam, -16, pose.sticks2Y, pose.sticks2Open, 1);
+    drawBody(ctx, model.ship, ship, cam, shipA);
+    if (shipA > 0.2) fillSilhouette(ctx, model.ship, ship, cam, shipA, false);
     drawBody(ctx, model.ship, ship, cam, shipA);
     if (ship.plasma > 0.04 && shipA > 0.05) drawPlasma(ctx, ship, cam, ship.plasma * shipA, t);
-    drawChopsticks(ctx, cam, -16, pose.sticks2Y, pose.sticks2Open, 1);
     ctx.restore();
   }
 
@@ -3632,11 +3655,11 @@
     ctx.globalAlpha = 0.92;
     ctx.strokeRect(x, y, w, h);
     ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
-    ctx.font = "11px IBM Plex Mono, ui-monospace, monospace";
+    ctx.font = (model.cramped ? "9px" : "11px") + " IBM Plex Mono, ui-monospace, monospace";
     ctx.globalAlpha = 0.9;
-    ctx.fillText("nominal", x + 8, y + 18);
+    ctx.fillText("nominal", x + 7, y + (model.cramped ? 15 : 18));
     ctx.globalAlpha = 0.6;
-    ctx.fillText(">", x + 8, y + 32);
+    ctx.fillText(">", x + 7, y + (model.cramped ? 27 : 32));
     var neckL = x + Math.round(w * 0.38);
     var neckR = x + Math.round(w * 0.62);
     var baseY = y + h + 9;
@@ -4210,8 +4233,8 @@
     }
     ctx.restore();
     var x = panelX + panelW * 0.52;
-    var y = panelY + panelH * 0.46;
-    var L = panelW * 0.7;
+    var y = panelY + panelH * (model.cramped ? 0.62 : 0.46);
+    var L = panelW * (model.cramped ? 0.62 : 0.7);
     var r = L * 0.046;
     var rot = 0;
     function worldPoint(px, py) {
@@ -4223,11 +4246,11 @@
     var tracedJet = global.TRACES && global.TRACES.jet;
     var dome;
     if (tracedJet) {
-      var jw = panelW * 0.88;
+      var jw = panelW * (model.cramped ? 0.78 : 0.88);
       var jh = jw / 3.15;
-      if (jh > panelH * 0.62) { jh = panelH * 0.62; jw = jh * 3.15; }
+      if (jh > panelH * (model.cramped ? 0.46 : 0.62)) { jh = panelH * (model.cramped ? 0.46 : 0.62); jw = jh * 3.15; }
       var jx = panelX + (panelW - jw) * 0.5;
-      var jy = panelY + (panelH - jh) * 0.38;
+      var jy = panelY + (model.cramped ? 36 : (panelH - jh) * 0.38);
       ctx.save();
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.05;
@@ -4340,7 +4363,7 @@
     ctx.restore();
     dome = worldPoint(L * 0.14, -r - 1.2);
     }
-    var sat = { x: panelX + panelW * 0.5, y: panelY + 18 };
+    var sat = { x: panelX + panelW * 0.5, y: panelY + (model.cramped ? 34 : 18) };
     ctx.save();
     ctx.strokeStyle = INK;
     ctx.globalAlpha = 0.9 * fade;
@@ -4360,7 +4383,7 @@
       labelSize = 9;
       ctx.font = labelSize + "px IBM Plex Mono, ui-monospace, monospace";
     }
-    var baseY = panelY + 22 + (lines.length - 1) * (labelSize + 3);
+    var baseY = panelY + (model.cramped ? 16 : 22) + (lines.length - 1) * (labelSize + 3);
     for (li = lines.length - 1; li >= 0; li--) {
       ctx.fillText(lines[li], panelX + 10, baseY - (lines.length - 1 - li) * (labelSize + 3));
     }
@@ -4394,7 +4417,7 @@
       panelH = Math.max(220, Math.min(panelH, model.h - panelY - 210));
     }
     var groundY = panelY + panelH - Math.max(14, panelH * 0.045);
-    var houseTotal = panelH * 0.44;
+    var houseTotal = panelH * (model.cramped ? 0.34 : 0.44);
     var houseS = houseTotal / 118;
     var houseW = 118 * houseS;
     var houseX = panelX + panelW * 0.46;
@@ -4443,8 +4466,8 @@
     ctx.strokeStyle = INK;
     ctx.fillStyle = INK;
     ctx.fillStyle = INK;
-    ctx.fillText("Home, New Orleans", panelX + 12, panelY + 22);
-    var sat = { x: panelX + panelW * 0.62, y: panelY + 34 };
+    ctx.fillText("Home, New Orleans", panelX + 12, panelY + 16);
+    var sat = { x: panelX + panelW * 0.62, y: panelY + 28 };
     ctx.strokeRect(sat.x - 6, sat.y - 3, 12, 5);
     ctx.strokeRect(sat.x - 14, sat.y - 1, 7, 3);
     ctx.strokeRect(sat.x + 7, sat.y - 1, 7, 3);
