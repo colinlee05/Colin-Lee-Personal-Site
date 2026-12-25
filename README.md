@@ -1,9 +1,7 @@
 # https://colinlee.me
 
-This repo contains all source code for Colin Lee's website.
+Playable 3D portfolio for Colin Lee. Static GitHub Pages site: drive the Gulf Coast map, fly the runway, and launch from Starbase into orbit.
 
-You can find the site live at:
-colinlee.me
+Three.js is vendored in `vendor/`. Live flight telemetry is served at `/api/flight` by the Cloudflare Worker in `worker/`.
 
-Thank you!
 Geaux Tigers!
