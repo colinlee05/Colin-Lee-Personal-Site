@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Colin Lee — LSU senior in Information Systems &amp; Analytics (Cyber Risk concentration) with a CS minor. Portfolio, projects, certifications, and resume.">
+    <meta name="description" content="Colin Lee — LSU Cyber Risk senior and developer. Vexel, Subleaux, self-hosted infrastructure, and a live flight deck.">
     <meta name="author" content="Colin Lee">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="theme-color" content="#461D7C">
-    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#F5F3EE">
+    <meta name="color-scheme" content="light">
 
-    <meta property="og:title" content="Colin Lee — Cyber Risk &amp; CS @ LSU">
-    <meta property="og:description" content="Student portfolio: projects, experience, certifications, and resume. Geaux Tigers.">
+    <meta property="og:title" content="Colin Lee">
+    <meta property="og:description" content="LSU Cyber Risk senior and developer building Vexel, Subleaux, and self-hosted infrastructure.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://colinlee.me/">
     <meta property="og:image" content="https://colinlee.me/colin-photo.jpg">
@@ -21,770 +21,412 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-    <script>
-        (function () {
-            try {
-                if (localStorage.getItem("theme") === "dark") {
-                    document.documentElement.classList.add("dark-mode");
-                }
-            } catch (err) { /* private mode */ }
-        })();
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
-    <a class="skip-link" href="#about">Skip to content</a>
-    <div class="scroll-progress" id="scroll-progress" aria-hidden="true">
-        <span class="scroll-progress-bar" id="scroll-progress-bar"></span>
-    </div>
+    <a class="skip" href="#work">Skip to work</a>
 
-    <header id="header">
-        <div class="header-content">
-            <a href="https://lsu.edu" target="_blank" rel="noopener noreferrer" class="lsu-logo-link">
-                <img src="lsu-logo.png" alt="LSU" class="header-img" width="46" height="28">
-            </a>
-            <a href="#about" class="brand-name">Colin Lee</a>
+    <header class="mast" id="top">
+        <div class="ruler" aria-hidden="true"></div>
+        <div class="mast-bar">
+            <p class="mast-place">New Orleans → Baton Rouge · LSU ’27</p>
+            <nav class="mast-nav" aria-label="Primary">
+                <a href="#work">Work</a>
+                <a href="#flight-deck">Flight Deck</a>
+                <a href="#record">Record</a>
+                <a href="#contact">Contact</a>
+            </nav>
+            <p class="mast-clock" id="clock-header" aria-live="off">
+                <span class="clock-label">CT</span>
+                <time id="clock-header-time" datetime="">--:--:--</time>
+            </p>
         </div>
-        <nav aria-label="Primary">
-            <button class="hamburger" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-                <span class="hamburger-bar" aria-hidden="true"></span>
-                <span class="hamburger-bar" aria-hidden="true"></span>
-                <span class="hamburger-bar" aria-hidden="true"></span>
-            </button>
-            <ul class="nav-links" id="nav-links">
-                <li><a href="#about">About</a></li>
-                <li><a href="#education">Education</a></li>
-                <li><a href="#projects">Projects</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#experience">Experience</a></li>
-                <li><a href="#certifications">Certifications</a></li>
-                <li><a href="#blog-updates">Updates</a></li>
-                <li><a href="#publications">Publications</a></li>
-                <li><a href="#resources">Resources</a></li>
-                <li><a href="#social">Social</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-            <button id="dark-mode-toggle" type="button" aria-label="Toggle dark mode">
-                <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="5"/>
-                    <line x1="12" y1="1" x2="12" y2="3"/>
-                    <line x1="12" y1="21" x2="12" y2="23"/>
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                    <line x1="1" y1="12" x2="3" y2="12"/>
-                    <line x1="21" y1="12" x2="23" y2="12"/>
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-                </svg>
-                <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                </svg>
-            </button>
-        </nav>
     </header>
 
     <main>
-        <div id="announcement-banner" class="announcement-banner" role="region" aria-label="Site announcement">
-            <div class="announcement-content">
-                <p class="announcement-text">
-                    <span class="announcement-badge">NEW</span>
-                    Vexel is live in beta —
-                    <a href="https://vexel.wtf" target="_blank" rel="noopener noreferrer">vexel.wtf</a>
-                    · Subleaux —
-                    <a href="https://subleaux.com" target="_blank" rel="noopener noreferrer">subleaux.com</a>
+        <section class="hero" id="hero" aria-labelledby="hero-name">
+            <div class="hero-copy">
+                <p class="kicker">Studio on paper · colinlee.me</p>
+                <h1 class="hero-name" id="hero-name">
+                    <span>Colin</span>
+                    <span>Lee</span>
+                </h1>
+                <p class="hero-line">LSU Cyber Risk senior &amp; developer building Vexel, Subleaux, and self-hosted infrastructure.</p>
+                <p class="hero-links">
+                    <a href="resume.pdf" target="_blank" rel="noopener noreferrer">Résumé PDF</a>
+                    <a href="https://github.com/colinlee05" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://www.linkedin.com/in/colinlee05" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                 </p>
             </div>
-        </div>
-
-        <section id="about" class="hero">
-            <div class="content">
-                <img src="colin-photo.jpg" alt="Colin Lee" class="profile-img" width="180" height="180" fetchpriority="high">
-                <p class="status-chip">
-                    <span class="status-dot" aria-hidden="true"></span>
-                    <span class="status-text">Currently: LSU Senior · Cyber Risk focus</span>
-                </p>
-                <h2>About Me</h2>
-                <h3 class="story-kicker" id="why-space">Why Space, Aviation &amp; Cyber</h3>
-                <p>I'm Colin Lee, a senior at LSU studying Information Systems and Analytics with a concentration in Cyber Risk and a minor in Computer Science. I've been into tech for as long as I can remember. As a kid I took things apart to see how they worked, set up the sprinkler systems around our house, and ran all of our home networking. As I grew up I kept learning, and when SpaceX took off it pulled me into aviation too. SpaceX is a technology company at heart, so it all tied back to what I already loved: computers, space, and IT. Starlink brings those together, with satellites, networking, and security keeping people connected from a backyard in New Orleans to an airliner at 35,000 feet.</p>
-                <p>Driven by a passion for technology, cybersecurity, and problem-solving, I aim to contribute to secure and innovative digital solutions. Geaux Tigers!</p>
-
-                <div class="hero-actions">
-                    <a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="btn-cta">View Resume</a>
-                    <a href="#contact" class="btn-cta btn-cta-outline">Get in Touch</a>
-                </div>
-
-                <button id="fun-fact-btn" type="button">Fun Fact</button>
-                <div id="fun-fact" class="content-block card hidden">
-                    <p>I once debugged code all night during an LSU game week!</p>
-                </div>
-            </div>
+            <figure class="portrait-plate">
+                <img src="assets/colin-portrait.jpg" alt="Colin Lee" width="900" height="1125" fetchpriority="high">
+                <figcaption>
+                    <span>Portrait 01</span>
+                    <span>Baton Rouge, LA</span>
+                </figcaption>
+            </figure>
         </section>
 
-        <section id="snapshot" class="snapshot">
-            <div class="content">
-                <h2>At a glance</h2>
-                <div class="bento-grid">
-                    <article class="bento-tile bento-wide reveal-card">
-                        <p class="bento-kicker">Now</p>
-                        <h3>LSU Senior · Cyber Risk · CS Minor</h3>
-                        <p>Information Systems &amp; Analytics with a Cyber Risk concentration and a Computer Science minor.</p>
-                    </article>
-                    <article class="bento-tile reveal-card">
-                        <p class="bento-kicker">Academics</p>
-                        <h3>3.8 GPA</h3>
-                        <p>Expected graduation Spring 2027.</p>
-                    </article>
-                    <article class="bento-tile reveal-card">
-                        <p class="bento-kicker">Credentials</p>
-                        <h3>4 Earned Certs</h3>
-                        <p>Including CompTIA Network+ and AWS CLF-C02.</p>
-                    </article>
-                    <article class="bento-tile bento-wide reveal-card">
-                        <p class="bento-kicker">Building</p>
-                        <h3>Vexel &amp; Subleaux</h3>
-                        <p>Active builds at <a href="https://vexel.wtf" target="_blank" rel="noopener noreferrer">vexel.wtf</a> and <a href="https://subleaux.com" target="_blank" rel="noopener noreferrer">subleaux.com</a>.</p>
-                    </article>
+        <section class="work" id="work" aria-labelledby="work-title">
+            <div class="section-head">
+                <div>
+                    <p class="kicker">Selected work</p>
+                    <h2 id="work-title">Live sites, pulled across the page.</h2>
                 </div>
+                <div class="film-controls">
+                    <button type="button" class="film-btn" id="film-prev" aria-controls="film-track" aria-label="Previous project">Prev</button>
+                    <button type="button" class="film-btn" id="film-next" aria-controls="film-track" aria-label="Next project">Next</button>
+                </div>
+            </div>
 
-                <h3 class="interest-heading">Interests</h3>
-                <div class="interest-grid">
-                    <article class="flip-card interest-card reveal-card" data-flip>
-                        <div class="flip-inner">
-                            <div class="flip-face flip-front">
-                                <span class="telemetry" aria-hidden="true">
-                                    <span class="telemetry-ring"></span>
-                                    <span class="telemetry-core"></span>
-                                </span>
-                                <p class="bento-kicker">Space</p>
-                                <h3>SpaceX &amp; Starship</h3>
-                                <p>A technology company at heart — computers, space, and IT in one stack.</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
+            <div class="film" id="film">
+                <div class="film-track" id="film-track" tabindex="0" aria-label="Project filmstrip. Drag, swipe, or use arrow keys.">
+                    <article class="film-card">
+                        <div class="browser">
+                            <div class="browser-bar">
+                                <span class="browser-url">vexel.wtf</span>
                             </div>
-                            <div class="flip-face flip-back">
-                                <p class="bento-kicker">Space</p>
-                                <h3>Why Starship clicked</h3>
-                                <p>When SpaceX took off, it pulled me into aviation too. The vehicles, networks, and software all come back to the same curiosity that started with taking things apart as a kid.</p>
-                                <div class="project-tech">
-                                    <span class="skill-chip">SpaceX</span>
-                                    <span class="skill-chip">Starship</span>
-                                    <span class="skill-chip">Systems</span>
-                                </div>
-                                <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
+                            <img src="assets/previews/vexel.webp" alt="Screenshot of the Vexel homepage at vexel.wtf" width="1280" height="800" loading="lazy">
+                        </div>
+                        <div class="film-meta">
+                            <p class="film-index">01</p>
+                            <div>
+                                <h3>Vexel</h3>
+                                <p class="film-url">vexel.wtf</p>
+                                <p>Neighborhood websites for Baton Rouge and New Orleans shops.</p>
                             </div>
+                            <a class="visit" href="https://vexel.wtf" target="_blank" rel="noopener noreferrer">Visit ↗</a>
                         </div>
                     </article>
 
-                    <article class="flip-card interest-card reveal-card" data-flip id="aviation-card">
-                        <div class="flip-inner">
-                            <div class="flip-face flip-front">
-                                <span class="telemetry telemetry-live" aria-hidden="true">
-                                    <span class="telemetry-ring"></span>
-                                    <span class="telemetry-core"></span>
-                                    <span class="telemetry-bars"><i></i><i></i><i></i><i></i></span>
-                                </span>
-                                <p class="bento-kicker">Aviation</p>
-                                <h3 id="flight-title">Baton Rouge airspace</h3>
-                                <p id="flight-detail">KBTR · 30.45N 91.15W · standing by</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
+                    <article class="film-card">
+                        <div class="browser">
+                            <div class="browser-bar">
+                                <span class="browser-url">subleaux.com</span>
                             </div>
-                            <div class="flip-face flip-back">
-                                <p class="bento-kicker">Aviation</p>
-                                <h3>Overhead telemetry</h3>
-                                <p id="flight-back-detail">Local preview shows Baton Rouge airspace. On colinlee.me this card reads live <code>/api/flight</code> callsign and altitude when a matching aircraft is overhead.</p>
-                                <div class="project-tech">
-                                    <span class="skill-chip">Airliners</span>
-                                    <span class="skill-chip">ADS-B</span>
-                                    <span class="skill-chip">KBTR</span>
-                                </div>
-                                <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
+                            <img src="assets/previews/subleaux.webp" alt="Screenshot of the Subleaux homepage at subleaux.com" width="1280" height="800" loading="lazy">
+                        </div>
+                        <div class="film-meta">
+                            <p class="film-index">02</p>
+                            <div>
+                                <h3>Subleaux</h3>
+                                <p class="film-url">subleaux.com</p>
+                                <p>Lease takeovers for LSU and Southern University students.</p>
                             </div>
+                            <a class="visit" href="https://subleaux.com" target="_blank" rel="noopener noreferrer">Visit ↗</a>
                         </div>
                     </article>
 
-                    <article class="flip-card interest-card reveal-card" data-flip>
-                        <div class="flip-inner">
-                            <div class="flip-face flip-front">
-                                <span class="telemetry telemetry-signal" aria-hidden="true">
-                                    <span class="signal-arc signal-arc-1"></span>
-                                    <span class="signal-arc signal-arc-2"></span>
-                                    <span class="signal-arc signal-arc-3"></span>
-                                    <span class="telemetry-core"></span>
-                                </span>
-                                <p class="bento-kicker">Networking</p>
-                                <h3>Starlink &amp; Networking</h3>
-                                <p>Satellites, home networks, and security keeping people connected.</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
+                    <article class="film-card">
+                        <div class="browser">
+                            <div class="browser-bar">
+                                <span class="browser-url">socials.colinlee.me</span>
                             </div>
-                            <div class="flip-face flip-back">
-                                <p class="bento-kicker">Networking</p>
-                                <h3>From the backyard to 35,000 ft</h3>
-                                <p>Starlink ties satellites, networking, and security together — from a backyard in New Orleans to an airliner at 35,000 feet. That is the same thread as the home networking I ran growing up.</p>
-                                <div class="project-tech">
-                                    <span class="skill-chip">Starlink</span>
-                                    <span class="skill-chip">Networking</span>
-                                    <span class="skill-chip">Cybersecurity</span>
-                                </div>
-                                <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
+                            <img src="assets/previews/socials.webp" alt="Screenshot of Colin Lee’s socials page at socials.colinlee.me" width="1280" height="800" loading="lazy">
+                        </div>
+                        <div class="film-meta">
+                            <p class="film-index">03</p>
+                            <div>
+                                <h3>Socials</h3>
+                                <p class="film-url">socials.colinlee.me</p>
+                                <p>A personal hub with a local clock, music, and project links.</p>
                             </div>
+                            <a class="visit" href="https://socials.colinlee.me" target="_blank" rel="noopener noreferrer">Visit ↗</a>
+                        </div>
+                    </article>
+
+                    <article class="film-card film-card-server">
+                        <div class="server-frame">
+                            <div class="server-bar">
+                                <span>Self-hosted</span>
+                                <span>jellyfin.colinlee.me</span>
+                            </div>
+                            <img src="assets/previews/jellyfin.webp" alt="Screenshot of the Jellyfin sign-in page at jellyfin.colinlee.me" width="1280" height="800" loading="lazy">
+                        </div>
+                        <div class="film-meta">
+                            <p class="film-index">04</p>
+                            <div>
+                                <h3>Jellyfin</h3>
+                                <p class="film-url">jellyfin.colinlee.me</p>
+                                <p>Self-hosted media server on Colin’s own infrastructure.</p>
+                            </div>
+                            <a class="visit" href="https://jellyfin.colinlee.me" target="_blank" rel="noopener noreferrer">Visit ↗</a>
+                        </div>
+                    </article>
+
+                    <article class="film-card">
+                        <div class="type-plate">
+                            <p class="type-plate-kicker">Client site · capture blocked</p>
+                            <p class="type-plate-url">trybrainbreak.com</p>
+                            <p class="type-plate-note">Live page sits behind a Cloudflare check from this studio. The address is real; the preview stays typographic.</p>
+                        </div>
+                        <div class="film-meta">
+                            <p class="film-index">05</p>
+                            <div>
+                                <h3>Brain Break</h3>
+                                <p class="film-url">trybrainbreak.com</p>
+                                <p>Freelance static site for a client who prefers to remain anonymous.</p>
+                            </div>
+                            <a class="visit" href="https://trybrainbreak.com" target="_blank" rel="noopener noreferrer">Visit ↗</a>
                         </div>
                     </article>
                 </div>
             </div>
         </section>
 
-        <section id="education">
-            <div class="content">
-                <h2>Education</h2>
-                <div class="content-block card">
-                    <h3>Louisiana State University</h3>
-                    <p><strong>Expected Graduation: Spring 2027 | GPA: 3.8</strong></p>
-                    <p><strong>Bachelor of Science in Information Systems &amp; Analytics (ISDS)</strong><br>
-                    The ISDS program at LSU equips students with skills in data analytics, information systems, and decision-making technologies to drive business success. My concentration in Cyber Risk focuses on identifying and mitigating digital threats, including security management, risk assessment, and protecting organizational assets from cyber attacks.</p>
+        <section class="note" id="note" aria-labelledby="note-title">
+            <p class="kicker" id="note-title">A short note</p>
+            <div class="note-copy">
+                <p>As a kid I took things apart to see how they worked.</p>
+                <p>I wired the sprinklers around our house and ran the home network.</p>
+                <p>When SpaceX took off, it pulled me into aviation and infrastructure.</p>
+                <p>Starlink is where those threads meet — satellites, networking, and security, from a backyard in New Orleans to an airliner at altitude.</p>
+            </div>
+        </section>
 
-                    <p><strong>Minor in Computer Science</strong><br>
-                    This minor builds essential programming and computational thinking skills that directly support my ISDS major, particularly in cyber risk—enabling me to develop secure code, automate risk analysis tools, and integrate tech solutions for business security challenges.</p>
-
-                    <p><strong>Relevant Coursework:</strong></p>
-
-                    <div class="coursework-grid">
-                        <article class="course-card">
-                            <h4 class="course-title">Cybersecurity Fundamentals</h4>
-                            <p class="course-description">An overview of core security principles, threat landscapes, and foundational defense mechanisms to protect digital assets.</p>
-                        </article>
-                        <article class="course-card">
-                            <h4 class="course-title">Data Structures</h4>
-                            <p class="course-description">Covers essential data organization methods like arrays, linked lists, trees, and graphs for efficient problem-solving.</p>
-                        </article>
-                        <article class="course-card">
-                            <h4 class="course-title">Network Security</h4>
-                            <p class="course-description">Focuses on securing network infrastructure, implementing firewalls, intrusion detection systems, and VPNs.</p>
-                        </article>
-                        <article class="course-card">
-                            <h4 class="course-title">Database Management</h4>
-                            <p class="course-description">Explores relational database design, data integrity, and the use of SQL to manage and query information systems.</p>
-                        </article>
-                        <article class="course-card">
-                            <h4 class="course-title">IT Risk Management</h4>
-                            <p class="course-description">Covers frameworks for identifying, assessing, and mitigating IT risks, aligning with cybersecurity and audit goals.</p>
-                        </article>
-                        <article class="course-card">
-                            <h4 class="course-title">Object-Oriented Programming</h4>
-                            <p class="course-description">Introduces principles of OOP (like classes, objects, and inheritance) using languages like Java or Python.</p>
-                        </article>
-                    </div>
+        <section class="deck-wrap" id="flight-deck" aria-labelledby="deck-title">
+            <div class="section-head">
+                <div>
+                    <p class="kicker">Flight deck</p>
+                    <h2 id="deck-title">Four instruments, one paper panel.</h2>
                 </div>
             </div>
-        </section>
 
-        <section id="projects">
-            <div class="content">
-                <h2>Projects</h2>
+            <div class="deck">
+                <div class="deck-tabs" role="tablist" aria-label="Flight deck instruments">
+                    <button type="button" class="deck-tab is-active" role="tab" id="tab-airliner" aria-controls="panel-airliner" aria-selected="true">Airliner</button>
+                    <button type="button" class="deck-tab" role="tab" id="tab-starship" aria-controls="panel-starship" aria-selected="false" tabindex="-1">Starship</button>
+                    <button type="button" class="deck-tab" role="tab" id="tab-starlink" aria-controls="panel-starlink" aria-selected="false" tabindex="-1">Starlink</button>
+                    <button type="button" class="deck-tab" role="tab" id="tab-autonomy" aria-controls="panel-autonomy" aria-selected="false" tabindex="-1">Autonomy</button>
+                </div>
 
-                <article class="flip-card project-card reveal-card" data-flip>
-                    <div class="flip-inner">
-                        <div class="flip-face flip-front">
-                            <span class="project-tag">Flagship</span>
-                            <h3>Vexel — Full-Stack Web App</h3>
-                            <p>A full-stack web application I'm building from the ground up — currently live in beta.</p>
-                            <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                        </div>
-                        <div class="flip-face flip-back">
-                            <span class="project-tag">Flagship</span>
-                            <h3>Vexel highlights</h3>
-                            <p>Modern frontend architecture, API design, authentication, and deployment on a custom domain. Vexel builds websites for Baton Rouge and New Orleans shops.</p>
-                            <div class="project-tech">
-                                <span class="skill-chip">Full-Stack</span>
-                                <span class="skill-chip">Custom Domain</span>
-                                <span class="skill-chip">Auth</span>
+                <div class="deck-panels">
+                    <div class="deck-panel is-active" role="tabpanel" id="panel-airliner" aria-labelledby="tab-airliner">
+                        <div class="airliner-grid">
+                            <div class="map-frame">
+                                <svg class="us-map" viewBox="0 0 920 560" role="img" aria-labelledby="map-title map-desc">
+                                    <title id="map-title">Southern and central United States</title>
+                                    <desc id="map-desc">Live aircraft position from ADS-B when a matching Starlink-equipped airline flight is reported.</desc>
+                                    <rect width="920" height="560" fill="#FBFAF7"></rect>
+                                    <g class="map-grid" aria-hidden="true">
+                                        <path d="M0 112 H920 M0 224 H920 M0 336 H920 M0 448 H920"></path>
+                                        <path d="M184 0 V560 M368 0 V560 M552 0 V560 M736 0 V560"></path>
+                                    </g>
+                                    <path class="map-land" d="M 4.2 26.9 L 6.8 50.9 L 12.9 73.9 L 17.3 86.9 L 15.4 109.8 L 14.5 136.7 L 9.4 167.6 L 12.4 202.0 L 20.0 233.0 L 31.1 255.7 L 39.2 260.6 L 46.7 278.7 L 50.3 293.2 L 68.6 331.4 L 86.0 334.7 L 102.2 343.3 L 123.8 376.3 L 161.7 372.2 L 219.1 402.8 L 264.0 402.8 L 290.5 392.9 L 316.7 419.6 L 344.9 454.8 L 356.7 437.4 L 371.1 437.2 L 401.0 486.4 L 434.4 523.8 L 438.1 519.0 L 434.5 489.9 L 449.9 466.5 L 475.1 446.9 L 490.0 439.2 L 518.3 442.0 L 549.3 450.2 L 563.3 454.2 L 567.7 426.8 L 589.4 426.0 L 605.5 423.3 L 629.1 439.2 L 644.8 430.1 L 665.2 456.4 L 666.2 480.6 L 675.6 504.9 L 690.1 538.0 L 705.8 538.0 L 705.6 502.7 L 699.8 465.2 L 692.0 438.7 L 686.8 416.5 L 684.3 407.2 L 694.2 387.4 L 723.4 361.6 L 730.7 347.0 L 754.2 329.4 L 778.0 316.8 L 779.1 300.3 L 772.6 280.0 L 771.1 273.4 L 785.5 255.1 L 786.3 245.8 L 788.4 233.7 L 801.7 218.3 L 802.1 200.6 L 806.8 191.8 L 833.5 185.2 L 835.7 182.6 L 865.0 174.2 L 865.7 167.6 L 854.9 148.4 L 852.1 142.6 L 861.0 130.5 L 880.7 123.9 L 896.4 114.6 L 912.5 105.6 L 912.1 97.0 L 899.7 55.8 L 877.2 47.4 L 865.0 70.1 L 841.4 101.2 L 791.0 101.4 L 758.0 131.6 L 723.4 139.6 L 724.7 148.2 L 668.4 174.6 L 658.6 160.5 L 669.8 145.5 L 667.6 93.7 L 653.4 83.3 L 644.8 79.4 L 633.0 68.3 L 633.8 59.5 L 605.5 46.3 L 575.9 28.7 L 558.3 35.3 L 534.7 33.1 L 519.0 22.0 L 477.5 19.4 L 469.4 13.2 L 469.4 4.9 L 31.5 13.2 L 4.2 26.9 Z"></path>
+                                    <g class="map-hubs" aria-hidden="true">
+                                        <g transform="translate(466.0 437.4)"><circle r="3.2"></circle><text x="8" y="4">HOU</text></g>
+                                        <g transform="translate(587.7 170.2)"><circle r="3.2"></circle><text x="8" y="4">CHI</text></g>
+                                        <g transform="translate(42.0 43.9)"><circle r="3.2"></circle><text x="8" y="4">SEA</text></g>
+                                    </g>
+                                    <g class="map-craft" id="map-craft" hidden>
+                                        <circle class="craft-ring" r="11"></circle>
+                                        <path class="craft-mark" d="M0 -8 L5 7 L0 4 L-5 7 Z"></path>
+                                    </g>
+                                </svg>
                             </div>
-                            <a href="https://vexel.wtf" target="_blank" rel="noopener noreferrer" class="btn-cta">Visit vexel.wtf →</a>
-                            <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="flip-card project-card reveal-card" data-flip>
-                    <div class="flip-inner">
-                        <div class="flip-face flip-front">
-                            <span class="project-tag">Beta</span>
-                            <h3>Subleaux — Lease Takeover Site</h3>
-                            <p>A lease-takeover site for LSU and Southern University students near campus.</p>
-                            <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                        </div>
-                        <div class="flip-face flip-back">
-                            <span class="project-tag">Beta</span>
-                            <h3>Subleaux highlights</h3>
-                            <p>Most complexes require a replacement who applies and takes over the lease. Subleaux matches verified students and shows each property's takeover steps and fees.</p>
-                            <div class="project-tech">
-                                <span class="skill-chip">Student Housing</span>
-                                <span class="skill-chip">LSU · SU</span>
+                            <div class="telemetry">
+                                <p class="telemetry-label">Live ADS-B · Starlink-equipped airliner</p>
+                                <p class="telemetry-call" id="flight-callsign">No matching flight right now</p>
+                                <dl class="telemetry-dl">
+                                    <div>
+                                        <dt>Altitude</dt>
+                                        <dd id="flight-alt">—</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Position</dt>
+                                        <dd id="flight-pos">—</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Data age</dt>
+                                        <dd id="flight-age">—</dd>
+                                    </div>
+                                </dl>
+                                <p class="telemetry-note" id="flight-note">Watching Starlink-committed airlines at or above 25,000 ft within 250 nm of Houston, Chicago, or Seattle.</p>
                             </div>
-                            <a href="https://subleaux.com" target="_blank" rel="noopener noreferrer" class="btn-cta">Visit subleaux.com →</a>
-                            <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
                         </div>
                     </div>
-                </article>
 
-                <article class="flip-card project-card reveal-card" data-flip>
-                    <div class="flip-inner">
-                        <div class="flip-face flip-front">
-                            <span class="project-tag">Client</span>
-                            <h3>Brain Break — Freelance Project</h3>
-                            <p>Shipped static site for a freelance client.</p>
-                            <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                        </div>
-                        <div class="flip-face flip-back">
-                            <span class="project-tag">Client</span>
-                            <h3>Brain Break highlights</h3>
-                            <p>Listed on LinkedIn as Brain Break | A Freelance Project. Static site delivered for a client who prefers to remain anonymous.</p>
-                            <div class="project-tech">
-                                <span class="skill-chip">Static Site</span>
-                                <span class="skill-chip">Freelance</span>
+                    <div class="deck-panel" role="tabpanel" id="panel-starship" aria-labelledby="tab-starship" hidden>
+                        <div class="starship-grid">
+                            <div class="blueprint">
+                                <svg class="starship-svg" viewBox="0 0 420 640" role="img" aria-labelledby="starship-title">
+                                    <title id="starship-title">Technical side profile of Super Heavy and Starship</title>
+                                    <g class="bp-grid" aria-hidden="true">
+                                        <path d="M40 40 H380 M40 120 H380 M40 200 H380 M40 280 H380 M40 360 H380 M40 440 H380 M40 520 H380 M40 600 H380"></path>
+                                        <path d="M70 20 V620 M140 20 V620 M210 20 V620 M280 20 V620 M350 20 V620"></path>
+                                    </g>
+                                    <g class="bp-part" data-part="ship" tabindex="0">
+                                        <path d="M210 36 C246 78 252 118 252 168 L252 292 L168 292 L168 168 C168 118 174 78 210 36 Z"></path>
+                                        <path class="bp-inner" d="M210 58 C236 92 240 124 240 168 L240 280 L180 280 L180 168 C180 124 184 92 210 58 Z"></path>
+                                    </g>
+                                    <g class="bp-part" data-part="fwd" tabindex="0">
+                                        <path d="M168 168 L118 196 L128 214 L168 196 Z"></path>
+                                        <path d="M252 168 L302 196 L292 214 L252 196 Z"></path>
+                                    </g>
+                                    <g class="bp-part" data-part="aft" tabindex="0">
+                                        <path d="M168 248 L112 286 L124 306 L168 278 Z"></path>
+                                        <path d="M252 248 L308 286 L296 306 L252 278 Z"></path>
+                                    </g>
+                                    <g class="bp-part" data-part="hotstage" tabindex="0">
+                                        <rect x="164" y="292" width="92" height="18"></rect>
+                                        <path class="bp-inner" d="M172 301 H248"></path>
+                                    </g>
+                                    <g class="bp-part" data-part="booster" tabindex="0">
+                                        <rect x="168" y="310" width="84" height="250"></rect>
+                                        <path class="bp-inner" d="M180 322 V548 M240 322 V548"></path>
+                                        <path d="M168 328 L132 348 L140 364 L168 350 Z"></path>
+                                        <path d="M252 328 L288 348 L280 364 L252 350 Z"></path>
+                                    </g>
+                                    <g class="bp-part" data-part="raptor" tabindex="0">
+                                        <ellipse cx="210" cy="572" rx="46" ry="14"></ellipse>
+                                        <circle cx="210" cy="572" r="7"></circle>
+                                        <circle cx="186" cy="572" r="5"></circle>
+                                        <circle cx="234" cy="572" r="5"></circle>
+                                        <circle cx="198" cy="560" r="4.5"></circle>
+                                        <circle cx="222" cy="560" r="4.5"></circle>
+                                        <circle cx="198" cy="584" r="4.5"></circle>
+                                        <circle cx="222" cy="584" r="4.5"></circle>
+                                    </g>
+                                </svg>
                             </div>
-                            <a href="https://trybrainbreak.com" target="_blank" rel="noopener noreferrer" class="btn-cta">Visit trybrainbreak.com →</a>
-                            <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
+                            <div class="starship-copy">
+                                <p class="telemetry-label">Super Heavy + Starship · side profile</p>
+                                <p class="starship-readout" id="starship-readout">Hover or focus a part. Ship, flaps, booster, Raptor ring, hot-stage ring.</p>
+                                <ul class="part-list">
+                                    <li><button type="button" data-part="ship">Ship</button></li>
+                                    <li><button type="button" data-part="fwd">Forward flaps</button></li>
+                                    <li><button type="button" data-part="aft">Aft flaps</button></li>
+                                    <li><button type="button" data-part="booster">Booster</button></li>
+                                    <li><button type="button" data-part="raptor">Raptor ring</button></li>
+                                    <li><button type="button" data-part="hotstage">Hot-stage ring</button></li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
-                </article>
 
-                <article class="flip-card project-card reveal-card" data-flip>
-                    <div class="flip-inner">
-                        <div class="flip-face flip-front">
-                            <span class="project-tag">Interactive</span>
-                            <h3>Password Strength Analyzer</h3>
-                            <p>A Java-based tool adapted for web use to evaluate password security.</p>
-                            <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                        </div>
-                        <div class="flip-face flip-back">
-                            <span class="project-tag">Interactive</span>
-                            <h3>Try a test password</h3>
-                            <p class="demo-warning"><strong>Note:</strong> This runs entirely in your browser — nothing is sent anywhere. Still, please use a <em>test</em> string, not a real password.</p>
-                            <label class="sr-only" for="password-input">Test password</label>
-                            <input type="password" id="password-input" placeholder="Enter a test password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" maxlength="128">
-                            <div id="strength-bar-container" aria-hidden="true">
-                                <div id="strength-bar"></div>
+                    <div class="deck-panel" role="tabpanel" id="panel-starlink" aria-labelledby="tab-starlink" hidden>
+                        <div class="starlink-grid">
+                            <canvas id="starlink-canvas" width="920" height="520" aria-label="Illustrative low Earth orbit geometry"></canvas>
+                            <div class="starlink-copy">
+                                <p class="telemetry-label">Illustrative LEO geometry</p>
+                                <p>Satellites glide along inclined planes. This drawing is a teaching sketch of orbital inclination, not a live Starlink catalog and not a latency meter.</p>
                             </div>
-                            <p id="strength-text" class="strength-text" role="status"></p>
-                            <div class="project-tech">
-                                <span class="skill-chip">Java</span>
-                                <span class="skill-chip">Browser demo</span>
-                            </div>
-                            <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
                         </div>
                     </div>
-                </article>
 
-                <article class="flip-card project-card reveal-card" data-flip>
-                    <div class="flip-inner">
-                        <div class="flip-face flip-front">
-                            <span class="project-tag">Live site</span>
-                            <h3>socials.colinlee.me</h3>
-                            <p>Social-links page with a local clock, inline music player, and project links.</p>
-                            <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                        </div>
-                        <div class="flip-face flip-back">
-                            <span class="project-tag">Live site</span>
-                            <h3>socials.colinlee.me highlights</h3>
-                            <p>A personal socials hub with a local clock, inline music player, and project links for Vexel and Subleaux.</p>
-                            <div class="project-tech">
-                                <span class="skill-chip">HTML</span>
-                                <span class="skill-chip">CSS</span>
-                                <span class="skill-chip">JavaScript</span>
-                            </div>
-                            <a href="https://socials.colinlee.me" target="_blank" rel="noopener noreferrer" class="btn-cta">Open socials →</a>
-                            <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <section id="skills">
-            <div class="content">
-                <h2>Skills</h2>
-                <div class="skills-categories">
-                    <div class="skill-category card">
-                        <h3 class="skill-category-title">Programming</h3>
-                        <div class="skill-chips">
-                            <span class="skill-chip">VBA</span>
-                            <span class="skill-chip">Java</span>
-                            <span class="skill-chip">Python</span>
-                        </div>
-                    </div>
-                    <div class="skill-category card">
-                        <h3 class="skill-category-title">Cybersecurity</h3>
-                        <div class="skill-chips">
-                            <span class="skill-chip">Risk Assessment</span>
-                            <span class="skill-chip">Network Security</span>
-                            <span class="skill-chip">Threat Mitigation</span>
-                        </div>
-                    </div>
-                    <div class="skill-category card">
-                        <h3 class="skill-category-title">Data &amp; Analytics</h3>
-                        <div class="skill-chips">
-                            <span class="skill-chip">SQL</span>
-                            <span class="skill-chip">Business Intelligence</span>
-                        </div>
-                    </div>
-                    <div class="skill-category card">
-                        <h3 class="skill-category-title">Tools</h3>
-                        <div class="skill-chips">
-                            <span class="skill-chip">MS Office Suite</span>
-                            <span class="skill-chip">Photoshop</span>
-                            <span class="skill-chip">Property Mgmt Software</span>
-                        </div>
-                    </div>
-                    <div class="skill-category card">
-                        <h3 class="skill-category-title">Soft Skills</h3>
-                        <div class="skill-chips">
-                            <span class="skill-chip">Team Collaboration</span>
-                            <span class="skill-chip">Problem Solving</span>
-                        </div>
-                    </div>
-                    <div class="skill-category card">
-                        <h3 class="skill-category-title">Design</h3>
-                        <div class="skill-chips">
-                            <span class="skill-chip">Photoshop</span>
-                            <span class="skill-chip">3D Modeling</span>
+                    <div class="deck-panel" role="tabpanel" id="panel-autonomy" aria-labelledby="tab-autonomy" hidden>
+                        <div class="autonomy-copy">
+                            <p class="telemetry-label">Autonomy notes</p>
+                            <p>Tesla FSD is the daily version of the same question Starship asks: can a machine read a messy world and still make the next safe move?</p>
+                            <p>In December 2026 I rode Tesla Cybercabs in Dallas — no steering wheel, no pedals, just the cabin and the route.</p>
+                            <p>Zipline’s delivery drones sit in the same notebook. Small aircraft, tight corridors, and a logistics problem that only works if the autonomy is boringly reliable.</p>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="experience">
-            <div class="content">
-                <h2>Experience</h2>
-                <article class="content-block card">
-                    <h3>Administrative Assistant, MAC-RE LLC</h3>
-                    <p><em>Metairie, Louisiana | Summer 2024</em></p>
-                    <p>MAC-RE LLC is a leading real estate management firm providing affordable housing solutions, property management, appraisals, and sales across Louisiana, Texas, and Mississippi. In this role, I handled computer filing and data entry for property records, organized digital documents using management software, performed basic IT support for office systems, and assisted in administrative tasks to streamline operations.</p>
-                </article>
-            </div>
-        </section>
-
-        <section id="certifications">
-            <div class="content">
-                <h2>Certifications</h2>
-
-                <h3 class="cert-kicker">Earned</h3>
-                <div class="cert-grid">
-                    <article class="flip-card cert-card reveal-card" data-flip>
-                        <div class="flip-inner">
-                            <div class="flip-face flip-front">
-                                <span class="cert-state">Earned</span>
-                                <h4>AWS Certified Cloud Practitioner</h4>
-                                <p>Amazon Web Services · CLF-C02</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                            </div>
-                            <div class="flip-face flip-back">
-                                <span class="cert-state">Earned</span>
-                                <h4>AWS CLF-C02</h4>
-                                <p>Earned Nov 25, 2026. Cloud concepts, security, architecture, and billing fundamentals.</p>
-                                <div class="project-tech">
-                                    <span class="skill-chip">Cloud</span>
-                                    <span class="skill-chip">AWS</span>
-                                </div>
-                                <a href="https://www.credly.com/badges/da5423d9-74b4-4bf0-814e-3b3500098199" target="_blank" rel="noopener noreferrer">Verify on Credly</a>
-                                <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
-                            </div>
-                        </div>
-                    </article>
-                    <article class="flip-card cert-card reveal-card" data-flip>
-                        <div class="flip-inner">
-                            <div class="flip-face flip-front">
-                                <span class="cert-state">Earned</span>
-                                <h4>Certified AI-Empowered SAFe Scrum Master</h4>
-                                <p>Scaled Agile</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                            </div>
-                            <div class="flip-face flip-back">
-                                <span class="cert-state">Earned</span>
-                                <h4>SAFe Scrum Master</h4>
-                                <p>Issued Nov 29, 2026. Facilitating Agile teams with AI-empowered Scrum practices.</p>
-                                <div class="project-tech">
-                                    <span class="skill-chip">Scrum</span>
-                                    <span class="skill-chip">SAFe</span>
-                                </div>
-                                <a href="https://www.credly.com/badges/8e380a6c-4367-497d-9293-e8f3838d88eb" target="_blank" rel="noopener noreferrer">Verify on Credly</a>
-                                <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
-                            </div>
-                        </div>
-                    </article>
-                    <article class="flip-card cert-card reveal-card" data-flip>
-                        <div class="flip-inner">
-                            <div class="flip-face flip-front">
-                                <span class="cert-state">Earned</span>
-                                <h4>CompTIA Network+</h4>
-                                <p>CompTIA</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                            </div>
-                            <div class="flip-face flip-back">
-                                <span class="cert-state">Earned</span>
-                                <h4>CompTIA Network+</h4>
-                                <p>Passed Dec 7, 2026. Networking concepts, infrastructure, operations, and troubleshooting.</p>
-                                <div class="project-tech">
-                                    <span class="skill-chip">Networking</span>
-                                    <span class="skill-chip">CompTIA</span>
-                                </div>
-                                <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
-                            </div>
-                        </div>
-                    </article>
-                    <article class="flip-card cert-card reveal-card" data-flip>
-                        <div class="flip-inner">
-                            <div class="flip-face flip-front">
-                                <span class="cert-state">Earned</span>
-                                <h4>Gemini for University Students</h4>
-                                <p>Google</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                            </div>
-                            <div class="flip-face flip-back">
-                                <span class="cert-state">Earned</span>
-                                <h4>Gemini for University Students</h4>
-                                <p>Google credential covering practical Gemini use for university coursework and research.</p>
-                                <div class="project-tech">
-                                    <span class="skill-chip">Google</span>
-                                    <span class="skill-chip">AI tools</span>
-                                </div>
-                                <a href="https://edu.google.accredible.com/134ab0dc-c5d7-4312-8ba9-29889ebc129a#acc.Pk16qjNr" target="_blank" rel="noopener noreferrer">Verify credential</a>
-                                <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-
-                <h3 class="cert-kicker">Training</h3>
-                <div class="cert-grid">
-                    <article class="flip-card cert-card reveal-card" data-flip>
-                        <div class="flip-inner">
-                            <div class="flip-face flip-front">
-                                <span class="cert-state cert-state-training">Training</span>
-                                <h4>AWS Cloud Quest: Cloud Practitioner</h4>
-                                <p>Amazon Web Services</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                            </div>
-                            <div class="flip-face flip-back">
-                                <span class="cert-state cert-state-training">Training</span>
-                                <h4>AWS Cloud Quest</h4>
-                                <p>Hands-on Cloud Practitioner training completed through AWS Cloud Quest.</p>
-                                <a href="https://www.credly.com/badges/6f6bb670-3bd4-4b48-9011-7e6a803862a3" target="_blank" rel="noopener noreferrer">Verify on Credly</a>
-                                <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-
-                <h3 class="cert-kicker">In progress</h3>
-                <div class="cert-grid">
-                    <article class="flip-card cert-card reveal-card" data-flip>
-                        <div class="flip-inner">
-                            <div class="flip-face flip-front">
-                                <span class="cert-state cert-state-progress">In progress</span>
-                                <h4>ISC2 CISSP</h4>
-                                <p>ISC2</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                            </div>
-                            <div class="flip-face flip-back">
-                                <span class="cert-state cert-state-progress">In progress</span>
-                                <h4>ISC2 CISSP</h4>
-                                <p>Preparation aligned with ISDS 4070 special topics; passing the exam grants credit hours.</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
-                            </div>
-                        </div>
-                    </article>
-                    <article class="flip-card cert-card reveal-card" data-flip>
-                        <div class="flip-inner">
-                            <div class="flip-face flip-front">
-                                <span class="cert-state cert-state-progress">In progress</span>
-                                <h4>ISACA CISA</h4>
-                                <p>ISACA</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Flip for details</button>
-                            </div>
-                            <div class="flip-face flip-back">
-                                <span class="cert-state cert-state-progress">In progress</span>
-                                <h4>ISACA CISA</h4>
-                                <p>Prepared through LSU ISDS 4096: Cyber Risk Management, focusing on auditing, control, and security of information systems.</p>
-                                <button type="button" class="flip-cue" aria-expanded="false">Show summary</button>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-
-                <p class="credly-note">
-                    <a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">View my Credly profile</a>
-                </p>
-            </div>
-        </section>
-
-        <section id="blog-updates">
-            <div class="content">
-                <h2>Blog/Updates</h2>
-                <article class="content-block card">
-                    <h3>Life Update</h3>
-                    <p>
-                        Working on a full-stack development website, which is now live in beta at
-                        <a href="https://vexel.wtf" target="_blank" rel="noopener noreferrer" class="inline-link">vexel.wtf</a>.
-                        Subleaux is live at
-                        <a href="https://subleaux.com" target="_blank" rel="noopener noreferrer" class="inline-link">subleaux.com</a>.
-                    </p>
-                </article>
-            </div>
-        </section>
-
-        <section id="publications">
-            <div class="content">
-                <h2>Publications</h2>
-                <div class="content-block card">
-                    <p>Developed and deployed a custom personal website using GitHub Pages as the hosting platform. Configured a custom domain (colinlee.me) for professional branding and accessibility. Implemented CAPTCHA challenges via Cloudflare to enhance security against automated threats, spam, and bots, ensuring robust protection for user interactions. This project demonstrates proficiency in web hosting, DNS configuration, and basic cybersecurity practices.</p>
-
-                    <hr class="section-divider">
-
-                    <div class="github-link">
-                        <p>All of my source code for all projects can be found at my GitHub.</p>
-                        <a href="https://github.com/colinlee05" class="github-button" target="_blank" rel="noopener noreferrer">
-                            <img src="github-logo.png" alt="" class="github-icon" width="24" height="24">
-                            <span>View on GitHub</span>
-                        </a>
-                    </div>
+        <section class="record" id="record" aria-labelledby="record-title">
+            <div class="section-head">
+                <div>
+                    <p class="kicker">Credentials &amp; record</p>
+                    <h2 id="record-title">A ledger, not a badge wall.</h2>
                 </div>
             </div>
-        </section>
 
-        <section id="resources">
-            <div class="content">
-                <h2>Resources</h2>
-                <ul class="skills-list">
-                    <li class="card clickable">
-                        <a href="https://www.cybrary.it/" target="_blank" rel="noopener noreferrer" class="clickable-card-link">
-                            <img src="cybrary-logo.png" alt="" class="resource-icon" width="36" height="36">
-                            <span class="resource-text">Cybrary - Free cybersecurity courses for Cyber Risk studies.</span>
-                        </a>
-                    </li>
-                    <li class="card clickable">
-                        <a href="https://docs.microsoft.com/en-us/office/vba/api/overview/" target="_blank" rel="noopener noreferrer" class="clickable-card-link">
-                            <img src="vba-logo.png" alt="" class="resource-icon" width="36" height="36">
-                            <span class="resource-text">VBA Docs - Excel automation reference.</span>
-                        </a>
-                    </li>
-                    <li class="card clickable">
-                        <a href="https://www.w3schools.com/java/" target="_blank" rel="noopener noreferrer" class="clickable-card-link">
-                            <img src="w3schools-logo.png" alt="" class="resource-icon" width="36" height="36">
-                            <span class="resource-text">W3Schools Java - Java learning resource.</span>
-                        </a>
-                    </li>
-                    <li class="card clickable">
-                        <a href="https://owasp.org/" target="_blank" rel="noopener noreferrer" class="clickable-card-link">
-                            <img src="owasp-logo.png" alt="" class="resource-icon" width="36" height="36">
-                            <span class="resource-text">OWASP - Open Web Application Security Project for cybersecurity best practices.</span>
-                        </a>
-                    </li>
-                    <li class="card clickable">
-                        <a href="https://www.coursera.org/professional-certificates/google-cybersecurity" target="_blank" rel="noopener noreferrer" class="clickable-card-link">
-                            <img src="google-logo.png" alt="" class="resource-icon" width="36" height="36">
-                            <span class="resource-text">Coursera/Google Cybersecurity Certificate - Affordable entry-level cert.</span>
-                        </a>
-                    </li>
-                    <li class="card clickable">
-                        <a href="https://www.lsu.edu/business/accounting/cia.php" target="_blank" rel="noopener noreferrer" class="clickable-card-link">
-                            <img src="lsu-cia-logo.png" alt="" class="resource-icon" width="36" height="36">
-                            <span class="resource-text">LSU Center for Internal Auditing &amp; Cybersecurity - University resources.</span>
-                        </a>
-                    </li>
-                </ul>
+            <div class="ledger">
+                <h3>Education</h3>
+                <div class="ledger-row">
+                    <p>B.S. Information Systems &amp; Analytics (Cyber Risk), CS Minor · 3.8 GPA · Alpha Kappa Psi</p>
+                    <p class="ledger-meta lsu-meta">LSU · Expected Spring 2027</p>
+                </div>
+
+                <h3>Earned certifications</h3>
+                <div class="ledger-row">
+                    <p><a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">CompTIA Network+</a></p>
+                    <p class="ledger-meta">CompTIA · Dec 7, 2026</p>
+                </div>
+                <div class="ledger-row">
+                    <p><a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">Certified AI-Empowered SAFe Scrum Master</a></p>
+                    <p class="ledger-meta">Scaled Agile · Nov 29, 2026</p>
+                </div>
+                <div class="ledger-row">
+                    <p><a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">AWS Certified Cloud Practitioner CLF-C02</a></p>
+                    <p class="ledger-meta">Amazon Web Services · Nov 25, 2026</p>
+                </div>
+                <div class="ledger-row">
+                    <p><a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">Gemini for University Students</a></p>
+                    <p class="ledger-meta">Google</p>
+                </div>
+
+                <h3>Training</h3>
+                <div class="ledger-row">
+                    <p><a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">AWS Cloud Quest: Cloud Practitioner</a></p>
+                    <p class="ledger-meta">Amazon Web Services</p>
+                </div>
+
+                <h3>In progress</h3>
+                <div class="ledger-row">
+                    <p>ISC2 CISSP</p>
+                    <p class="ledger-meta">ISC2</p>
+                </div>
+                <div class="ledger-row">
+                    <p>ISACA CISA</p>
+                    <p class="ledger-meta">ISACA</p>
+                </div>
+
+                <h3>Experience</h3>
+                <div class="ledger-row">
+                    <p>Administrative Assistant, MAC-RE LLC</p>
+                    <p class="ledger-meta">Metairie, LA · Summer 2024</p>
+                </div>
+                <p class="ledger-resume"><a href="resume.pdf" target="_blank" rel="noopener noreferrer">Résumé PDF ↗</a></p>
             </div>
         </section>
 
-        <section id="social">
-            <div class="content">
-                <h2>Social</h2>
-                <ul class="social-list skills-list">
-                    <li class="social-item card clickable">
-                        <a href="https://twitter.com/colinlee05" target="_blank" rel="noopener noreferrer" class="clickable-card-link">
-                            <img src="x-icon.png" alt="" class="social-icon" width="28" height="28">
-                            <span class="social-text">X: @colinlee05</span>
-                        </a>
-                    </li>
-                    <li class="social-item card clickable">
-                        <a href="https://instagram.com/colinlee.05" target="_blank" rel="noopener noreferrer" class="clickable-card-link">
-                            <img src="instagram-icon.png" alt="" class="social-icon" width="28" height="28">
-                            <span class="social-text">Instagram: @colinlee.05</span>
-                        </a>
-                    </li>
-                    <li class="social-item card clickable">
-                        <a href="https://www.linkedin.com/in/colinlee05" target="_blank" rel="noopener noreferrer" class="clickable-card-link">
-                            <span class="social-mark" aria-hidden="true">in</span>
-                            <span class="social-text">LinkedIn: colinlee05</span>
-                        </a>
-                    </li>
-                    <li class="social-item card clickable">
-                        <a href="https://github.com/colinlee05" target="_blank" rel="noopener noreferrer" class="clickable-card-link">
-                            <img src="github-logo.png" alt="" class="social-icon" width="28" height="28">
-                            <span class="social-text">GitHub: colinlee05</span>
-                        </a>
-                    </li>
-                    <li class="social-item card clickable">
-                        <a href="https://socials.colinlee.me" target="_blank" rel="noopener noreferrer" class="clickable-card-link">
-                            <span class="social-mark" aria-hidden="true">@</span>
-                            <span class="social-text">socials.colinlee.me</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </section>
+        <section class="contact" id="contact" aria-labelledby="contact-title">
+            <h2 id="contact-title">Say hello</h2>
+            <form action="https://contact-form-handler.colin-lee.workers.dev/" method="POST" autocomplete="on" novalidate>
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" maxlength="80">
 
-        <section id="contact">
-            <div class="content">
-                <h2>Contact Me</h2>
-                <p>I’d love to connect—whether about projects, cybersecurity, or LSU. Reach out anytime!</p>
+                <label for="email">Email</label>
+                <input type="email" id="email" name="_replyto" required placeholder="name@email.com" autocomplete="email" maxlength="120">
 
-                <form action="https://contact-form-handler.colin-lee.workers.dev/" method="POST" autocomplete="on" novalidate>
-                    <label for="name">Name:</label>
-                    <input type="text" id="name" name="name" placeholder="Your Name" autocomplete="name" maxlength="80">
+                <label for="subject">Subject</label>
+                <input type="text" id="subject" name="subject" placeholder="Cyber risk, a site, a flight" autocomplete="off" maxlength="150">
 
-                    <label for="email">Email:</label>
-                    <input type="email" id="email" name="_replyto" required placeholder="name@email.com" autocomplete="email" maxlength="120">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" rows="5" required placeholder="Write the note." maxlength="2500"></textarea>
 
-                    <label for="subject">Subject:</label>
-                    <input type="text" id="subject" name="subject" placeholder="ex. Cyber Risk Collaboration" autocomplete="off" maxlength="150">
+                <div class="honeypot" aria-hidden="true">
+                    <label for="website">Website (leave blank)</label>
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
 
-                    <label for="message">Message:</label>
-                    <textarea id="message" name="message" rows="5" required placeholder="Tell me more..." maxlength="2500"></textarea>
+                <div class="cf-turnstile" id="turnstile-box"></div>
 
-                    <div class="honeypot" aria-hidden="true">
-                        <label for="website">Website (leave blank)</label>
-                        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
-                    </div>
-
-                    <div class="cf-turnstile" id="turnstile-box"></div>
-
-                    <button type="submit">Send Message</button>
-                    <div id="form-status" class="form-message" role="status" aria-live="polite" hidden></div>
-                </form>
-            </div>
+                <button type="submit">Send</button>
+                <div id="form-status" class="form-message" role="status" aria-live="polite" hidden></div>
+            </form>
         </section>
     </main>
 
-    <footer>
-        <p>© 2025–2026 Colin Lee. All rights reserved.</p>
-        <ul class="footer-links">
-            <li><a href="#about">About</a></li>
-            <li><a href="#education">Education</a></li>
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#skills">Skills</a></li>
-            <li><a href="#experience">Experience</a></li>
-            <li><a href="#certifications">Certifications</a></li>
-            <li><a href="#blog-updates">Updates</a></li>
-            <li><a href="#publications">Publications</a></li>
-            <li><a href="#resources">Resources</a></li>
-            <li><a href="#social">Social</a></li>
-            <li><a href="#contact">Contact</a></li>
-        </ul>
-        <a href="resume.pdf" class="resume-link" target="_blank" rel="noopener noreferrer">View Resume (PDF)</a>
+    <footer class="colophon">
+        <p class="colophon-links">
+            <a href="https://socials.colinlee.me" target="_blank" rel="noopener noreferrer">Socials</a>
+            <a href="https://twitter.com/colinlee05" target="_blank" rel="noopener noreferrer">X @colinlee05</a>
+            <a href="https://instagram.com/colinlee.05" target="_blank" rel="noopener noreferrer">Instagram @colinlee.05</a>
+            <a href="https://www.linkedin.com/in/colinlee05" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://github.com/colinlee05" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </p>
+        <p class="mast-clock" id="clock-footer">
+            <span class="clock-label">CT</span>
+            <time id="clock-footer-time" datetime="">--:--:--</time>
+        </p>
+        <p class="colophon-copy">© 2025–2026 Colin Lee</p>
     </footer>
-
-    <button id="back-to-top" type="button" aria-label="Back to top">↑</button>
 
     <script src="script.js"></script>
 </body>

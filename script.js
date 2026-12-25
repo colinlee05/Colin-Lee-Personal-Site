@@ -1,156 +1,367 @@
 (function () {
-  const html = document.documentElement;
-  const body = document.body;
-  const hamburger = document.querySelector(".hamburger");
-  const navLinks = document.querySelector(".nav-links");
-  const darkModeToggle = document.getElementById("dark-mode-toggle");
-  const header = document.getElementById("header");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const FLIGHT_MAX_MS = 30 * 60 * 1000;
+  const MAP = { minLon: -125.0, maxLon: -66.5, minLat: 24.2, maxLat: 49.6, w: 920, h: 560 };
+  const PARTS = {
+    ship: "Ship — the upper stage. Stainless structure, payload bay, and the heat-shield belly that takes reentry.",
+    fwd: "Forward flaps — the small canards near the nose. They steer the ship through the belly-flop and the flip.",
+    aft: "Aft flaps — the larger rear surfaces. They hold attitude while the ship falls sideways through the atmosphere.",
+    booster: "Booster — Super Heavy. It lifts the stack, then flies itself home after hot staging.",
+    raptor: "Raptor ring — the engine cluster at the base of the booster. Sea-level Raptors in a tight circular pack.",
+    hotstage: "Hot-stage ring — the vented interstage. The ship lights while still attached, then pulls away through the ring."
+  };
 
-  function isDark() {
-    return html.classList.contains("dark-mode") || body.classList.contains("dark-mode");
+  function $(id) {
+    return document.getElementById(id);
   }
 
-  function applyTheme(theme) {
-    const dark = theme === "dark";
-    html.classList.toggle("dark-mode", dark);
-    body.classList.toggle("dark-mode", dark);
-    if (darkModeToggle) {
-      darkModeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  /* ---------- clocks ---------- */
+  function formatCT(date) {
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Chicago",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    }).format(date);
+  }
+
+  function tickClocks() {
+    const now = new Date();
+    const stamp = formatCT(now);
+    const iso = now.toISOString();
+    ["clock-header-time", "clock-footer-time"].forEach(function (id) {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = stamp;
+      el.dateTime = iso;
+    });
+  }
+
+  tickClocks();
+  window.setInterval(tickClocks, 1000);
+
+  /* ---------- filmstrip ---------- */
+  const track = $("film-track");
+  const prevBtn = $("film-prev");
+  const nextBtn = $("film-next");
+
+  function cardStep() {
+    const card = track && track.querySelector(".film-card");
+    if (!card) return 320;
+    const styles = window.getComputedStyle(track);
+    const gap = parseFloat(styles.columnGap || styles.gap) || 20;
+    return card.getBoundingClientRect().width + gap;
+  }
+
+  function scrollFilm(dir) {
+    if (!track) return;
+    track.scrollBy({ left: dir * cardStep(), behavior: reduceMotion ? "auto" : "smooth" });
+  }
+
+  if (prevBtn) prevBtn.addEventListener("click", function () { scrollFilm(-1); });
+  if (nextBtn) nextBtn.addEventListener("click", function () { scrollFilm(1); });
+
+  if (track) {
+    let dragging = false;
+    let startX = 0;
+    let startScroll = 0;
+    let moved = false;
+
+    track.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = event.clientX;
+      startScroll = track.scrollLeft;
+      track.classList.add("is-dragging");
+      track.setPointerCapture(event.pointerId);
+    });
+
+    track.addEventListener("pointermove", function (event) {
+      if (!dragging) return;
+      const dx = event.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      track.scrollLeft = startScroll - dx;
+    });
+
+    function endDrag(event) {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove("is-dragging");
+      try { track.releasePointerCapture(event.pointerId); } catch (err) { /* already released */ }
     }
-    try {
-      localStorage.setItem("theme", dark ? "dark" : "light");
-    } catch (err) { /* private mode */ }
-    if (typeof turnstileWidget !== "undefined" && window.turnstile && turnstileWidget != null && turnstileWidget !== "local") {
-      window.turnstile.remove(turnstileWidget);
-      turnstileWidget = null;
-      ensureTurnstile();
-    }
-  }
 
-  if (darkModeToggle) {
-    darkModeToggle.addEventListener("click", function () {
-      applyTheme(isDark() ? "light" : "dark");
+    track.addEventListener("pointerup", endDrag);
+    track.addEventListener("pointercancel", endDrag);
+
+    track.addEventListener("click", function (event) {
+      if (moved) {
+        event.preventDefault();
+        event.stopPropagation();
+        moved = false;
+      }
+    }, true);
+
+    track.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        scrollFilm(1);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        scrollFilm(-1);
+      }
     });
   }
 
-  function closeMenu() {
-    if (!hamburger || !navLinks) return;
-    hamburger.setAttribute("aria-expanded", "false");
-    hamburger.setAttribute("aria-label", "Open menu");
-    navLinks.classList.remove("active");
-    body.classList.remove("nav-open");
+  /* ---------- flight deck tabs ---------- */
+  const tabs = Array.prototype.slice.call(document.querySelectorAll(".deck-tab"));
+  const panels = Array.prototype.slice.call(document.querySelectorAll(".deck-panel"));
+
+  function activateTab(next) {
+    tabs.forEach(function (tab) {
+      const on = tab === next;
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (panel) {
+      const on = panel.id === next.getAttribute("aria-controls");
+      panel.classList.toggle("is-active", on);
+      panel.hidden = !on;
+    });
+    if (next.id === "tab-starlink") startStarlink();
+    else stopStarlink();
   }
 
-  if (hamburger && navLinks) {
-    hamburger.addEventListener("click", function () {
-      const expanded = hamburger.getAttribute("aria-expanded") === "true";
-      hamburger.setAttribute("aria-expanded", expanded ? "false" : "true");
-      hamburger.setAttribute("aria-label", expanded ? "Open menu" : "Close menu");
-      navLinks.classList.toggle("active", !expanded);
-      body.classList.toggle("nav-open", !expanded);
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { activateTab(tab); });
+    tab.addEventListener("keydown", function (event) {
+      let target = null;
+      if (event.key === "ArrowRight") target = tabs[(index + 1) % tabs.length];
+      if (event.key === "ArrowLeft") target = tabs[(index - 1 + tabs.length) % tabs.length];
+      if (event.key === "Home") target = tabs[0];
+      if (event.key === "End") target = tabs[tabs.length - 1];
+      if (!target) return;
+      event.preventDefault();
+      activateTab(target);
+      target.focus();
     });
-
-    navLinks.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", closeMenu);
-    });
-  }
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") closeMenu();
   });
 
-  const funFactBtn = document.getElementById("fun-fact-btn");
-  const funFact = document.getElementById("fun-fact");
-  if (funFactBtn && funFact) {
-    funFactBtn.addEventListener("click", function () {
-      funFact.classList.toggle("hidden");
-    });
+  /* ---------- live flight ---------- */
+  function project(lat, lon) {
+    const x = ((lon - MAP.minLon) / (MAP.maxLon - MAP.minLon)) * MAP.w;
+    const y = ((MAP.maxLat - lat) / (MAP.maxLat - MAP.minLat)) * MAP.h;
+    return { x: x, y: y };
   }
 
-  const passwordInput = document.getElementById("password-input");
-  const strengthBar = document.getElementById("strength-bar");
-  const strengthText = document.getElementById("strength-text");
+  function formatAge(ts) {
+    const age = Date.now() - Number(ts);
+    if (!isFinite(age) || age < 0) return "just now";
+    if (age < 60 * 1000) return Math.max(1, Math.round(age / 1000)) + "s ago";
+    if (age < 60 * 60 * 1000) return Math.round(age / 60000) + " min ago";
+    return Math.round(age / 3600000) + " hr ago";
+  }
 
-  function assessPasswordStrength(password) {
-    let strength = 0;
-    const passLength = password.length;
-    if (passLength < 8) strength = 0;
-    else if (passLength < 12) strength = 1;
-    else strength = 2;
-
-    if (strength > 0) {
-      if (password.match(/[a-z]/)) strength++;
-      if (password.match(/[A-Z]/)) strength++;
-      if (password.match(/[0-9]/)) strength++;
-      if (password.match(/[^a-zA-Z0-9]/)) strength++;
-    }
-
-    switch (strength) {
-      case 0:
-      case 1:
-        return { level: "Weak", color: "#c0392b", width: 25 };
-      case 2:
-      case 3:
-        return { level: "Medium", color: "#d68910", width: 66 };
-      case 4:
-      case 5:
-      case 6:
-        return { level: "Strong", color: "#1e8449", width: 100 };
-      default:
-        return { level: "Weak", color: "#c0392b", width: 0 };
+  function setFlightOffline(reason) {
+    const craft = $("map-craft");
+    if (craft) craft.hidden = true;
+    if ($("flight-callsign")) $("flight-callsign").textContent = "No matching flight right now";
+    if ($("flight-alt")) $("flight-alt").textContent = "—";
+    if ($("flight-pos")) $("flight-pos").textContent = "—";
+    if ($("flight-age")) $("flight-age").textContent = "—";
+    if ($("flight-note")) {
+      $("flight-note").textContent = reason || "Watching Starlink-committed airlines at or above 25,000 ft within 250 nm of Houston, Chicago, or Seattle.";
     }
   }
 
-  if (passwordInput && strengthBar && strengthText) {
-    passwordInput.addEventListener("input", function () {
-      const password = passwordInput.value;
-      if (password.length === 0) {
-        strengthBar.style.width = "0%";
-        strengthText.textContent = "";
-        return;
-      }
-      const result = assessPasswordStrength(password);
-      strengthBar.style.width = result.width + "%";
-      strengthBar.style.backgroundColor = result.color;
-      strengthText.textContent = "Strength: " + result.level;
-      strengthText.style.color = result.color;
-    });
+  function showFlight(data) {
+    const lat = Number(data.lat);
+    const lon = Number(data.lon);
+    const alt = Number(data.alt_ft);
+    const ts = Number(data.ts);
+    if (!data.callsign || !isFinite(lat) || !isFinite(lon) || !isFinite(alt)) {
+      setFlightOffline();
+      return;
+    }
+    const craft = $("map-craft");
+    if (craft) {
+      const pt = project(lat, lon);
+      craft.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")");
+      craft.hidden = false;
+    }
+    $("flight-callsign").textContent = String(data.callsign);
+    $("flight-alt").textContent = Math.round(alt).toLocaleString("en-US") + " ft";
+    $("flight-pos").textContent = lat.toFixed(2) + "°, " + lon.toFixed(2) + "°";
+    $("flight-age").textContent = isFinite(ts) ? formatAge(ts) : "—";
+    const stale = isFinite(ts) && Date.now() - ts > FLIGHT_MAX_MS;
+    $("flight-note").textContent = stale
+      ? "Last matching observation is older than 30 minutes. Age is shown from the recorded timestamp."
+      : "Live ADS-B · Starlink-equipped airliner. Position is the latest matching cruise flight, not a claim about one airframe’s antenna.";
   }
 
-  const backToTop = document.getElementById("back-to-top");
-  if (backToTop) {
-    window.addEventListener("scroll", function () {
-      backToTop.classList.toggle("visible", window.scrollY > 300);
-    }, { passive: true });
-
-    backToTop.addEventListener("click", function () {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+  function readFlightPayload(data) {
+    if (!data || !data.callsign) {
+      setFlightOffline();
+      return;
+    }
+    showFlight(data);
   }
 
-  let lastScrollTop = 0;
-  if (header) {
-    window.addEventListener("scroll", function () {
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-      if (window.innerWidth <= 980) {
-        if (scrollTop > lastScrollTop && scrollTop > 120 && !body.classList.contains("nav-open")) {
-          header.classList.add("hidden");
-        } else {
-          header.classList.remove("hidden");
+  function fetchJson(url) {
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(function () { ctrl.abort(); }, 4500);
+    return fetch(url, { signal: ctrl.signal, cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("offline");
+        return res.json();
+      })
+      .finally(function () { window.clearTimeout(timer); });
+  }
+
+  function flightHost() {
+    return location.hostname === "colinlee.me" || location.hostname === "www.colinlee.me";
+  }
+
+  function loadFlight() {
+    const primary = flightHost()
+      ? "/api/flight"
+      : "https://raw.githubusercontent.com/colinlee05/Colin-Lee-Personal-Site/flight-data/flight.json";
+    fetchJson(primary)
+      .then(readFlightPayload)
+      .catch(function () {
+        if (!flightHost()) {
+          setFlightOffline();
+          return;
         }
-      } else {
-        header.classList.remove("hidden");
-      }
-      lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
-    }, { passive: true });
+        return fetchJson("https://raw.githubusercontent.com/colinlee05/Colin-Lee-Personal-Site/flight-data/flight.json")
+          .then(readFlightPayload)
+          .catch(function () { setFlightOffline(); });
+      });
   }
 
+  setFlightOffline();
+  loadFlight();
+  window.setInterval(loadFlight, 120000);
+
+  /* ---------- starship callouts ---------- */
+  const readout = $("starship-readout");
+
+  function setPart(part) {
+    document.querySelectorAll(".bp-part").forEach(function (node) {
+      node.classList.toggle("is-hot", node.getAttribute("data-part") === part);
+    });
+    if (readout && PARTS[part]) readout.textContent = PARTS[part];
+  }
+
+  document.querySelectorAll("[data-part]").forEach(function (node) {
+    node.addEventListener("mouseenter", function () { setPart(node.getAttribute("data-part")); });
+    node.addEventListener("focus", function () { setPart(node.getAttribute("data-part")); });
+    node.addEventListener("click", function () { setPart(node.getAttribute("data-part")); });
+  });
+
+  /* ---------- starlink canvas ---------- */
+  const canvas = $("starlink-canvas");
+  let starlinkRaf = 0;
+  let starlinkRunning = false;
+
+  function drawStarlink(time) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#f5f3ee";
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.54;
+    const earthR = Math.min(w, h) * 0.22;
+
+    ctx.strokeStyle = "#d9d5cc";
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, earthR + i * 28, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#efece4";
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#d9d5cc";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, earthR, earthR * 0.38, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - earthR);
+    ctx.lineTo(cx, cy + earthR);
+    ctx.stroke();
+
+    const planes = [
+      { tilt: -0.55, rx: earthR + 46, ry: earthR * 0.42, speed: 0.00022, count: 7, phase: 0.2 },
+      { tilt: 0.18, rx: earthR + 78, ry: earthR * 0.5, speed: 0.00017, count: 8, phase: 1.1 },
+      { tilt: 0.72, rx: earthR + 108, ry: earthR * 0.46, speed: 0.00014, count: 6, phase: 2.0 }
+    ];
+
+    planes.forEach(function (plane) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(plane.tilt);
+      ctx.strokeStyle = "#5c5a55";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, plane.rx, plane.ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let i = 0; i < plane.count; i++) {
+        const a = plane.phase + (time * plane.speed) + (i / plane.count) * Math.PI * 2;
+        const x = Math.cos(a) * plane.rx;
+        const y = Math.sin(a) * plane.ry;
+        ctx.fillStyle = i === 0 ? "#e4432b" : "#111111";
+        ctx.beginPath();
+        ctx.arc(x, y, i === 0 ? 3.4 : 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    ctx.fillStyle = "#5c5a55";
+    ctx.font = "12px 'IBM Plex Mono', monospace";
+    ctx.fillText("ILLUSTRATIVE LEO GEOMETRY", 24, 32);
+  }
+
+  function starlinkLoop(now) {
+    if (!starlinkRunning) return;
+    drawStarlink(now);
+    starlinkRaf = window.requestAnimationFrame(starlinkLoop);
+  }
+
+  function startStarlink() {
+    if (!canvas) return;
+    drawStarlink(0);
+    if (reduceMotion || starlinkRunning) return;
+    starlinkRunning = true;
+    starlinkRaf = window.requestAnimationFrame(starlinkLoop);
+  }
+
+  function stopStarlink() {
+    starlinkRunning = false;
+    if (starlinkRaf) window.cancelAnimationFrame(starlinkRaf);
+    starlinkRaf = 0;
+  }
+
+  /* ---------- contact form ---------- */
   const contactForm = document.querySelector("#contact form");
-  const formStatus = document.getElementById("form-status");
+  const formStatus = $("form-status");
   let turnstileWidget = null;
   let formStatusTimer = 0;
-
-  applyTheme(isDark() ? "dark" : "light");
 
   function showFormMessage(text, type) {
     if (!formStatus) return;
@@ -170,7 +381,7 @@
 
   function ensureTurnstile() {
     if (turnstileWidget != null) return;
-    const box = document.getElementById("turnstile-box");
+    const box = $("turnstile-box");
     if (!box) return;
     if (localTurnstileHost()) {
       box.replaceChildren();
@@ -185,7 +396,7 @@
     turnstileWidget = window.turnstile.render(box, {
       sitekey: "0x4AAAAAAB1PvBKaMsHMUxVJ",
       action: "managed",
-      theme: isDark() ? "dark" : "light",
+      theme: "light"
     });
   }
 
@@ -206,27 +417,27 @@
       try {
         const response = await fetch(contactForm.action, {
           method: "POST",
-          body: formData,
+          body: formData
         });
 
         if (response.ok) {
           try {
             const data = await response.json();
             if (data.success) {
-              showFormMessage("Message successfully sent! 👍", "success");
+              showFormMessage("Message sent.", "success");
               contactForm.reset();
             } else {
-              showFormMessage("Message not delivered. Please try again. ⚠️", "error");
+              showFormMessage("Message not delivered. Please try again.", "error");
             }
           } catch (jsonError) {
-            showFormMessage("Message successfully sent! 👍", "success");
+            showFormMessage("Message sent.", "success");
             contactForm.reset();
           }
         } else {
-          showFormMessage("Message not delivered. Please try again. ⚠️", "error");
+          showFormMessage("Message not delivered. Please try again.", "error");
         }
       } catch (error) {
-        showFormMessage("Message not delivered. Please try again. ⚠️", "error");
+        showFormMessage("Message not delivered. Please try again.", "error");
       } finally {
         submitButton.disabled = false;
         if (window.turnstile && turnstileWidget !== "local") {
@@ -245,161 +456,4 @@
       ensureTurnstile();
     }
   }, 250);
-
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const progressBar = document.getElementById("scroll-progress-bar");
-
-  function updateProgress() {
-    if (!progressBar) return;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-    progressBar.style.width = (ratio * 100).toFixed(2) + "%";
-  }
-
-  window.addEventListener("scroll", updateProgress, { passive: true });
-  window.addEventListener("resize", updateProgress);
-  updateProgress();
-
-  if (!reduceMotion) {
-    const scrollObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          scrollObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-
-    document.querySelectorAll("main > section").forEach(function (section) {
-      section.classList.add("fade-in-section");
-      if (section.id === "about") section.classList.add("is-visible");
-      scrollObserver.observe(section);
-    });
-
-    document.querySelectorAll(".reveal-card").forEach(function (card, index) {
-      card.style.transitionDelay = ((index % 4) * 0.08) + "s";
-      scrollObserver.observe(card);
-    });
-  } else {
-    document.querySelectorAll(".reveal-card, main > section").forEach(function (el) {
-      el.classList.add("is-visible");
-    });
-  }
-
-  function setFlipped(card, flipped) {
-    card.classList.toggle("is-flipped", flipped);
-    card.querySelectorAll(".flip-cue").forEach(function (btn) {
-      btn.setAttribute("aria-expanded", flipped ? "true" : "false");
-    });
-  }
-
-  document.querySelectorAll("[data-flip]").forEach(function (card) {
-    card.addEventListener("click", function (event) {
-      if (event.target.closest("a, input, textarea, label, button.btn-cta")) return;
-      const cue = event.target.closest(".flip-cue");
-      if (cue || event.target === card || event.target.closest(".flip-face")) {
-        if (event.target.closest("a, input, textarea")) return;
-        setFlipped(card, !card.classList.contains("is-flipped"));
-      }
-    });
-
-    card.addEventListener("keydown", function (event) {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      if (event.target.closest("a, input, textarea, .flip-cue")) return;
-      if (event.target === card) {
-        event.preventDefault();
-        setFlipped(card, !card.classList.contains("is-flipped"));
-      }
-    });
-  });
-
-  const canTilt = window.matchMedia("(hover: hover) and (pointer: fine)").matches && !reduceMotion;
-  if (canTilt) {
-    document.querySelectorAll("[data-flip]").forEach(function (card) {
-      card.addEventListener("pointermove", function (event) {
-        if (card.classList.contains("is-flipped")) return;
-        const rect = card.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
-        const tiltY = ((x - 0.5) * 10).toFixed(2);
-        const tiltX = ((0.5 - y) * 8).toFixed(2);
-        card.style.setProperty("--tilt-x", tiltX + "deg");
-        card.style.setProperty("--tilt-y", tiltY + "deg");
-        card.style.setProperty("--sheen-x", (x * 100).toFixed(1) + "%");
-        card.style.setProperty("--sheen-y", (y * 100).toFixed(1) + "%");
-        card.classList.add("is-tilting");
-      });
-      card.addEventListener("pointerleave", function () {
-        card.classList.remove("is-tilting");
-        card.style.removeProperty("--tilt-x");
-        card.style.removeProperty("--tilt-y");
-      });
-    });
-  }
-
-  function flightHost() {
-    return location.hostname === "colinlee.me" || location.hostname === "www.colinlee.me";
-  }
-
-  function formatCoord(lat, lon) {
-    if (typeof lat !== "number" || typeof lon !== "number") return "";
-    const ns = lat >= 0 ? "N" : "S";
-    const ew = lon >= 0 ? "E" : "W";
-    return Math.abs(lat).toFixed(2) + ns + " " + Math.abs(lon).toFixed(2) + ew;
-  }
-
-  function setAviationFallback() {
-    const card = document.getElementById("aviation-card");
-    const titleEl = document.getElementById("flight-title");
-    const detailEl = document.getElementById("flight-detail");
-    const backEl = document.getElementById("flight-back-detail");
-    if (card) card.classList.remove("is-live");
-    if (titleEl) titleEl.textContent = "Baton Rouge airspace";
-    if (detailEl) detailEl.textContent = "KBTR · 30.45N 91.15W · standing by";
-    if (backEl) {
-      backEl.textContent = flightHost()
-        ? "No live matching aircraft right now. Showing Baton Rouge airspace until /api/flight reports a callsign and altitude."
-        : "Local preview shows Baton Rouge airspace. On colinlee.me this card reads live /api/flight callsign and altitude when a matching aircraft is overhead.";
-    }
-  }
-
-  function showLiveFlight(data) {
-    const card = document.getElementById("aviation-card");
-    const titleEl = document.getElementById("flight-title");
-    const detailEl = document.getElementById("flight-detail");
-    const backEl = document.getElementById("flight-back-detail");
-    const alt = Number(data.alt_ft);
-    const coords = formatCoord(Number(data.lat), Number(data.lon));
-    if (card) card.classList.add("is-live");
-    if (titleEl) titleEl.textContent = String(data.callsign) + " · " + alt.toLocaleString("en-US") + " ft";
-    if (detailEl) detailEl.textContent = coords ? "Live · near " + coords : "Live overhead telemetry";
-    if (backEl) {
-      backEl.textContent = String(data.callsign) + " is overhead at " + alt.toLocaleString("en-US") + " ft" + (coords ? " near " + coords : "") + ".";
-    }
-  }
-
-  setAviationFallback();
-
-  if (flightHost()) {
-    const ctrl = new AbortController();
-    const timer = window.setTimeout(function () { ctrl.abort(); }, 3500);
-    fetch("/api/flight", { signal: ctrl.signal })
-      .then(function (res) {
-        if (!res.ok) throw new Error("offline");
-        return res.json();
-      })
-      .then(function (data) {
-        if (!data || !data.callsign || data.alt_ft == null) {
-          setAviationFallback();
-          return;
-        }
-        showLiveFlight(data);
-      })
-      .catch(function () {
-        setAviationFallback();
-      })
-      .then(function () {
-        window.clearTimeout(timer);
-      });
-  }
 })();
