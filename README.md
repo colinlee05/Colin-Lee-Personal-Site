@@ -1,9 +1,5 @@
 # https://colinlee.me
 
-This repo contains all source code for Colin Lee's website.
+Static personal site for Colin Lee. GitHub Pages serves the repository root.
 
-You can find the site live at:
-colinlee.me
-
-Thank you!
-Geaux Tigers!
+`CNAME`, `resume.pdf`, `worker/`, and the contact form Worker are unchanged. Live flight telemetry reads `GET /api/flight`.
