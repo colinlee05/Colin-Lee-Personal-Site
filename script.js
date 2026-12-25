@@ -229,6 +229,36 @@
     }
   }, 250);
 
+  document.querySelectorAll("[data-deck-stage]").forEach(function (stage) {
+    const card = stage.closest(".deck-card");
+    if (!card) return;
+    const views = Array.prototype.slice.call(stage.querySelectorAll(".deck-view"));
+    const buttons = Array.prototype.slice.call(card.querySelectorAll(".deck-view-btn"));
+    if (!views.length || !buttons.length) return;
+
+    function showView(index) {
+      views.forEach(function (view, i) {
+        const on = i === index;
+        view.classList.toggle("is-active", on);
+        view.setAttribute("aria-hidden", on ? "false" : "true");
+      });
+      stage.classList.toggle("is-portrait", views[index] && views[index].getAttribute("data-fit") === "contain");
+      buttons.forEach(function (button, i) {
+        const on = i === index;
+        button.classList.toggle("is-active", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        showView(Number(button.getAttribute("data-view")));
+      });
+    });
+
+    showView(0);
+  });
+
   if (reduceMotion) {
     document.documentElement.classList.add("reduce-motion");
   }
