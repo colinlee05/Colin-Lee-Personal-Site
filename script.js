@@ -58,19 +58,19 @@
       note: "Lease-takeover matching for LSU and Southern University students"
     },
     {
+      url: "alumshift.vexel.wtf",
+      href: "https://alumshift.vexel.wtf",
+      note: "Graduation checklist showing when school email, files, and discounts expire—scanning inbox exports locally on-device."
+    },
+    {
       url: "socials.colinlee.me",
       href: "https://socials.colinlee.me",
       note: "Socials hub with a local clock and project links"
     },
     {
-      url: "jellyfin.colinlee.me",
-      href: "https://jellyfin.colinlee.me",
-      note: "Self-hosted on LEE-PC via Cloudflare Tunnel"
-    },
-    {
       url: "trybrainbreak.com",
       href: "https://trybrainbreak.com",
-      note: "Client site · trybrainbreak.com"
+      note: "Creative-therapy mental wellness guide across film, music, art, and writing, built with Andrew Davis."
     }
   ];
 
@@ -129,109 +129,6 @@
   });
 
   showProject(0);
-
-  const strip = document.querySelector(".flight-strip");
-  const callsignEl = document.getElementById("flight-callsign");
-  const altEl = document.getElementById("flight-alt");
-  const posEl = document.getElementById("flight-pos");
-  const obsEl = document.getElementById("flight-obs");
-  const ageEl = document.getElementById("flight-age");
-  const plot = document.getElementById("flight-plot");
-  const dot = document.getElementById("flight-dot");
-  const ring = document.getElementById("flight-ring");
-
-  const MAP = { minLon: -125, maxLon: -66.5, minLat: 24.2, maxLat: 49.6, w: 720, h: 400 };
-
-  function projectPoint(lat, lon) {
-    const x = ((lon - MAP.minLon) / (MAP.maxLon - MAP.minLon)) * MAP.w;
-    const y = ((MAP.maxLat - lat) / (MAP.maxLat - MAP.minLat)) * MAP.h;
-    return { x: x, y: y };
-  }
-
-  function formatCoord(lat, lon) {
-    const ns = lat >= 0 ? "N" : "S";
-    const ew = lon >= 0 ? "E" : "W";
-    return Math.abs(lat).toFixed(2) + "°" + ns + "  " + Math.abs(lon).toFixed(2) + "°" + ew;
-  }
-
-  function ageLabel(ts) {
-    const age = Date.now() - ts;
-    if (!isFinite(age) || age < 0) return "updated just now";
-    const mins = Math.floor(age / 60000);
-    if (mins < 1) return "updated just now";
-    if (mins === 1) return "updated 1m ago";
-    return "updated " + mins + "m ago";
-  }
-
-  function setFlightFallback() {
-    if (strip) strip.classList.remove("is-live");
-    if (callsignEl) callsignEl.textContent = "—";
-    if (altEl) altEl.textContent = "—";
-    if (posEl) posEl.textContent = "—";
-    if (obsEl) obsEl.textContent = "No matching flight right now";
-    if (ageEl) ageEl.textContent = "Offline";
-    if (plot) plot.setAttribute("hidden", "");
-  }
-
-  function setFlightLive(data) {
-    const lat = Number(data.lat);
-    const lon = Number(data.lon);
-    const alt = Number(data.alt_ft);
-    const ts = Number(data.ts);
-    if (strip) strip.classList.add("is-live");
-    if (callsignEl) callsignEl.textContent = String(data.callsign);
-    if (altEl) altEl.textContent = isFinite(alt) ? alt.toLocaleString("en-US") + " ft" : "—";
-    if (posEl) posEl.textContent = isFinite(lat) && isFinite(lon) ? formatCoord(lat, lon) : "—";
-    if (obsEl) {
-      obsEl.textContent = isFinite(ts) ? ageLabel(ts) : "Live";
-      if (isFinite(ts)) obsEl.setAttribute("data-ts", String(ts));
-    }
-    if (ageEl) ageEl.textContent = isFinite(ts) ? ageLabel(ts) : "Live";
-    if (plot && dot && ring && isFinite(lat) && isFinite(lon)) {
-      const pt = projectPoint(lat, lon);
-      dot.setAttribute("cx", pt.x.toFixed(1));
-      dot.setAttribute("cy", pt.y.toFixed(1));
-      ring.setAttribute("cx", pt.x.toFixed(1));
-      ring.setAttribute("cy", pt.y.toFixed(1));
-      plot.removeAttribute("hidden");
-    }
-  }
-
-  function loadFlight() {
-    const ctrl = new AbortController();
-    const timer = window.setTimeout(function () { ctrl.abort(); }, 4000);
-    fetch("/api/flight", { signal: ctrl.signal, headers: { accept: "application/json" } })
-      .then(function (res) {
-        if (!res.ok) throw new Error("offline");
-        return res.json();
-      })
-      .then(function (data) {
-        if (!data || !data.callsign || data.alt_ft == null) {
-          setFlightFallback();
-          return;
-        }
-        setFlightLive(data);
-      })
-      .catch(function () {
-        setFlightFallback();
-      })
-      .then(function () {
-        window.clearTimeout(timer);
-      });
-  }
-
-  setFlightFallback();
-  loadFlight();
-  window.setInterval(loadFlight, 60000);
-  window.setInterval(function () {
-    if (!strip || !strip.classList.contains("is-live") || !obsEl) return;
-    const current = obsEl.getAttribute("data-ts");
-    if (current) {
-      const label = ageLabel(Number(current));
-      obsEl.textContent = label;
-      if (ageEl) ageEl.textContent = label;
-    }
-  }, 30000);
 
   const contactForm = document.querySelector("#contact form");
   const formStatus = document.getElementById("form-status");

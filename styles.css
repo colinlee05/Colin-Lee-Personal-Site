@@ -116,12 +116,10 @@ button, input, textarea {
 .idx,
 .rule-label,
 .doc-id,
-.plate-kicker,
 .deck-kicker,
 .browser-url,
-.flight-age,
 .portrait-plate figcaption,
-.map-plate figcaption,
+.deck-photo figcaption,
 .record-table th,
 .contact-aside .deck-kicker,
 label {
@@ -182,7 +180,6 @@ main {
 }
 
 .section,
-.flight-strip,
 .colophon {
     padding: 48px 36px;
     border-bottom: 1px solid var(--line);
@@ -210,11 +207,15 @@ main {
 
 .idx, .rule-label { margin: 0; color: var(--muted); }
 
-.intro-grid {
+.intro-copy { min-width: 0; }
+
+.intro-meta {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.7fr);
-    gap: 36px;
+    grid-template-columns: minmax(0, 36rem) 208px;
+    gap: 28px;
     align-items: start;
+    justify-content: start;
+    margin: 0 0 24px;
 }
 
 .doc-id {
@@ -239,7 +240,7 @@ main {
 .dossier-block {
     display: grid;
     gap: 0;
-    margin: 0 0 24px;
+    margin: 0;
     border-top: 1px solid var(--line);
 }
 
@@ -303,9 +304,24 @@ main {
 .portrait-plate {
     position: relative;
     margin: 0;
-    padding: 14px 14px 12px;
+    width: 208px;
+    padding: 8px 8px 8px;
     background: var(--surface);
     border: 1px solid var(--line);
+}
+
+.portrait-frame {
+    position: relative;
+    overflow: hidden;
+}
+
+.portrait-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 58% 28%, transparent 46%, rgba(11, 12, 14, 0.42) 100%);
+    box-shadow: inset 0 0 22px rgba(11, 12, 14, 0.28);
 }
 
 .portrait-plate img {
@@ -314,13 +330,18 @@ main {
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: 62% 10%;
-    filter: grayscale(0.18) contrast(1.04);
+    filter: grayscale(0.16) contrast(0.97) saturate(0.92) brightness(0.96);
 }
 
 .portrait-plate figcaption,
-.map-plate figcaption {
-    margin: 10px 0 0;
+.deck-photo figcaption {
+    margin: 8px 0 0;
     color: var(--muted);
+}
+
+.portrait-plate figcaption {
+    letter-spacing: 0.08em;
+    line-height: 1.35;
 }
 
 .cross {
@@ -343,79 +364,6 @@ main {
 .c-tr { top: -6px; right: -6px; }
 .c-bl { bottom: -6px; left: -6px; }
 .c-br { bottom: -6px; right: -6px; }
-
-.flight-strip { background: var(--surface); }
-
-.flight-strip-head {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 18px;
-}
-
-.flight-strip-head .idx { color: var(--text); }
-
-.flight-age { margin: 0; color: var(--muted); }
-
-.flight-strip.is-live .flight-age::before {
-    content: "";
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 8px;
-    background: var(--amber);
-    vertical-align: 1px;
-}
-
-.flight-strip-body {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(280px, 1.1fr);
-    gap: 28px;
-    align-items: stretch;
-}
-
-.flight-readout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin: 0;
-    border-top: 1px solid var(--line);
-}
-
-.flight-readout div {
-    padding: 14px 12px 14px 0;
-    border-bottom: 1px solid var(--line);
-}
-
-.flight-readout dt {
-    margin: 0 0 6px;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-}
-
-.flight-readout dd {
-    margin: 0;
-    font-family: var(--mono);
-    font-size: 1.15rem;
-    letter-spacing: 0.04em;
-}
-
-.map-plate { margin: 0; }
-
-.map-plate svg {
-    width: 100%;
-    height: auto;
-    background: var(--bg);
-}
-
-.map-plate text {
-    fill: #8B8E94;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-}
 
 .stage-layout {
     display: grid;
@@ -521,20 +469,14 @@ main {
 
 .plate {
     position: absolute;
-    inset: 18px;
-    padding: 28px 28px 24px;
-    border: 1px solid var(--line);
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 220ms var(--ease), transform 220ms var(--ease);
-    pointer-events: none;
-}
-
-.plate.shot {
     inset: 0;
     padding: 0;
     border: 0;
     overflow: hidden;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+    pointer-events: none;
 }
 
 .plate.shot img {
@@ -552,30 +494,6 @@ main {
 }
 
 .plate[hidden] { display: block; }
-
-.plate-kicker { margin: 0 0 18px; color: var(--muted); }
-
-.plate h3 {
-    margin: 0 0 10px;
-    font-family: var(--serif);
-    font-size: clamp(2.6rem, 6vw, 4.6rem);
-    font-weight: 400;
-    line-height: 0.9;
-}
-
-.plate-url {
-    margin: 0 0 22px;
-    font-family: var(--mono);
-    font-size: 13px;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-}
-
-.plate-copy {
-    max-width: 34rem;
-    margin: 0;
-    color: var(--text);
-}
 
 .browser-foot p {
     margin: 0;
@@ -596,14 +514,43 @@ main {
 
 .deck-row:last-child { border-bottom: 1px solid var(--line); }
 
-.deck-draw {
+.deck-photo {
+    position: relative;
     min-width: 0;
-    padding: 12px 8px;
-    border: 1px solid var(--line);
+    margin: 0;
+    padding: 10px 10px 10px;
+    border: 1px solid #26292E;
     background: var(--surface);
 }
 
-.deck-draw svg { width: 100%; height: auto; display: block; }
+.deck-photo img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    filter: contrast(1.03) saturate(1.04);
+}
+
+.deck-photo img[src*="starship"] {
+    object-position: center 38%;
+}
+
+.deck-photo figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+}
+
+.photo-credit {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: none;
+    color: var(--muted);
+}
 
 .deck-kicker { margin: 0 0 10px; color: var(--muted); }
 
@@ -616,41 +563,6 @@ main {
 }
 
 .deck-note p:last-child { margin: 0; color: var(--muted); }
-
-.autonomy {
-    display: grid;
-    align-content: center;
-    gap: 14px;
-    min-height: 168px;
-    padding: 22px 20px;
-}
-
-.auto-line {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: clamp(1.4rem, 2.6vw, 2rem);
-    line-height: 1.1;
-}
-
-.auto-line span {
-    display: inline-block;
-    min-width: 7.2rem;
-    margin-right: 10px;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-    vertical-align: 4px;
-}
-
-.auto-meta {
-    margin: 8px 0 0;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-}
 
 .record-table {
     width: 100%;
@@ -810,7 +722,7 @@ button[type="submit"]:disabled { opacity: 0.5; cursor: wait; }
         background: var(--bg);
     }
 
-    .section, .flight-strip { scroll-margin-top: 108px; }
+    .section { scroll-margin-top: 108px; }
 
     .rail-kicker, .rail-foot { display: none; }
 
@@ -833,8 +745,11 @@ button[type="submit"]:disabled { opacity: 0.5; cursor: wait; }
 
     .rail-list li:last-child a { border-right: 0; }
 
-    .intro-grid,
-    .flight-strip-body,
+    .intro-meta {
+        grid-template-columns: minmax(0, 1fr) 160px;
+        gap: 16px;
+    }
+
     .stage-layout,
     .deck-row,
     .contact-grid {
@@ -862,11 +777,11 @@ button[type="submit"]:disabled { opacity: 0.5; cursor: wait; }
 
     .project-index li:last-child button { border-right: 0; }
 
-    .section, .flight-strip, .colophon { padding: 32px 18px; }
+    .section, .colophon { padding: 32px 18px; }
 
     .intro h1 { font-size: clamp(3.4rem, 18vw, 5.4rem); }
 
-    .portrait-plate { max-width: 320px; }
+    .portrait-plate { width: 160px; }
 
     .record-table { font-size: 0.92rem; }
     .record-table td:first-child,
@@ -884,21 +799,23 @@ button[type="submit"]:disabled { opacity: 0.5; cursor: wait; }
     .telemetry-id .wide { display: none; }
     .telemetry-id .narrow { display: inline; }
 
-    .auto-line span { min-width: 5.4rem; }
-
-    .plate:not(.shot) { inset: 12px; padding: 20px 16px; }
-
     .section-head {
         grid-template-columns: 36px 1fr;
     }
 
     .rule-label { display: none; }
 
-    .flight-readout { grid-template-columns: 1fr; }
-
-    .flight-strip-head { flex-direction: column; gap: 6px; }
-
     .browser-view { min-height: 220px; }
+
+    .intro-meta {
+        grid-template-columns: minmax(0, 1fr) 160px;
+        gap: 12px;
+    }
+
+    .dossier-block div {
+        grid-template-columns: 72px 1fr;
+        gap: 8px;
+    }
 
     .record-table td, .record-table th { padding-right: 8px; }
 
