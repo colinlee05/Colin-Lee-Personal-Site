@@ -248,6 +248,38 @@
     showView(0);
   });
 
+  document.querySelectorAll("[data-portrait]").forEach(function (figure) {
+    const views = Array.prototype.slice.call(figure.querySelectorAll(".portrait-view"));
+    const buttons = Array.prototype.slice.call(figure.querySelectorAll(".portrait-view-btn"));
+    const caption = figure.querySelector("[data-portrait-caption]");
+    if (!views.length || !buttons.length) return;
+
+    function showPortrait(index) {
+      views.forEach(function (view, i) {
+        const on = i === index;
+        view.classList.toggle("is-active", on);
+        view.setAttribute("aria-hidden", on ? "false" : "true");
+      });
+      buttons.forEach(function (button, i) {
+        const on = i === index;
+        button.classList.toggle("is-active", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const activeButton = buttons[index];
+      if (caption && activeButton && activeButton.getAttribute("data-caption")) {
+        caption.textContent = activeButton.getAttribute("data-caption");
+      }
+    }
+
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        showPortrait(Number(button.getAttribute("data-view")));
+      });
+    });
+
+    showPortrait(0);
+  });
+
   if (reduceMotion) {
     document.documentElement.classList.add("reduce-motion");
   }

@@ -55,9 +55,18 @@
                 </div>
 
                 <div class="intro-layout">
-                    <figure class="portrait">
-                        <img src="assets/colin-oaks-suit.webp" alt="Colin Lee in a navy suit and red tie under LSU live oak trees in Baton Rouge" width="1067" height="1600" fetchpriority="high">
-                        <figcaption>Baton Rouge, Louisiana</figcaption>
+                    <figure class="portrait" data-portrait>
+                        <div class="portrait-stage">
+                            <img class="portrait-view is-active" data-pos="oaks" src="assets/colin-oaks-suit.webp" alt="Colin Lee in a navy suit and red tie under LSU live oak trees in Baton Rouge" width="1067" height="1600" fetchpriority="high" decoding="async">
+                            <img class="portrait-view" data-pos="bec" src="assets/colin-bec-suit.webp" alt="Colin Lee in a navy suit and red patterned tie in front of the LSU Business Education Complex" width="1600" height="900" decoding="async">
+                            <img class="portrait-view" data-pos="classic" src="colin-photo.jpg" alt="Colin Lee in a purple LSU polo at an outdoor campus event" width="400" height="452" decoding="async">
+                        </div>
+                        <div class="portrait-views" role="group" aria-label="Portrait photos">
+                            <button type="button" class="portrait-view-btn is-active" data-view="0" aria-pressed="true" data-caption="Under the live oaks in Baton Rouge.">Live Oaks</button>
+                            <button type="button" class="portrait-view-btn" data-view="1" aria-pressed="false" data-caption="At the LSU Business Education Complex.">Business Complex</button>
+                            <button type="button" class="portrait-view-btn" data-view="2" aria-pressed="false" data-caption="LSU game day in Baton Rouge.">Classic</button>
+                        </div>
+                        <figcaption data-portrait-caption>Under the live oaks in Baton Rouge.</figcaption>
                     </figure>
                     <div class="intro-copy">
                         <h1>Colin Lee</h1>
@@ -227,14 +236,16 @@
                             <div class="interest-stage" data-interest-stage>
                                 <img class="interest-view is-active" data-fit="cover" data-pos="ireland" src="assets/flight-deck/ireland-causeway.webp" alt="Colin Lee with his cousins at Giant’s Causeway in Northern Ireland" width="1600" height="1200" loading="eager" decoding="async">
                                 <img class="interest-view" data-fit="contain" src="assets/flight-deck/flatiron-team.webp" alt="Colin Lee with his work team at Flatiron" width="1091" height="1600" loading="eager" decoding="async">
+                                <img class="interest-view" data-fit="cover" data-pos="lsu-friends" src="assets/flight-deck/lsu-friends.webp" alt="Colin Lee with friends at an LSU game day tailgate in Baton Rouge" width="1206" height="878" loading="eager" decoding="async">
                                 <img class="interest-view" data-fit="contain" src="assets/flight-deck/creel-house.webp" alt="Colin Lee pointing at the Stranger Things Creel House" width="1200" height="1600" loading="eager" decoding="async">
                                 <img class="interest-view" data-fit="contain" src="assets/flight-deck/cats.webp" alt="Colin Lee’s two cats sitting on wall shelves at home" width="1200" height="1600" loading="eager" decoding="async">
                             </div>
                             <div class="interest-views" role="group" aria-label="Life and travel photo views">
                                 <button type="button" class="interest-view-btn is-active" data-view="0" aria-pressed="true" data-caption="Visiting Giant’s Causeway in Northern Ireland with my cousins.">Ireland</button>
                                 <button type="button" class="interest-view-btn" data-view="1" aria-pressed="false" data-caption="With my coworkers at Flatiron.">Flatiron</button>
-                                <button type="button" class="interest-view-btn" data-view="2" aria-pressed="false" data-caption="Visiting the Stranger Things Creel House.">Creel House</button>
-                                <button type="button" class="interest-view-btn" data-view="3" aria-pressed="false" data-caption="My two cats at home.">Cats</button>
+                                <button type="button" class="interest-view-btn" data-view="2" aria-pressed="false" data-caption="LSU game day tailgate with friends in Baton Rouge.">LSU Friends</button>
+                                <button type="button" class="interest-view-btn" data-view="3" aria-pressed="false" data-caption="Visiting the Stranger Things Creel House.">Creel House</button>
+                                <button type="button" class="interest-view-btn" data-view="4" aria-pressed="false" data-caption="My two cats at home.">Cats</button>
                             </div>
                         </figure>
                         <div class="interest-note">
@@ -250,16 +261,46 @@
                 <div class="section-head section-head-split">
                     <div>
                         <h2 id="background-title">Background</h2>
-                        <p class="section-lead">School, certifications, and work so far.</p>
+                        <p class="section-lead">Work, school, certifications, and skills from my 2026 résumé.</p>
                     </div>
                     <a class="button button-primary resume-download" href="resume.pdf" target="_blank" rel="noopener noreferrer">Download Résumé (PDF)</a>
                 </div>
 
                 <div class="background-grid">
+                    <article class="background-card background-card-wide">
+                        <h3>Work Experience</h3>
+                        <div class="job-list">
+                            <section class="job">
+                                <p class="background-title">Community Assistant — GMH Communities: Flatiron LSU</p>
+                                <p class="job-meta">Baton Rouge, LA · April 2024 – Present</p>
+                                <ul class="job-points">
+                                    <li>Built Python scripts (<code>PIL</code> &amp; <code>qrcode</code>) to automate branded Wi-Fi and utility portal signage for faster resident onboarding.</li>
+                                    <li>Managed and troubleshot access control credential systems across Keyscan Aurora and Dormakaba platforms for community gates and facilities.</li>
+                                    <li>Coordinated high-volume move-in operations for 293 incoming residents using Calendly scheduling and synchronized parking pass distribution.</li>
+                                    <li>Led property tours and leasing support for LSU students and families, helping secure 20+ new leases per month.</li>
+                                </ul>
+                            </section>
+                            <section class="job">
+                                <p class="background-title">Operations Assistant — MAC Real-Estate LLC</p>
+                                <p class="job-meta">New Orleans, LA · May 2024 – September 2024</p>
+                                <ul class="job-points">
+                                    <li>Supported financial transactions and operations across 116 residential properties in 88 cities across the Gulf South.</li>
+                                    <li>Digitized and electronically filed 300+ checks per month while maintaining organized physical documentation.</li>
+                                    <li>Reorganized physical and digital property records, cutting retrieval time by 40%.</li>
+                                </ul>
+                            </section>
+                        </div>
+                    </article>
+
                     <article class="background-card">
                         <h3>Education</h3>
-                        <p class="background-title">B.S. Information Systems &amp; Analytics, Cyber Risk · CS Minor</p>
-                        <p>LSU · Expected Spring 2027 · 3.8 GPA · Alpha Kappa Psi</p>
+                        <p class="background-title">Louisiana State University</p>
+                        <p>B.S. in Information Systems &amp; Analytics (Cyber Risk concentration), Minor in Computer Science</p>
+                        <p class="edu-meta">Expected May 2027 · <strong>3.74 GPA</strong> · Alpha Kappa Psi</p>
+                        <p class="background-kicker">Honors</p>
+                        <p>President’s Honor Roll (Fall 2026), Dean’s List (2023–2026), Taylor Opportunity Program for Students (TOPS), Tiger Excellence Award</p>
+                        <p class="background-kicker">Relevant Coursework</p>
+                        <p>Computer and Networking Security, Cyber Risk Management, Enterprise Architecture, Advanced Data Structures, Foundations of Information Systems, Intro to SQL</p>
                     </article>
 
                     <article class="background-card">
@@ -296,10 +337,26 @@
                         </ul>
                     </article>
 
-                    <article class="background-card">
-                        <h3>Work</h3>
-                        <p class="background-title">Administrative Assistant</p>
-                        <p>MAC-RE LLC · Metairie, LA · Summer 2024</p>
+                    <article class="background-card background-card-wide">
+                        <h3>Skills</h3>
+                        <dl class="skills-grid">
+                            <div>
+                                <dt>Programming</dt>
+                                <dd>Python, Java, JavaScript, Visual Basic, SQL, HTML, CSS</dd>
+                            </div>
+                            <div>
+                                <dt>Cloud &amp; Infrastructure</dt>
+                                <dd>AWS (EC2, Lightsail), Cloudflare (Pages, Workers, D1), Ubuntu, Nginx</dd>
+                            </div>
+                            <div>
+                                <dt>Security &amp; Networking</dt>
+                                <dd>Access Control (Keyscan Aurora, Dormakaba), Cloudflare Turnstile, CSP, TCP/IP, DNS, Agile/Scrum</dd>
+                            </div>
+                            <div>
+                                <dt>Tools &amp; Design</dt>
+                                <dd>Git, GitHub, Stripe API, Microsoft Office, Google Workspace, Adobe Creative Cloud</dd>
+                            </div>
+                        </dl>
                     </article>
                 </div>
             </section>
