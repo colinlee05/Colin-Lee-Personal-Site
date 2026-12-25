@@ -298,7 +298,7 @@ main { min-width: 0; }
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    object-position: 62% 10%;
+    object-position: 50% 18%;
     border-radius: 10px;
 }
 
@@ -315,6 +315,28 @@ main { min-width: 0; }
 }
 
 .photo-credit a:hover { text-decoration: underline; }
+
+a.ext::after {
+    content: "↗";
+    display: inline-block;
+    margin-left: 0.28em;
+    color: #8d87a4;
+    font-size: 0.82em;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    transition: color 180ms var(--ease);
+}
+
+a.ext:hover::after,
+a.ext:focus-visible::after {
+    color: var(--accent-soft);
+}
+
+.button.ext::after,
+.visit.ext::after {
+    margin-left: 0.35em;
+}
 
 .stage-layout {
     display: grid;
@@ -499,6 +521,10 @@ main { min-width: 0; }
     object-fit: contain;
 }
 
+.interest-stage img[data-pos="zipline"] { object-position: center 46%; }
+.interest-stage img[data-pos="glenn"] { object-position: center 58%; }
+.interest-stage img[data-pos="ireland"] { object-position: center 68%; }
+
 .interest-view {
     position: absolute;
     inset: 0;
@@ -594,6 +620,10 @@ main { min-width: 0; }
     color: var(--text);
     text-decoration: none;
     font-weight: 500;
+}
+
+.background-list a.ext {
+    display: inline;
 }
 
 .background-list a:hover { color: var(--accent-soft); }
