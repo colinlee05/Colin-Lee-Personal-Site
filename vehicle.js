@@ -18,8 +18,8 @@
     "I once debugged code all night during an LSU game week.",
     "Vexel is a full-stack web app, live in beta.",
     "Summer 2024: administrative assistant, MAC-RE LLC, Metairie.",
-    "Earned: AWS Certified Cloud Practitioner (CLF-C02, Nov 25, 2026), Certified AI-Empowered SAFe Scrum Master (Nov 29, 2026), and Gemini for University Students (Google). Training: AWS Cloud Quest: Cloud Practitioner.",
-    "In progress: CompTIA Network+, ISC2 CISSP, and ISACA CISA.",
+    "Earned: AWS Certified Cloud Practitioner (CLF-C02, Nov 25, 2026), Certified AI-Empowered SAFe Scrum Master (Nov 29, 2026), Gemini for University Students (Google), and CompTIA Network+ (passed Dec 7, 2026). Training: AWS Cloud Quest: Cloud Practitioner.",
+    "In progress: ISC2 CISSP and ISACA CISA.",
     "Other sites and projects: github.com/colinlee05. LinkedIn: colinlee05."
   ];
 
@@ -151,6 +151,7 @@
   }
 
   function drawJet(ctx, x, y, w, h) {
+    if (global.Sketch && global.Sketch.jet) return global.Sketch.jet(ctx, x, y, w, h);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     strokeClosed(ctx, JET_FUSE, x, y, w, h);
@@ -411,14 +412,14 @@
     for (s = 0; s < sides.length; s++) {
       var ghost = sides[s] < 0;
       addFlap(lines, dots, {
-        phi: sides[s], lee: 0.94, thick: 0.28, ghost: ghost,
-        yLE: 44.6, yTE: 38.2, sweep: 1.8, tipChord: 3.6,
-        spanLE: 2.45, spanTE: 2.05, rootGap: 0.04, fillet: 0.55, cover: 0.35
+        phi: sides[s], lee: 0.94, thick: 0.32, ghost: ghost,
+        yLE: 45.2, yTE: 37.6, sweep: 2.1, tipChord: 4.1,
+        spanLE: 3.15, spanTE: 2.55, rootGap: 0.04, fillet: 0.62, cover: 0.4
       }, flaps);
       addFlap(lines, dots, {
-        phi: sides[s], lee: 0.9, thick: 0.42, ghost: ghost,
-        yLE: 19.6, yTE: 3.2, sweep: 4.6, tipChord: 7.4,
-        spanLE: 4.15, spanTE: 3.15, rootGap: 0.06, fillet: 1.15, cover: 0.55
+        phi: sides[s], lee: 0.9, thick: 0.48, ghost: ghost,
+        yLE: 20.4, yTE: 2.6, sweep: 5.1, tipChord: 8.2,
+        spanLE: 5.15, spanTE: 3.85, rootGap: 0.06, fillet: 1.25, cover: 0.62
       }, flaps);
     }
   }
@@ -606,6 +607,14 @@
       { x: R * 0.55, y: 5, z: R * 0.82 },
       { x: R * 0.6, y: BOOST - 8, z: R * 0.8 },
       0.45, 0.8);
+    line(lines,
+      { x: (R + 0.55) * Math.cos(0.42), y: 9.2, z: (R + 0.55) * Math.sin(0.42) },
+      { x: (R + 0.62) * Math.cos(0.42), y: BOOST - 14, z: (R + 0.62) * Math.sin(0.42) },
+      0.88, 1.25, "fin");
+    line(lines,
+      { x: (R + 0.55) * Math.cos(2.72), y: 9.2, z: (R + 0.55) * Math.sin(2.72) },
+      { x: (R + 0.62) * Math.cos(2.72), y: BOOST - 14, z: (R + 0.62) * Math.sin(2.72) },
+      0.7, 1.1, "fin");
 
     skirt(lines);
     hotStage(lines, dots);
@@ -688,12 +697,15 @@
   }
 
   function gridFins(arr) {
-    var angles = [0.95, 2.25, 3.85, 5.35];
+    /* Super Heavy waffle grid fins: four short, nearly square plates just
+       below the hot-stage ring, not the long wing-like plates of a first
+       sketch. Span is a few meters off the hull. */
+    var angles = [0.72, 2.28, 3.86, 5.42];
     angles.forEach(function (phi) {
-      var y0 = BOOST - 9.4;
-      var y1 = y0 + 4.4;
-      var inner = R * 0.9;
-      var outer = R + 4.6;
+      var y0 = BOOST - 10.4;
+      var y1 = y0 + 5.6;
+      var inner = R + 0.05;
+      var outer = R + 5.15;
       var ox = Math.cos(phi);
       var oz = Math.sin(phi);
       var px = -oz;
@@ -705,21 +717,84 @@
           z: oz * rad + pz * side
         };
       }
-      var thick = 0.18;
-      line(arr, corner(inner, y0, -thick), corner(outer, y0, -thick), 0.95, 1.1, "fin");
-      line(arr, corner(outer, y0, -thick), corner(outer, y1, -thick), 0.95, 1.1, "fin");
-      line(arr, corner(outer, y1, -thick), corner(inner, y1, -thick), 0.95, 1.1, "fin");
-      line(arr, corner(inner, y1, -thick), corner(inner, y0, -thick), 0.95, 1.1, "fin");
+      var thick = 0.22;
+      line(arr, corner(inner, y0, -thick), corner(outer, y0, -thick), 1, 1.7, "fin");
+      line(arr, corner(outer, y0, -thick), corner(outer, y1, -thick), 1, 1.7, "fin");
+      line(arr, corner(outer, y1, -thick), corner(inner, y1, -thick), 1, 1.7, "fin");
+      line(arr, corner(inner, y1, -thick), corner(inner, y0, -thick), 1, 1.7, "fin");
+      line(arr, corner(inner, y0, thick), corner(outer, y0, thick), 0.7, 1.15, "fin");
+      line(arr, corner(outer, y0, thick), corner(outer, y1, thick), 0.7, 1.15, "fin");
+      line(arr, corner(outer, y1, thick), corner(inner, y1, thick), 0.7, 1.15, "fin");
+      line(arr, corner(inner, y1, thick), corner(inner, y0, thick), 0.7, 1.15, "fin");
       var g;
-      for (g = 1; g <= 4; g++) {
-        var y = y0 + ((y1 - y0) * g) / 5;
-        line(arr, corner(inner, y, 0), corner(outer, y, 0), 0.92, 1, "fin");
+      for (g = 1; g <= 6; g++) {
+        var y = y0 + ((y1 - y0) * g) / 7;
+        line(arr, corner(inner, y, 0), corner(outer, y, 0), 0.94, 1.05, "fin");
       }
-      for (g = 1; g <= 4; g++) {
-        var rad = inner + ((outer - inner) * g) / 5;
-        line(arr, corner(rad, y0, 0), corner(rad, y1, 0), 0.92, 1, "fin");
+      for (g = 1; g <= 6; g++) {
+        var rad = inner + ((outer - inner) * g) / 7;
+        line(arr, corner(rad, y0, 0), corner(rad, y1, 0), 0.94, 1.05, "fin");
       }
     });
+  }
+
+  function drawBoosterFins(ctx, pose, cam, alpha) {
+    var angles = [0.72, 2.28, 3.86, 5.42];
+    var i;
+    ctx.save();
+    for (i = 0; i < angles.length; i++) {
+      var phi = angles[i];
+      var y0 = BOOST - 10.4;
+      var y1 = y0 + 5.6;
+      var inner = R + 0.05;
+      var outer = R + 5.15;
+      var ox = Math.cos(phi);
+      var oz = Math.sin(phi);
+      var px = -oz;
+      var pz = ox;
+      var corners = [
+        { x: ox * inner, y: y0, z: oz * inner },
+        { x: ox * outer, y: y0, z: oz * outer },
+        { x: ox * outer, y: y1, z: oz * outer },
+        { x: ox * inner, y: y1, z: oz * inner }
+      ];
+      var proj = corners.map(function (p) { return project(xform(p, pose), cam); });
+      ctx.beginPath();
+      ctx.moveTo(proj[0].x, proj[0].y);
+      ctx.lineTo(proj[1].x, proj[1].y);
+      ctx.lineTo(proj[2].x, proj[2].y);
+      ctx.lineTo(proj[3].x, proj[3].y);
+      ctx.closePath();
+      ctx.fillStyle = SKY;
+      ctx.globalAlpha = alpha;
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.55;
+      ctx.globalAlpha = alpha;
+      ctx.stroke();
+      var g;
+      ctx.lineWidth = 1.05;
+      ctx.globalAlpha = alpha * 0.88;
+      for (g = 1; g <= 6; g++) {
+        var yy = y0 + ((y1 - y0) * g) / 7;
+        var a = project(xform({ x: ox * inner, y: yy, z: oz * inner }, pose), cam);
+        var b = project(xform({ x: ox * outer, y: yy, z: oz * outer }, pose), cam);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      for (g = 1; g <= 6; g++) {
+        var rad = inner + ((outer - inner) * g) / 7;
+        var c = project(xform({ x: ox * rad, y: y0, z: oz * rad }, pose), cam);
+        var d = project(xform({ x: ox * rad, y: y1, z: oz * rad }, pose), cam);
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y);
+        ctx.lineTo(d.x, d.y);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   function catchPins(arr) {
@@ -758,7 +833,7 @@
   function buildTowerLines(cx, z0, scale) {
     var arr = [];
     var sc = scale || 1;
-    var hw = 4.1 * sc;
+    var hw = 5.15 * sc;
     var zc = z0 || 0;
     var top = TOWER * sc;
     var corners = [
@@ -769,7 +844,9 @@
     ];
     var i;
     corners.forEach(function (c) {
-      line(arr, { x: c.x, y: 0, z: c.z }, { x: c.x, y: top, z: c.z }, 0.9, 1.15);
+      line(arr, { x: c.x, y: 0, z: c.z }, { x: c.x, y: top, z: c.z }, 0.98, 1.85);
+      line(arr, { x: c.x + 0.62 * sc, y: 0, z: c.z }, { x: c.x + 0.62 * sc, y: top, z: c.z }, 0.7, 1.25);
+      line(arr, { x: c.x, y: 0, z: c.z + 0.58 * sc }, { x: c.x, y: top, z: c.z + 0.58 * sc }, 0.58, 1.15);
     });
     var bay = 7.4 * sc;
     var y;
@@ -778,81 +855,60 @@
       for (f = 0; f < 4; f++) {
         var a = corners[f];
         var b = corners[(f + 1) % 4];
-        line(arr, { x: a.x, y: y, z: a.z }, { x: b.x, y: y, z: b.z }, 0.55, 0.9);
-        line(arr, { x: a.x, y: y - bay, z: a.z }, { x: b.x, y: y, z: b.z }, 0.38, 0.75);
-        line(arr, { x: b.x, y: y - bay, z: b.z }, { x: a.x, y: y, z: a.z }, 0.38, 0.75);
+        line(arr, { x: a.x, y: y, z: a.z }, { x: b.x, y: y, z: b.z }, 0.72, 1.15);
+        line(arr, { x: a.x, y: y - bay, z: a.z }, { x: b.x, y: y, z: b.z }, 0.5, 0.95);
+        line(arr, { x: b.x, y: y - bay, z: b.z }, { x: a.x, y: y, z: a.z }, 0.5, 0.95);
+      }
+      if (Math.round(y / bay) % 3 === 0) {
+        line(arr, { x: cx - hw - 0.6 * sc, y: y, z: zc - hw }, { x: cx + hw + 0.6 * sc, y: y, z: zc - hw }, 0.62, 1.05);
+        line(arr, { x: cx - hw - 0.6 * sc, y: y, z: zc + hw }, { x: cx + hw + 0.6 * sc, y: y, z: zc + hw }, 0.62, 1.05);
       }
     }
-    line(arr, { x: cx, y: top, z: zc }, { x: cx, y: top + 7 * sc, z: zc }, 0.85, 1.1);
-    line(arr, { x: cx - 3.2 * sc, y: top + 1.2 * sc, z: zc + 0.4 }, { x: cx + 4.5 * sc, y: top + 1.2 * sc, z: zc + 0.4 }, 0.7, 1);
-    line(arr, { x: cx, y: top + 7 * sc, z: zc }, { x: cx + 1.4 * sc, y: top + 5.2 * sc, z: zc }, 0.6, 0.8);
+    line(arr, { x: cx - hw, y: top, z: zc - hw }, { x: cx + hw, y: top, z: zc - hw }, 0.95, 1.25);
+    line(arr, { x: cx - hw, y: top, z: zc + hw }, { x: cx + hw, y: top, z: zc + hw }, 0.95, 1.25);
+    line(arr, { x: cx - hw, y: top, z: zc - hw }, { x: cx - hw, y: top, z: zc + hw }, 0.9, 1.15);
+    line(arr, { x: cx + hw, y: top, z: zc - hw }, { x: cx + hw, y: top, z: zc + hw }, 0.9, 1.15);
+    line(arr, { x: cx - hw, y: top + 2.4 * sc, z: zc - hw }, { x: cx + hw, y: top + 2.4 * sc, z: zc - hw }, 0.9, 1.2);
+    line(arr, { x: cx - hw, y: top + 2.4 * sc, z: zc + hw }, { x: cx + hw, y: top + 2.4 * sc, z: zc + hw }, 0.9, 1.2);
+    line(arr, { x: cx - hw, y: top, z: zc - hw }, { x: cx - hw, y: top + 2.4 * sc, z: zc - hw }, 0.85, 1.1);
+    line(arr, { x: cx + hw, y: top, z: zc + hw }, { x: cx + hw, y: top + 2.4 * sc, z: zc + hw }, 0.85, 1.1);
+    line(arr, { x: cx, y: top + 2.4 * sc, z: zc }, { x: cx, y: top + 11 * sc, z: zc }, 0.95, 1.2);
+    line(arr, { x: cx - 1.4 * sc, y: top + 8.6 * sc, z: zc }, { x: cx + 1.4 * sc, y: top + 8.6 * sc, z: zc }, 0.8, 1);
+    line(arr, { x: cx + hw, y: top - 1 * sc, z: zc }, { x: cx + hw + 7 * sc, y: top - 1 * sc, z: zc }, 0.8, 1.15);
+    line(arr, { x: cx + hw + 7 * sc, y: top - 1 * sc, z: zc }, { x: cx + hw + 7 * sc, y: top - 4.2 * sc, z: zc }, 0.75, 1.05);
+    line(arr, { x: cx + hw - 0.4, y: 8, z: zc + hw }, { x: cx + hw - 0.4, y: top - 2, z: zc + hw }, 0.55, 1);
     return arr;
   }
 
-  function buildPadLines() {
+  function buildPadLines(cramped) {
     var arr = [];
     var top = DECK + 1.7;
     var bot = DECK - 1.6;
     var outer = 13.2;
     var inner = 6.4;
-    cylRing(arr, top, outer, 0.98, 1.45);
-    cylRing(arr, top, inner, 0.9, 1.25);
-    cylRing(arr, bot, outer * 0.97, 0.9, 1.3);
-    cylRing(arr, bot, inner * 0.92, 0.7, 1.1);
-    cylRing(arr, (top + bot) / 2, outer * 0.98, 0.45, 1.05);
+    cylRing(arr, top, outer, 0.98, 1.55);
+    cylRing(arr, top, inner, 0.88, 1.2);
+    cylRing(arr, bot, outer * 0.97, 0.92, 1.35);
     var i;
-    for (i = 0; i < 24; i++) {
-      var t = (i / 24) * Math.PI * 2;
+    for (i = 0; i < 12; i++) {
+      var t = (i / 12) * Math.PI * 2;
       line(arr,
         { x: Math.cos(t) * outer, y: bot, z: Math.sin(t) * outer },
         { x: Math.cos(t) * outer, y: top, z: Math.sin(t) * outer },
-        0.72, 1.15);
+        0.82, 1.3);
     }
-    for (i = 0; i < 8; i++) {
-      var a = (i / 8) * Math.PI * 2 + 0.2;
-      line(arr,
-        { x: Math.cos(a) * inner, y: top, z: Math.sin(a) * inner },
-        { x: Math.cos(a) * outer, y: top, z: Math.sin(a) * outer },
-        0.55, 1.05);
+    /* Massive splayed OLM columns are drawn by drawMountLegs. */
+    cylRing(arr, 0.08, 26.5, 0.28, 1.05);
+    line(arr, { x: 15.5, y: 0, z: 8 }, { x: 15.5, y: DECK + 1.2, z: 8 }, 0.7, 1.15);
+    line(arr, { x: 18.2, y: 0, z: 8 }, { x: 18.2, y: DECK + 1.2, z: 8 }, 0.7, 1.15);
+    var stair;
+    for (stair = 0; stair < 7; stair++) {
+      var sy = 1.4 + stair * 1.7;
+      line(arr, { x: 15.5, y: sy, z: 8 }, { x: 18.2, y: sy, z: 8 }, 0.55, 1);
     }
-    for (i = 0; i < 6; i++) {
-      var la = (i / 6) * Math.PI * 2 + 0.42;
-      var tx = -Math.sin(la);
-      var tz = Math.cos(la);
-      var foot = 21.5;
-      var knee = 11.4;
-      [-0.85, 0.85].forEach(function (side) {
-        line(arr,
-          { x: Math.cos(la) * knee + tx * side, y: bot, z: Math.sin(la) * knee + tz * side },
-          { x: Math.cos(la) * foot + tx * side * 1.35, y: 0.15, z: Math.sin(la) * foot + tz * side * 1.35 },
-          0.95, 1.45);
-      });
-      line(arr,
-        { x: Math.cos(la) * knee - tx * 0.85, y: bot, z: Math.sin(la) * knee - tz * 0.85 },
-        { x: Math.cos(la) * knee + tx * 0.85, y: bot, z: Math.sin(la) * knee + tz * 0.85 },
-        0.8, 1.2);
-      line(arr,
-        { x: Math.cos(la) * foot - tx * 1.15, y: 0.15, z: Math.sin(la) * foot - tz * 1.15 },
-        { x: Math.cos(la) * foot + tx * 1.15, y: 0.15, z: Math.sin(la) * foot + tz * 1.15 },
-        0.85, 1.25);
-      var mid = 0.45;
-      line(arr,
-        { x: Math.cos(la) * mix(knee, foot, mid) - tx * 0.9, y: mix(bot, 0.15, mid), z: Math.sin(la) * mix(knee, foot, mid) - tz * 0.9 },
-        { x: Math.cos(la) * mix(knee, foot, mid) + tx * 0.9, y: mix(bot, 0.15, mid), z: Math.sin(la) * mix(knee, foot, mid) + tz * 0.9 },
-        0.6, 1.05);
-    }
-    cylRing(arr, 0.85, 16.5, 0.72, 1.2);
-    cylRing(arr, 0.85, 7.2, 0.55, 1.05);
-    for (i = 0; i < 10; i++) {
-      var pa = (i / 10) * Math.PI * 2;
-      line(arr,
-        { x: Math.cos(pa) * 7.2, y: 0.85, z: Math.sin(pa) * 7.2 },
-        { x: Math.cos(pa) * 16.5, y: 0.85, z: Math.sin(pa) * 16.5 },
-        0.4, 1.05);
-    }
-    cylRing(arr, 0.05, 34, 0.38, 1.1);
-    cylRing(arr, 0.05, 22, 0.22, 1);
-    var tanks = [-46, -41.2, -36.6, -32.2];
+    line(arr, { x: 8.5, y: top + 0.4, z: 9 }, { x: 12.5, y: top + 3.6, z: 9 }, 0.75, 1.2);
+    line(arr, { x: 12.5, y: top + 3.6, z: 9 }, { x: 12.5, y: top + 0.2, z: 9 }, 0.7, 1.15);
+    var tanks = cramped ? [] : [-46, -41.2, -36.6, -32.2];
     tanks.forEach(function (x, idx) {
       var h = 11 + (idx % 2) * 4.5;
       var r = 1.7;
@@ -874,13 +930,13 @@
     var booster = buildBooster();
     var towerX = -21;
     var tower = buildTowerLines(towerX);
-    var pad = buildPadLines();
+    var pad = buildPadLines(cramped);
     var marginTop = cramped ? 108 : 76;
-    var marginBot = cramped ? 200 : 46;
+    var marginBot = cramped ? 252 : 46;
     var scale = (h - marginTop - marginBot) / (TOWER + 8);
     var cam = {
       scale: scale,
-      ox: w * (cramped ? 0.48 : 0.5),
+      ox: w * (cramped ? 0.36 : 0.5),
       oy: h - marginBot,
       lookX: 0,
       lookY: 0,
@@ -908,12 +964,12 @@
     var mid = P(0, 80, 0);
     var side = P(11, 90, 0);
     var towerL = P(-21 - 4.1, 120, 0);
-    var compW = cramped ? 58 : 86;
+    var compW = cramped ? 62 : 86;
     var compH = compW * 0.72;
     var compAnchor = P(cramped ? 16 : 30, 0, 8);
     var comp = {
-      x: Math.min(w - compW - 16, compAnchor.x + 8),
-      y: ground.y - compH - 6,
+      x: cramped ? 16 : Math.min(w - compW - 16, compAnchor.x + 8),
+      y: cramped ? ground.y + 10 : ground.y - compH - 6,
       w: compW,
       h: compH
     };
@@ -935,11 +991,11 @@
       anchors: {
         nose: { x: tip.x + 8, y: tip.y + 4 },
         ship: { x: P(R + 2.2, BELL + BOOST + 30, 0).x, y: P(R + 2.2, BELL + BOOST + 30, 0).y },
-        home: coastSpot(cam, cramped ? -150 : -580, 18),
-        dish: coastSpot(cam, cramped ? -110 : -500, 10),
-        stadium: coastSpot(cam, cramped ? -40 : -330, 36),
-        memorial: coastSpot(cam, cramped ? 10 : -190, 58),
-        office: coastSpot(cam, cramped ? 70 : 190, 26),
+        home: cramped ? { x: 34, y: ground.y - 28 } : coastSpot(cam, -598, 22),
+        dish: coastSpot(cam, cramped ? -110 : -452, 14),
+        stadium: cramped ? { x: w - 168, y: ground.y - 34 } : coastSpot(cam, -268, 48),
+        memorial: cramped ? { x: w - 46, y: ground.y - 72 } : coastSpot(cam, 528, 108),
+        office: coastSpot(cam, cramped ? 70 : 210, 26),
         terminal: { x: comp.x + comp.w * 0.72, y: comp.y + comp.h * 0.28 },
         keys: { x: comp.x + comp.w * 0.35, y: comp.y + comp.h * 0.82 }
       },
@@ -983,8 +1039,9 @@
   var T_SPLIT = 12.2;
   var CATCH_X = -8;
   var CATCH_Y = 92;
-  var CATCH2_X = -6.5;
+  var CATCH2_X = 5.4;
   var CATCH2_Y = 86;
+  var CATCH2_Z = 3.4;
   var T_END = 67.2;
 
   var ANCHOR_Y = [
@@ -1113,7 +1170,7 @@
       clamps: 0,
       steam: 0,
       shock: 0,
-      sticksOpen: 0.72,
+      sticksOpen: 0.08,
       sticksY: BELL + BOOST - 6.4,
       sticks2Open: 1,
       sticks2Y: CATCH2_Y + (34 - SHIP / 2),
@@ -1176,17 +1233,34 @@
     if (real < 64) return real * 0.5;
     if (real < 143) return 32;
     if (real < 146) return mix(32, 44, smooth((real - 143) / 3));
-    var u = Math.min(1, (real - 146) / 32);
-    return 44 + u * 22.6;
+    var u = Math.min(1, (real - 146) / 34);
+    return 44 + u * 23.2;
+  }
+
+  var SHOW = 38;
+
+  function storyTime(real) {
+    return lin([
+      { t: 0, v: 0 },
+      { t: 12.5, v: 50 },
+      { t: 14.6, v: 72 },
+      { t: 20.4, v: 118 },
+      { t: 23.6, v: 133 },
+      { t: 26.6, v: 146 },
+      { t: 34.2, v: 172 },
+      { t: 38, v: 180 }
+    ], real);
   }
 
   function poseAt(model, realT) {
-    var pose = poseAtLegacy(model, legacyClock(realT));
-    pose.t = realT;
-    pose.done = realT >= 180;
-    pose.beat = beatFor(realT);
-    if (realT >= 50 && realT < 146) {
-      var intoEarth = ramp(realT, 58, 70);
+    var story = storyTime(realT);
+    var pose = poseAtLegacy(model, legacyClock(story));
+    pose.t = story;
+    pose.realT = realT;
+    pose.done = realT >= SHOW;
+    pose.beat = beatFor(story);
+    if (story >= 50 && story < 146) {
+      var intoEarth = ramp(story, 58, 70);
       pose.worldAlpha = 1 - intoEarth;
       pose.padFade = 1 - intoEarth;
       pose.depart = 1 - intoEarth;
@@ -1199,8 +1273,8 @@
       pose.deorbit = 0;
       pose.entry = 0;
       pose.retro = 0;
-      pose.door = ramp(realT, 66, 69.2) * (1 - ramp(realT, 85.5, 88));
-      pose.ang = mix(0.99, 1.084, clamp((realT - 64) / 82, 0, 1));
+      pose.door = ramp(story, 66, 69.2) * (1 - ramp(story, 85.5, 88));
+      pose.ang = mix(0.99, 1.084, clamp((story - 64) / 82, 0, 1));
     }
     return pose;
   }
@@ -1288,7 +1362,8 @@
     var pinCatch = CATCH_Y + (BOOST / 2 - 6.4);
     var trackY = clamp(pose.booster.y + (BOOST / 2 - 6.4), pin0, pinCatch + 4);
     pose.sticksY = t < 20 ? pin0 : mix(pin0, trackY, smooth(span(t, 20, 23.2)));
-    pose.sticksOpen = mix(0.92, 0.05, smooth(span(t, 25.1, 26.4)));
+    pose.sticksOpen = mix(0.08, 0.96, ramp(t, 0.25, 1.7));
+    pose.sticksOpen = mix(pose.sticksOpen, 0.06, smooth(span(t, 25.1, 26.4)));
 
     var follow = ramp(t, 2.65, 6.1);
     var scaleMul = 1 - 0.42 * ramp(t, 2.85, 7.4);
@@ -1326,40 +1401,41 @@
 
     var lx = lin([
       { t: 48.4, v: 120 },
-      { t: 54.0, v: 62 },
-      { t: 57.6, v: 22 },
-      { t: 59.6, v: CATCH2_X + 6 },
-      { t: 61.0, v: CATCH2_X },
-      { t: 64.0, v: CATCH2_X }
+      { t: 56.2, v: 62 },
+      { t: 60.4, v: 28 },
+      { t: 63.2, v: CATCH2_X + 10 },
+      { t: 64.8, v: CATCH2_X },
+      { t: 67.2, v: CATCH2_X }
     ], t);
     var ly = lin([
       { t: 48.4, v: 560 },
-      { t: 52.8, v: 360 },
-      { t: 55.6, v: 200 },
-      { t: 58.0, v: CATCH2_Y + 42 },
-      { t: 59.6, v: CATCH2_Y + 9 },
-      { t: 60.6, v: CATCH2_Y + 1.1 },
-      { t: 61.5, v: CATCH2_Y - 0.22 },
-      { t: 62.5, v: CATCH2_Y },
-      { t: 64.0, v: CATCH2_Y }
+      { t: 54.6, v: 360 },
+      { t: 58.4, v: 200 },
+      { t: 62.2, v: CATCH2_Y + 42 },
+      { t: 63.8, v: CATCH2_Y + 9 },
+      { t: 64.8, v: CATCH2_Y + 1.1 },
+      { t: 65.5, v: CATCH2_Y - 0.22 },
+      { t: 66.1, v: CATCH2_Y },
+      { t: 67.2, v: CATCH2_Y }
     ], t);
     var lrot = lin([
       { t: 48.4, v: 90 },
-      { t: 55.0, v: 86 },
-      { t: 59.2, v: 0 },
-      { t: 64.0, v: 0 }
+      { t: 58.6, v: 86 },
+      { t: 63.4, v: 0 },
+      { t: 67.2, v: 0 }
     ], t);
     pose.landShip = bodyPose(lx, ly, lrot, SHIP / 2);
-    pose.landShip.thrust = ramp(t, 55.1, 56.0) * (1 - ramp(t, 61.0, 61.7));
+    pose.landShip.z = mix(0, CATCH2_Z, smooth(span(t, 60.2, 63.6)));
+    pose.landShip.thrust = ramp(t, 58.8, 59.8) * (1 - ramp(t, 65.4, 66.1));
     pose.landShip.plume = pose.landShip.thrust > 0.04
       ? pose.landShip.thrust
-      : (t > 60.3 && t < 61.15 ? (1 - ramp(t, 60.4, 61.1)) * 0.3 : 0);
-    pose.landShip.plasma = ramp(t, 48.6, 49.5) * (1 - ramp(t, 54.4, 55.4));
+      : (t > 65.2 && t < 66.05 ? (1 - ramp(t, 65.3, 66.0)) * 0.3 : 0);
+    pose.landShip.plasma = ramp(t, 48.6, 49.5) * (1 - ramp(t, 56.8, 58.0));
     var shipPin = clamp(ly + (SHIP / 2 - 8), 70, CATCH2_Y + SHIP / 2 - 6);
     pose.sticks2Y = shipPin;
-    pose.sticks2Open = mix(0.96, 0.05, smooth(span(t, 60.2, 61.8)));
+    pose.sticks2Open = mix(0.96, 0.05, smooth(span(t, 64.6, 65.9)));
     var unit = model.cam0.scale / 5.05;
-    var tighten = smooth(span(t, 52.8, 58.6));
+    var tighten = smooth(span(t, 56.4, 63.2));
     pose.landCam = {
       scale: mix(4.8, 5.3, tighten) * unit * (model.cramped ? 0.9 : 1),
       ox: model.w * 0.5,
@@ -1442,9 +1518,9 @@
     pose.padFade = 1 - ramp(t, 29.5, 30.2);
     pose.satPush = 0;
 
-    pose.worldAlpha = t >= 63.6 ? 0 : (1 - ramp(t, 29.5, 30.2));
-    pose.landShow = ramp(t, 48.3, 49.3) * (1 - ramp(t, 63.6, 63.95));
-    pose.heroIn = ramp(t, 64.0, 64.6);
+    pose.worldAlpha = t >= 66.55 ? 0 : (1 - ramp(t, 29.5, 30.2));
+    pose.landShow = ramp(t, 48.3, 49.3) * (1 - ramp(t, 66.45, 66.85));
+    pose.heroIn = ramp(t, 66.7, 67.15);
     pose.veil = 0;
     pose.earthAlpha = ramp(t, 29.0, 30.5) * (1 - ramp(t, 48.2, 49.4));
     pose.earthIn = ramp(t, 29.0, 30.6);
@@ -1520,11 +1596,11 @@
       var p = coastSpot(cam, meters, 0);
       return { x: p.x, y: pad.y - 36 };
     }
-    spots.home = coast(-580);
-    spots.stadium = coast(-330);
-    spots.memorial = coast(-190);
-    spots.dish = coast(-500);
-    spots.office = coast(190);
+    spots.home = coast(-598);
+    spots.stadium = coast(-268);
+    spots.memorial = coast(528);
+    spots.dish = coast(-452);
+    spots.office = coast(210);
     if (pose.ship && pose.worldAlpha > 0.2) {
       spots.ship = project(xform({ x: 0, y: SHIP, z: 0 }, pose.ship), cam);
     }
@@ -1678,13 +1754,13 @@
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.lineWidth = 1.15;
-    function site(meters, draw, label, lift, half) {
+    function site(meters, draw, label, lift, half, scaleMul) {
       var p = coastSpot(cam, meters, 0);
       p.y = ground.y;
       var hw = (half || 36) * s;
       if (p.x - hw < 8 || p.x + hw > model.w - 8) return;
       ctx.globalAlpha = 0.9;
-      draw(ctx, p.x, p.y, Math.max(s, 0.85) * 1.85);
+      draw(ctx, p.x, p.y, scaleMul == null ? Math.max(s, 0.85) * 1.38 : scaleMul);
       if (label && showLabels) {
         ctx.globalAlpha = 0.72;
         ctx.font = "11px IBM Plex Mono, ui-monospace, monospace";
@@ -1700,66 +1776,61 @@
       }
     }
     if (cramped) {
-      var tankRight = project({ x: -30.4, y: 0, z: -16 }, cam).x;
-      var towerLeft = project({ x: model.towerX - 5, y: 0, z: 0 }, cam).x;
       ctx.font = "9px IBM Plex Mono, ui-monospace, monospace";
       ctx.fillStyle = INK;
-      var homeX = (tankRight + towerLeft) / 2;
-      if (towerLeft - tankRight > 22) {
-        ctx.globalAlpha = 0.9;
-        drawHome(ctx, homeX, ground.y, 0.28);
-        ctx.globalAlpha = 0.95;
-        var homeW = ctx.measureText("Home").width;
-        ctx.fillText("Home", Math.max(4, homeX - homeW / 2), ground.y - 30);
+      ctx.globalAlpha = 0.96;
+      var homeS = 0.26;
+      var memS = 0.32;
+      var homeX = 22;
+      var memX = model.w - 28;
+      var memHalf = 94 * memS;
+      var padLeft = project({ x: -30, y: 0, z: 10 }, cam).x;
+      var padRight = project({ x: 18, y: 0, z: 12 }, cam).x;
+      var memLeft = memX - memHalf;
+      var corridor = memLeft - 8 - (padRight + 8);
+      var stadS = Math.max(0.36, Math.min(0.52, corridor / 256));
+      var stadHalf = 128 * stadS;
+      var stadX = padRight + 8 + stadHalf;
+      if (stadX + stadHalf > memLeft - 6) {
+        stadS = Math.max(0.32, (memLeft - 6 - padRight - 8) / 256);
+        stadHalf = 128 * stadS;
+        stadX = padRight + 8 + stadHalf;
       }
-      var comp = model.ui && model.ui.comp;
-      var padBX = model.w - 16;
-      var gapL = comp ? comp.x + comp.w + 8 : padBX - 40;
-      var gapR = padBX - 14;
-      if (gapR - gapL > 22) {
-        var stadX = (gapL + gapR) / 2;
-        ctx.globalAlpha = 0.88;
-        drawStadium(ctx, stadX, ground.y, 0.22);
-        ctx.globalAlpha = 0.95;
-        var lsuW = ctx.measureText("LSU").width;
-        ctx.fillText("LSU", stadX - lsuW / 2, ground.y - 28);
-      }
-      ctx.globalAlpha = 0.7;
-      ctx.strokeRect(padBX - 3, ground.y - 36, 5, 36);
-      ctx.beginPath();
-      ctx.moveTo(padBX - 1, ground.y - 20);
-      ctx.lineTo(padBX + 6, ground.y - 16);
-      ctx.stroke();
-      ctx.globalAlpha = 0.9;
-      ctx.fillText("Pad B", Math.min(padBX - 4, model.w - 32), ground.y - 44);
+      if (homeX + 72 * homeS > padLeft - 8) homeX = Math.max(20, padLeft - 8 - 72 * homeS);
+      drawHome(ctx, homeX, ground.y, homeS);
+      ctx.fillText("Home", 6, ground.y - 48);
+      drawStadium(ctx, stadX, ground.y, stadS);
+      drawMemorial(ctx, memX, ground.y, memS);
+      ctx.fillText("LSU", memX - 12, ground.y - 292 * memS - 4);
     } else {
-      site(-580, drawHome, "Home, New Orleans", 84, 48);
-      site(-500, drawDish, "", 0, 16);
-      var homeP = coastSpot(cam, -580, 0);
-      var homeHalf = 31 * s * 1.28;
-      var domeScale = Math.max(0.5, s * 0.62);
+      site(-598, drawHome, "Home, New Orleans", 176, 82, 1.02);
+      site(-452, drawDish, "", 0, 54, 1.12);
+      var homeP = coastSpot(cam, -568, 0);
+      var homeHalf = 48 * s;
+      var domeScale = Math.max(0.5, s * 0.58);
       var domeHalf = 37 * domeScale;
-      var domeX = homeP.x - homeHalf - domeHalf - 8;
+      var domeX = homeP.x - homeHalf - domeHalf - 14;
       if (domeX - domeHalf > 8) {
         ctx.globalAlpha = 0.85;
         ctx.strokeStyle = INK;
         drawSuperdome(ctx, domeX, ground.y, domeScale);
       }
-      var carScale = Math.max(0.4, s * 0.48);
+      var carScale = Math.max(0.4, s * 0.46);
       var carHalf = 20 * carScale;
-      var carX = (domeX - domeHalf > 8 ? domeX - domeHalf : homeP.x - homeHalf) - carHalf - 8;
+      var carX = (domeX - domeHalf > 8 ? domeX - domeHalf : homeP.x - homeHalf) - carHalf - 12;
       if (carX - carHalf > 8) {
         ctx.globalAlpha = 0.9;
         drawStreetcar(ctx, carX, ground.y, carScale);
       }
-      site(-330, drawStadium, "LSU, Baton Rouge", 72, 62);
-      site(-190, drawMemorial, "", 0, 16);
-      site(190, drawOffice, "", 0, 22);
+      site(-268, drawStadium, "", 196, 150, 0.94);
+      site(528, drawMemorial, "", 0, 92, 0.92);
+      site(210, drawOffice, "", 0, 22);
     }
     ctx.restore();
   }
 
   function drawStadium(ctx, x, y, s) {
+    if (global.Sketch && global.Sketch.stadium) return global.Sketch.stadium(ctx, x, y, s);
     var x0 = x - 78 * s;
     var y0 = y - 48 * s;
     var w = 156 * s;
@@ -1858,6 +1929,7 @@
   }
 
   function drawMemorial(ctx, x, y, s) {
+    if (global.Sketch && global.Sketch.memorial) return global.Sketch.memorial(ctx, x, y, s);
     var x0 = x - 16 * s;
     var y0 = y - 82 * s;
     var w = 32 * s;
@@ -1949,6 +2021,7 @@
   }
 
   function drawHome(ctx, x, y, s) {
+    if (global.Sketch && global.Sketch.home) return global.Sketch.home(ctx, x, y, s);
     var bodyW = 78 * s;
     var bodyH = bodyW / 1.1;
     var roofH = bodyH * 0.36;
@@ -2363,6 +2436,7 @@
   }
 
   function drawDish(ctx, x, y, s) {
+    if (global.Sketch && global.Sketch.dish) return global.Sketch.dish(ctx, x, y, s);
     ctx.save();
     ctx.lineWidth = 1.15;
     ctx.strokeStyle = INK;
@@ -2422,14 +2496,23 @@
     if (bPowEarly > 0.35 && Math.abs(pose.booster.rot || 0) < 22 && engineY > 8 && engineY < 52) {
       drawLiftoffColumn(ctx, cam, pose.booster, bPowEarly, t);
     }
+    drawMountLegs(ctx, cam);
     strokeAll(ctx, model.pad, null, cam, 1);
     strokeAll(ctx, model.tower, null, cam, 1);
+    if (model.cramped) {
+      var dishGround = project({ x: 0, y: 0, z: 0 }, cam).y;
+      ctx.save();
+      ctx.globalAlpha = 0.96;
+      var dishPadLeft = project({ x: -30, y: 0, z: 10 }, cam).x;
+      drawDish(ctx, Math.max(40, dishPadLeft - 22), dishGround, 0.42);
+      ctx.restore();
+    }
     if (!model.cramped) {
       drawAnchoredTower(ctx, model, cam, {
         x: PAD_APART,
         alpha: 0.62,
         chopY: BELL + BOOST - 6.4,
-        open: 0.72
+        open: 0.1
       });
     }
     if (pose.steam > 0.04) {
@@ -2460,6 +2543,7 @@
     var shipA = pose.depart == null ? 1 : pose.depart;
     if (shipA > 0.02) drawBody(ctx, model.ship, pose.ship, cam, shipA);
     drawChopsticks(ctx, cam, model.towerX, pose.sticksY, pose.sticksOpen, 1);
+    drawBoosterFins(ctx, pose.booster, cam, 1);
     drawQD(ctx, cam, model.towerX, pose.qd, pose.ship);
     drawClamps(ctx, cam, pose.clamps);
     ctx.restore();
@@ -2497,6 +2581,7 @@
         booster: bodyPose(CATCH_X, CATCH_Y, 0, BOOST / 2)
       });
     }
+    drawMountLegs(ctx, cam);
     strokeAll(ctx, model.pad, null, cam, 0.85);
     strokeAll(ctx, model.tower2, null, cam, 1);
     var sPow = (ship.plume != null ? ship.plume : ship.thrust) * shipA;
@@ -2504,9 +2589,11 @@
       drawPlume(ctx, cam, ship, -0.25, sPow, t, 90);
       drawCore(ctx, cam, ship, -0.15, 2.05, sPow, 3);
     }
+    drawChopsticks(ctx, cam, -16, pose.sticks2Y, pose.sticks2Open, 1);
+    drawBody(ctx, model.ship, ship, cam, shipA);
+    if (shipA > 0.2) fillSilhouette(ctx, model.ship, ship, cam, shipA, false);
     drawBody(ctx, model.ship, ship, cam, shipA);
     if (ship.plasma > 0.04 && shipA > 0.05) drawPlasma(ctx, ship, cam, ship.plasma * shipA, t);
-    drawChopsticks(ctx, cam, -16, pose.sticks2Y, pose.sticks2Open, 1);
     ctx.restore();
   }
 
@@ -2619,10 +2706,10 @@
       ctx.globalAlpha = alpha;
       ctx.stroke();
     }
-    sideFlap(0.62, 0.7, dia * 0.16, dia * 0.14);
-    sideFlap(0.68, 0.76, dia * 0.2, dia * 0.17);
-    sideFlap(0.02, 0.12, dia * 0.32, dia * 0.26);
-    sideFlap(0.1, 0.22, dia * 0.4, dia * 0.32);
+    sideFlap(0.60, 0.69, dia * 0.22, dia * 0.18);
+    sideFlap(0.67, 0.77, dia * 0.28, dia * 0.22);
+    sideFlap(0.02, 0.13, dia * 0.42, dia * 0.34);
+    sideFlap(0.11, 0.24, dia * 0.52, dia * 0.42);
     ctx.beginPath();
     for (i = steps; i >= 0; i--) {
       var bu = i / steps;
@@ -2700,6 +2787,7 @@
     var small = pix < 170;
     for (i = 0; i < flaps.length; i++) if (flaps[i].far) drawFlapShape(ctx, flaps[i], pose, cam, alpha);
     fillSilhouette(ctx, body, pose, cam, alpha, lod < 2);
+    if (body.kind === "booster") drawBoosterFins(ctx, pose, cam, alpha);
     {
       for (i = 0; i < flaps.length; i++) if (!flaps[i].far) drawFlapShape(ctx, flaps[i], pose, cam, alpha);
     }
@@ -2713,9 +2801,9 @@
         var p = project(xform(d, pose), cam);
         var lit = shade(n, d.y);
         if (d.tile) lit *= 0.42;
-        if (small && (i % 5) !== 0) continue;
-        ctx.globalAlpha = alpha * (small ? 0.35 : 1) * (0.25 + lit * 0.75);
-        ctx.fillRect(p.x, p.y, small ? 1 : (lit > 0.75 ? 1.4 : 1), small ? 1 : (lit > 0.75 ? 1.4 : 1));
+        if (small && (i % 2) !== 0) continue;
+        ctx.globalAlpha = alpha * (small ? 0.82 : 1) * (0.32 + lit * 0.68);
+        ctx.fillRect(p.x, p.y, lit > 0.75 ? 1.45 : 1.15, lit > 0.75 ? 1.45 : 1.15);
       }
     }
     if (lod > 0) {
@@ -2723,10 +2811,10 @@
       for (i = 0; i < body.lines.length; i++) {
         var ln = body.lines[i];
         if (!keepLine(ln, lod)) continue;
-        if (small && ln.kind !== "edge" && ln.kind !== "fin") continue;
+        if (small && ln.kind !== "edge" && ln.kind !== "fin" && ln.kind !== "ring") continue;
         kept.push(ln);
       }
-      strokeAll(ctx, kept, pose, cam, alpha * (small ? 0.5 : 1));
+      strokeAll(ctx, kept, pose, cam, alpha * (small ? 0.88 : 1));
     } else {
       var fins = [];
       for (i = 0; i < body.lines.length; i++) if (body.lines[i].kind === "fin") fins.push(body.lines[i]);
@@ -2780,53 +2868,398 @@
     };
   }
 
+  function drawMountLegs(ctx, cam) {
+    /* Orbital Launch Mount after Orbital Launch Mount 1 (cropped).jpg:
+       a thick paneled drum table on six massive, nearly vertical hexagonal
+       columns, open sky between the legs, BQD hood on the tower side. */
+    var tableBot = DECK - 2.55;
+    var tableTop = DECK + 2.15;
+    var legs = [];
+    var i;
+    ctx.save();
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = INK;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    function world(la, radius, y, tangent) {
+      var tx = -Math.sin(la);
+      var tz = Math.cos(la);
+      return {
+        x: Math.cos(la) * radius + tx * tangent,
+        y: y,
+        z: Math.sin(la) * radius + tz * tangent
+      };
+    }
+
+    function mountPt(la, radius, y, tangent) {
+      return project(world(la, radius, y, tangent), cam);
+    }
+
+    function face(pts, wash, edge, width) {
+      ctx.fillStyle = INK;
+      ctx.globalAlpha = wash;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (var n = 1; n < pts.length; n++) ctx.lineTo(pts[n].x, pts[n].y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = edge;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+
+    function sprayFace(pts, rng, density, alpha) {
+      var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, n;
+      for (n = 0; n < pts.length; n++) {
+        if (pts[n].x < minX) minX = pts[n].x;
+        if (pts[n].y < minY) minY = pts[n].y;
+        if (pts[n].x > maxX) maxX = pts[n].x;
+        if (pts[n].y > maxY) maxY = pts[n].y;
+      }
+      var target = Math.max(10, (maxX - minX) * (maxY - minY) * density);
+      var made = 0, guard = 0;
+      ctx.fillStyle = INK;
+      while (made < target && guard < target * 12) {
+        guard++;
+        var x = minX + rng() * (maxX - minX);
+        var y = minY + rng() * (maxY - minY);
+        var c = false, i0, j0;
+        for (i0 = 0, j0 = pts.length - 1; i0 < pts.length; j0 = i0++) {
+          var yi = pts[i0].y, yj = pts[j0].y;
+          if ((yi > y) !== (yj > y) && x < ((pts[j0].x - pts[i0].x) * (y - yi)) / (yj - yi) + pts[i0].x) c = !c;
+        }
+        if (!c) continue;
+        ctx.globalAlpha = alpha * (0.55 + rng() * 0.45);
+        ctx.fillRect(x, y, 1.15, 1.15);
+        made++;
+      }
+    }
+
+    function ring(y, radius, alpha, width) {
+      ctx.strokeStyle = INK;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (var k = 0; k <= 56; k++) {
+        var p = project({
+          x: Math.cos((k / 56) * Math.PI * 2) * radius,
+          y: y,
+          z: Math.sin((k / 56) * Math.PI * 2) * radius
+        }, cam);
+        if (k === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    }
+
+    function boxFace(corners, wash, edge, width) {
+      face(corners.map(function (p) { return project(p, cam); }), wash, edge, width);
+    }
+
+    var yaw = cam.yaw == null ? YAW : cam.yaw;
+    var offset = 0.22;
+    for (i = 0; i < 6; i++) {
+      var la = (i / 6) * Math.PI * 2 + offset;
+      var mid = project({
+        x: Math.cos(la) * 12.4,
+        y: tableBot * 0.5,
+        z: Math.sin(la) * 12.4
+      }, cam);
+      legs.push({
+        la: la,
+        depth: mid.y,
+        front: Math.sin(la - yaw),
+        side: Math.cos(la - yaw)
+      });
+    }
+    legs.sort(function (a, b) { return a.depth - b.depth; });
+
+    var skyFoot = [];
+    var skyTop = [];
+    for (i = 0; i <= 40; i++) {
+      var sa = (i / 40) * Math.PI * 2;
+      skyFoot.push(project({ x: Math.cos(sa) * 12.4, y: 0.04, z: Math.sin(sa) * 12.4 }, cam));
+      skyTop.unshift(project({ x: Math.cos(sa) * 10.6, y: tableBot - 0.08, z: Math.sin(sa) * 10.6 }, cam));
+    }
+    ctx.fillStyle = SKY;
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.moveTo(skyFoot[0].x, skyFoot[0].y);
+    for (i = 1; i < skyFoot.length; i++) ctx.lineTo(skyFoot[i].x, skyFoot[i].y);
+    for (i = 0; i < skyTop.length; i++) ctx.lineTo(skyTop[i].x, skyTop[i].y);
+    ctx.closePath();
+    ctx.fill();
+
+    var rng = mulberry32(0x01a7);
+    var topR = 11.35;
+    var footR = 15.85;
+    var topHalf = 3.45;
+    var botHalf = 3.95;
+    var ordered = legs.slice().sort(function (a, b) { return a.la - b.la; });
+    function punchGaps() {
+      ctx.fillStyle = SKY;
+      ctx.globalAlpha = 1;
+      var g;
+      for (g = 0; g < 6; g++) {
+        var a0 = ordered[g].la;
+        var a1 = ordered[(g + 1) % 6].la;
+        if (a1 < a0) a1 += Math.PI * 2;
+        var gap = [
+          mountPt(a0, topR + 0.15, tableBot - 0.02, topHalf + 0.08),
+          mountPt(a1, topR + 0.15, tableBot - 0.02, -topHalf - 0.08),
+          mountPt(a1, footR - 0.1, 0.08, -botHalf - 0.08),
+          mountPt(a0, footR - 0.1, 0.08, botHalf + 0.08)
+        ];
+        ctx.beginPath();
+        ctx.moveTo(gap[0].x, gap[0].y);
+        ctx.lineTo(gap[1].x, gap[1].y);
+        ctx.lineTo(gap[2].x, gap[2].y);
+        ctx.lineTo(gap[3].x, gap[3].y);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    punchGaps();
+    for (i = 0; i < legs.length; i++) {
+      var leg = legs[i];
+      var near = leg.front > -0.22;
+      var body = [
+        mountPt(leg.la, topR, tableBot + 0.05, -topHalf),
+        mountPt(leg.la, topR, tableBot + 0.05, topHalf),
+        mountPt(leg.la, footR, 0.12, botHalf),
+        mountPt(leg.la, footR, 0.12, -botHalf)
+      ];
+      face(body, near ? 0.7 : 0.28, near ? 1 : 0.5, near ? 2.15 : 1.2);
+      if (near) sprayFace(body, rng, 0.055, 0.62);
+      var leftA = mountPt(leg.la, footR, 0.16, -botHalf);
+      var leftB = mountPt(leg.la, topR, tableBot, -topHalf);
+      var rightA = mountPt(leg.la, footR, 0.16, botHalf);
+      var rightB = mountPt(leg.la, topR, tableBot, topHalf);
+      ctx.strokeStyle = INK;
+      ctx.globalAlpha = near ? 1 : 0.46;
+      ctx.lineWidth = near ? 2.2 : 1.2;
+      ctx.beginPath();
+      ctx.moveTo(leftA.x, leftA.y);
+      ctx.lineTo(leftB.x, leftB.y);
+      ctx.moveTo(rightA.x, rightA.y);
+      ctx.lineTo(rightB.x, rightB.y);
+      ctx.stroke();
+      var seamA = mountPt(leg.la, topR, tableBot - 0.2, 0);
+      var seamB = mountPt(leg.la, footR, 0.55, 0);
+      ctx.globalAlpha = near ? 0.42 : 0.16;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(seamA.x, seamA.y);
+      ctx.lineTo(seamB.x, seamB.y);
+      ctx.stroke();
+      var band;
+      for (band = 1; band <= 4; band++) {
+        var by = 1.4 + band * (tableBot - 2.2) / 5;
+        var br = topR + (footR - topR) * (1 - by / tableBot);
+        var half = topHalf + (botHalf - topHalf) * (1 - by / tableBot);
+        var b0 = mountPt(leg.la, br, by, -half * 0.9);
+        var b1 = mountPt(leg.la, br, by, half * 0.9);
+        ctx.globalAlpha = near ? 0.5 : 0.18;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(b0.x, b0.y);
+        ctx.lineTo(b1.x, b1.y);
+        ctx.stroke();
+      }
+      var pad = [
+        mountPt(leg.la, footR + 1.35, 0.04, -botHalf - 0.55),
+        mountPt(leg.la, footR + 1.35, 0.04, botHalf + 0.55),
+        mountPt(leg.la, footR - 1.85, 0.04, botHalf + 0.35),
+        mountPt(leg.la, footR - 1.85, 0.04, -botHalf - 0.35)
+      ];
+      face(pad, near ? 0.2 : 0.08, near ? 0.86 : 0.32, 1.1);
+    }
+    for (i = 0; i < legs.length; i++) {
+      var edge = legs[i];
+      if (edge.front < -0.05) continue;
+      var eL0 = mountPt(edge.la, footR, 0.16, -botHalf);
+      var eL1 = mountPt(edge.la, topR, tableBot, -topHalf);
+      var eR0 = mountPt(edge.la, footR, 0.16, botHalf);
+      var eR1 = mountPt(edge.la, topR, tableBot, topHalf);
+      var refill = [
+        mountPt(edge.la, topR, tableBot + 0.05, -topHalf),
+        mountPt(edge.la, topR, tableBot + 0.05, topHalf),
+        mountPt(edge.la, footR, 0.12, botHalf),
+        mountPt(edge.la, footR, 0.12, -botHalf)
+      ];
+      face(refill, 0.66, 1, 2.05);
+      ctx.strokeStyle = INK;
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 2.15;
+      ctx.beginPath();
+      ctx.moveTo(eL0.x, eL0.y);
+      ctx.lineTo(eL1.x, eL1.y);
+      ctx.moveTo(eR0.x, eR0.y);
+      ctx.lineTo(eR1.x, eR1.y);
+      ctx.stroke();
+    }
+
+    var drumOuterTop = [];
+    var drumOuterBot = [];
+    var drumInnerTop = [];
+    for (i = 0; i <= 56; i++) {
+      var ang = (i / 56) * Math.PI * 2;
+      drumOuterTop.push(project({ x: Math.cos(ang) * 14.55, y: tableTop, z: Math.sin(ang) * 14.55 }, cam));
+      drumOuterBot.push(project({ x: Math.cos(ang) * 14.25, y: tableBot, z: Math.sin(ang) * 14.25 }, cam));
+      drumInnerTop.unshift(project({ x: Math.cos(ang) * 6.55, y: tableTop, z: Math.sin(ang) * 6.55 }, cam));
+    }
+    ctx.fillStyle = INK;
+    ctx.globalAlpha = 0.38;
+    ctx.beginPath();
+    ctx.moveTo(drumOuterTop[0].x, drumOuterTop[0].y);
+    for (i = 1; i < drumOuterTop.length; i++) ctx.lineTo(drumOuterTop[i].x, drumOuterTop[i].y);
+    for (i = drumOuterBot.length - 1; i >= 0; i--) ctx.lineTo(drumOuterBot[i].x, drumOuterBot[i].y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 0.16;
+    ctx.beginPath();
+    ctx.moveTo(drumOuterTop[0].x, drumOuterTop[0].y);
+    for (i = 1; i < drumOuterTop.length; i++) ctx.lineTo(drumOuterTop[i].x, drumOuterTop[i].y);
+    for (i = 0; i < drumInnerTop.length; i++) ctx.lineTo(drumInnerTop[i].x, drumInnerTop[i].y);
+    ctx.closePath();
+    ctx.fill();
+    ring(tableTop, 14.55, 0.98, 2.55);
+    ring(tableBot, 14.25, 0.96, 2.25);
+    ring((tableTop + tableBot) / 2, 14.4, 0.52, 1.2);
+    ring(tableTop, 6.7, 0.92, 1.5);
+    ring(tableBot, 6.5, 0.84, 1.3);
+    for (i = 0; i < 28; i++) {
+      var ra = (i / 28) * Math.PI * 2 + 0.03;
+      var hi = project({ x: Math.cos(ra) * 14.55, y: tableTop, z: Math.sin(ra) * 14.55 }, cam);
+      var lo = project({ x: Math.cos(ra) * 14.25, y: tableBot, z: Math.sin(ra) * 14.25 }, cam);
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(lo.x, lo.y);
+      ctx.lineTo(hi.x, hi.y);
+      ctx.stroke();
+    }
+    ring(tableTop + 1.35, 14.68, 0.9, 1.4);
+
+    var hood = [
+      { x: -17.4, y: tableBot + 0.15, z: -4.8 },
+      { x: -11.4, y: tableBot + 0.15, z: -4.8 },
+      { x: -11.4, y: tableTop + 3.1, z: -4.8 },
+      { x: -17.4, y: tableTop + 1.7, z: -4.8 }
+    ];
+    var hoodFar = [
+      { x: -17.4, y: tableBot + 0.15, z: 4.8 },
+      { x: -11.4, y: tableBot + 0.15, z: 4.8 },
+      { x: -11.4, y: tableTop + 3.1, z: 4.8 },
+      { x: -17.4, y: tableTop + 1.7, z: 4.8 }
+    ];
+    boxFace(hoodFar, 0.12, 0.46, 1.15);
+    boxFace([
+      { x: -17.4, y: tableTop + 1.7, z: -4.8 },
+      { x: -11.4, y: tableTop + 3.1, z: -4.8 },
+      { x: -11.4, y: tableTop + 3.1, z: 4.8 },
+      { x: -17.4, y: tableTop + 1.7, z: 4.8 }
+    ], 0.24, 0.94, 1.45);
+    boxFace([
+      { x: -17.4, y: tableBot + 0.15, z: -4.8 },
+      { x: -17.4, y: tableTop + 1.7, z: -4.8 },
+      { x: -17.4, y: tableTop + 1.7, z: 4.8 },
+      { x: -17.4, y: tableBot + 0.15, z: 4.8 }
+    ], 0.2, 0.9, 1.35);
+    boxFace(hood, 0.32, 0.98, 1.6);
+    var rib;
+    for (rib = 1; rib <= 4; rib++) {
+      var rz = -4.8 + rib * 1.92;
+      var r0 = project({ x: -17.2, y: tableBot + 0.45, z: rz }, cam);
+      var r1 = project({ x: -11.6, y: tableTop + 2.6, z: rz }, cam);
+      ctx.globalAlpha = 0.58;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(r0.x, r0.y);
+      ctx.lineTo(r1.x, r1.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawChopsticks(ctx, cam, towerX, y, open, alpha) {
-    var pivotX = towerX + 4.25;
-    var z = 1.5;
-    var len = 16;
-    var depth = 2.05;
-    var spread = 0.07 + open * 0.62;
-    function drawArm(ang) {
+    var pivotX = towerX + 4.55;
+    var len = 33.6;
+    var halfH = 6.15;
+    var halfGap = 5.85 + open * 7.4;
+    function armPt(along, up, z) {
+      return { x: pivotX + along, y: y + up, z: z };
+    }
+    function fillArmFace(z0, near) {
+      var pts = [
+        project(armPt(0.15, halfH, z0), cam),
+        project(armPt(len, halfH * 0.7, z0), cam),
+        project(armPt(len, -halfH * 0.7, z0), cam),
+        project(armPt(0.15, -halfH, z0), cam)
+      ];
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      ctx.lineTo(pts[1].x, pts[1].y);
+      ctx.lineTo(pts[2].x, pts[2].y);
+      ctx.lineTo(pts[3].x, pts[3].y);
+      ctx.closePath();
+      ctx.fillStyle = INK;
+      ctx.globalAlpha = alpha * (near ? 0.42 : 0.2);
+      ctx.fill();
+      ctx.restore();
+    }
+    function drawArm(z, near) {
       var lines = [];
-      var half = depth / 2;
-      var top0 = armPoint(pivotX, y, z, ang, 0.3, half);
-      var top1 = armPoint(pivotX, y, z, ang, len, half * 0.62);
-      var bot0 = armPoint(pivotX, y, z, ang, 0.3, -half);
-      var bot1 = armPoint(pivotX, y, z, ang, len, -half * 0.62);
-      line(lines, top0, top1, 0.98, 1.4);
-      line(lines, bot0, bot1, 0.98, 1.4);
-      line(lines, top0, bot0, 0.9, 1.25);
+      var z0 = z - 1.72;
+      var z1 = z + 1.72;
+      var bright = near ? 0.98 : 0.62;
+      var dim = near ? 0.74 : 0.42;
+      fillArmFace(z0, near);
+      line(lines, armPt(0.15, halfH, z0), armPt(len, halfH * 0.7, z0), bright, 3.15);
+      line(lines, armPt(0.15, -halfH, z0), armPt(len, -halfH * 0.7, z0), bright, 3.15);
+      line(lines, armPt(0.15, halfH, z1), armPt(len, halfH * 0.7, z1), dim, 2.05);
+      line(lines, armPt(0.15, -halfH, z1), armPt(len, -halfH * 0.7, z1), dim, 2.05);
+      line(lines, armPt(0.15, halfH, z0), armPt(0.15, -halfH, z0), bright, 1.9);
+      line(lines, armPt(len, halfH * 0.7, z0), armPt(len, -halfH * 0.7, z0), bright, 1.8);
+      line(lines, armPt(0.15, halfH, z0), armPt(0.15, halfH, z1), dim, 1.35);
+      line(lines, armPt(0.15, -halfH, z0), armPt(0.15, -halfH, z1), dim, 1.35);
       var bay;
-      for (bay = 1; bay <= 5; bay++) {
-        var u = bay / 5;
-        var a = armPoint(pivotX, y, z, ang, 0.3 + (len - 0.3) * u, half * mix(1, 0.62, u));
-        var b = armPoint(pivotX, y, z, ang, 0.3 + (len - 0.3) * u, -half * mix(1, 0.62, u));
-        line(lines, a, b, 0.75, 1.15);
-        if (bay < 5) {
-          var u2 = (bay + 1) / 5;
-          var c = armPoint(pivotX, y, z, ang, 0.3 + (len - 0.3) * u2, -half * mix(1, 0.62, u2));
-          line(lines, a, c, 0.45, 1.1);
+      for (bay = 1; bay <= 8; bay++) {
+        var u = bay / 8;
+        var along = 0.15 + (len - 0.15) * u;
+        var h = mix(halfH, halfH * 0.7, u);
+        line(lines, armPt(along, h, z0), armPt(along, -h, z0), dim, 1.2);
+        line(lines, armPt(along, h, z0), armPt(along, h, z1), near ? 0.55 : 0.32, 1.05);
+        if (bay < 8) {
+          var u2 = (bay + 1) / 8;
+          var along2 = 0.15 + (len - 0.15) * u2;
+          var h2 = mix(halfH, halfH * 0.7, u2);
+          line(lines, armPt(along, h, z0), armPt(along2, -h2, z0), near ? 0.62 : 0.36, 1.1);
+          line(lines, armPt(along, -h, z0), armPt(along2, h2, z0), near ? 0.54 : 0.32, 1.05);
         }
       }
-      var shoe = armPoint(pivotX, y, z, ang, len + 0.15, 0);
-      line(lines, top1, shoe, 0.95, 1.45);
-      line(lines, bot1, shoe, 0.95, 1.45);
-      line(lines,
-        armPoint(pivotX, y, z, ang, len - 0.2, 0.85),
-        armPoint(pivotX, y, z, ang, len - 0.2, -0.85),
-        0.9, 1.5);
+      var shoe = z > 0 ? -1.25 : 1.25;
+      line(lines, armPt(len * 0.62, 0.4, z), armPt(len * 0.8, 0.4, z + shoe), bright, 1.55);
+      line(lines, armPt(len * 0.62, -0.4, z), armPt(len * 0.8, -0.4, z + shoe), bright, 1.55);
+      line(lines, armPt(len * 0.8, 0.62, z + shoe), armPt(len * 0.8, -0.62, z + shoe), bright, 1.6);
+      line(lines, armPt(2.4, halfH + 0.35, z), armPt(len * 0.58, halfH * 0.78 + 0.2, z), bright, 2.35);
+      line(lines, armPt(2.8, halfH + 1.55, z * 0.35), armPt(len * 0.5, halfH * 0.82 + 1.15, z * 0.35), dim, 1.7);
       strokeAll(ctx, lines, null, cam, alpha);
     }
-    drawArm(-spread);
-    drawArm(spread);
+    var yaw = cam.yaw == null ? YAW : cam.yaw;
+    var farFirst = Math.sin(yaw) >= 0;
+    drawArm(farFirst ? halfGap : -halfGap, false);
     strokeAll(ctx, [
-      { a: { x: pivotX - 0.4, y: y - 3.1, z: z }, b: { x: pivotX + 0.8, y: y - 3.1, z: z }, alpha: 0.95, w: 1.4 },
-      { a: { x: pivotX + 0.8, y: y - 3.1, z: z }, b: { x: pivotX + 0.8, y: y + 3.1, z: z }, alpha: 0.95, w: 1.4 },
-      { a: { x: pivotX + 0.8, y: y + 3.1, z: z }, b: { x: pivotX - 0.4, y: y + 3.1, z: z }, alpha: 0.95, w: 1.4 },
-      { a: { x: pivotX - 0.4, y: y + 3.1, z: z }, b: { x: pivotX - 0.4, y: y - 3.1, z: z }, alpha: 0.95, w: 1.4 },
-      { a: { x: pivotX - 0.15, y: 12, z: z + 0.4 }, b: { x: pivotX - 0.15, y: 132, z: z + 0.4 }, alpha: 0.7, w: 1.2 },
-      { a: { x: pivotX + 0.55, y: 12, z: z + 0.8 }, b: { x: pivotX + 0.55, y: 132, z: z + 0.8 }, alpha: 0.7, w: 1.2 }
+      { a: { x: pivotX - 1.1, y: y - 3.4, z: -2.2 }, b: { x: pivotX + 1.6, y: y - 3.4, z: -2.2 }, alpha: 0.96, w: 1.6 },
+      { a: { x: pivotX + 1.6, y: y - 3.4, z: -2.2 }, b: { x: pivotX + 1.6, y: y + 3.4, z: 2.2 }, alpha: 0.9, w: 1.4 },
+      { a: { x: pivotX + 1.6, y: y + 3.4, z: 2.2 }, b: { x: pivotX - 1.1, y: y + 3.4, z: 2.2 }, alpha: 0.96, w: 1.6 },
+      { a: { x: pivotX - 1.1, y: y + 3.4, z: 2.2 }, b: { x: pivotX - 1.1, y: y - 3.4, z: -2.2 }, alpha: 0.9, w: 1.4 },
+      { a: { x: pivotX - 0.15, y: 11, z: 1.85 }, b: { x: pivotX - 0.15, y: 136, z: 1.85 }, alpha: 0.7, w: 1.2 },
+      { a: { x: pivotX + 0.85, y: 11, z: 2.35 }, b: { x: pivotX + 0.85, y: 136, z: 2.35 }, alpha: 0.7, w: 1.2 }
     ], null, cam, alpha);
+    drawArm(farFirst ? -halfGap : halfGap, true);
   }
 
   function drawQD(ctx, cam, towerX, retract, shipPose) {
@@ -2852,18 +3285,18 @@
         w: 1.3
       };
     }
-    lines.push(chord(0.7, pivot.z));
-    lines.push(chord(-0.7, pivot.z));
-    lines.push(chord(0, pivot.z + 0.7));
+    lines.push(chord(1.15, pivot.z));
+    lines.push(chord(-1.15, pivot.z));
+    lines.push(chord(0, pivot.z + 1.05));
     var n;
-    for (n = 1; n <= 4; n++) {
-      var u = n / 5;
+    for (n = 1; n <= 5; n++) {
+      var u = n / 6;
       var cx = pivot.x + dx * u;
       var cy = pivot.y + dy * u;
       lines.push({
-        a: { x: cx + px * 0.7 * (1 - u * 0.65), y: cy + py * 0.7 * (1 - u * 0.65), z: pivot.z },
-        b: { x: cx - px * 0.7 * (1 - u * 0.65), y: cy - py * 0.7 * (1 - u * 0.65), z: pivot.z },
-        alpha: 0.7, w: 1.15
+        a: { x: cx + px * 1.15 * (1 - u * 0.65), y: cy + py * 1.15 * (1 - u * 0.65), z: pivot.z },
+        b: { x: cx - px * 1.15 * (1 - u * 0.65), y: cy - py * 1.15 * (1 - u * 0.65), z: pivot.z },
+        alpha: 0.74, w: 1.25
       });
     }
     lines.push({
@@ -2954,15 +3387,6 @@
         }, cam);
         roundStipple(ctx, pk.x, pk.y, 1.55, 0.92 * power);
       }
-      var arm = Math.abs(project({ x: origin.x + R * 0.42, y: dy, z: 0 }, cam).x - center.x);
-      ctx.beginPath();
-      ctx.moveTo(center.x, center.y - arm * 0.85);
-      ctx.lineTo(center.x + arm * 0.55, center.y);
-      ctx.lineTo(center.x, center.y + arm * 0.85);
-      ctx.lineTo(center.x - arm * 0.55, center.y);
-      ctx.closePath();
-      ctx.globalAlpha = 0.62 * power;
-      ctx.stroke();
     }
     function billow(sign) {
       var lobes = [
@@ -2982,19 +3406,6 @@
           var bp = project({ x: sign * along, y: 0.45 + hump, z: (b - 1) * 5 }, cam);
           pts.push({ x: bp.x, y: Math.min(bp.y, ground.y - 1) });
         }
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, ground.y - 1);
-        ctx.lineTo(pts[0].x, pts[0].y);
-        for (n = 1; n < pts.length; n++) {
-          var midX = (pts[n - 1].x + pts[n].x) * 0.5;
-          var lift = 9 + b * 6;
-          ctx.quadraticCurveTo(midX, Math.min(pts[n - 1].y, pts[n].y) - lift, pts[n].x, pts[n].y);
-        }
-        ctx.lineTo(pts[pts.length - 1].x, ground.y - 1);
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.15;
-        ctx.globalAlpha = (0.55 - b * 0.1) * power;
-        ctx.stroke();
       }
       for (i = 0; i < 110; i++) {
         var along = 14 + hash(i + (sign < 0 ? 80 : 20)) * 42;
@@ -3244,11 +3655,11 @@
     ctx.globalAlpha = 0.92;
     ctx.strokeRect(x, y, w, h);
     ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
-    ctx.font = "11px IBM Plex Mono, ui-monospace, monospace";
+    ctx.font = (model.cramped ? "9px" : "11px") + " IBM Plex Mono, ui-monospace, monospace";
     ctx.globalAlpha = 0.9;
-    ctx.fillText("nominal", x + 8, y + 18);
+    ctx.fillText("nominal", x + 7, y + (model.cramped ? 15 : 18));
     ctx.globalAlpha = 0.6;
-    ctx.fillText(">", x + 8, y + 32);
+    ctx.fillText(">", x + 7, y + (model.cramped ? 27 : 32));
     var neckL = x + Math.round(w * 0.38);
     var neckR = x + Math.round(w * 0.62);
     var baseY = y + h + 9;
@@ -3822,8 +4233,8 @@
     }
     ctx.restore();
     var x = panelX + panelW * 0.52;
-    var y = panelY + panelH * 0.46;
-    var L = panelW * 0.7;
+    var y = panelY + panelH * (model.cramped ? 0.62 : 0.46);
+    var L = panelW * (model.cramped ? 0.62 : 0.7);
     var r = L * 0.046;
     var rot = 0;
     function worldPoint(px, py) {
@@ -3835,11 +4246,11 @@
     var tracedJet = global.TRACES && global.TRACES.jet;
     var dome;
     if (tracedJet) {
-      var jw = panelW * 0.88;
+      var jw = panelW * (model.cramped ? 0.78 : 0.88);
       var jh = jw / 3.15;
-      if (jh > panelH * 0.62) { jh = panelH * 0.62; jw = jh * 3.15; }
+      if (jh > panelH * (model.cramped ? 0.46 : 0.62)) { jh = panelH * (model.cramped ? 0.46 : 0.62); jw = jh * 3.15; }
       var jx = panelX + (panelW - jw) * 0.5;
-      var jy = panelY + (panelH - jh) * 0.38;
+      var jy = panelY + (model.cramped ? 36 : (panelH - jh) * 0.38);
       ctx.save();
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.05;
@@ -3952,7 +4363,7 @@
     ctx.restore();
     dome = worldPoint(L * 0.14, -r - 1.2);
     }
-    var sat = { x: panelX + panelW * 0.5, y: panelY + 18 };
+    var sat = { x: panelX + panelW * 0.5, y: panelY + (model.cramped ? 34 : 18) };
     ctx.save();
     ctx.strokeStyle = INK;
     ctx.globalAlpha = 0.9 * fade;
@@ -3972,7 +4383,7 @@
       labelSize = 9;
       ctx.font = labelSize + "px IBM Plex Mono, ui-monospace, monospace";
     }
-    var baseY = panelY + 22 + (lines.length - 1) * (labelSize + 3);
+    var baseY = panelY + (model.cramped ? 16 : 22) + (lines.length - 1) * (labelSize + 3);
     for (li = lines.length - 1; li >= 0; li--) {
       ctx.fillText(lines[li], panelX + 10, baseY - (lines.length - 1 - li) * (labelSize + 3));
     }
@@ -4006,9 +4417,9 @@
       panelH = Math.max(220, Math.min(panelH, model.h - panelY - 210));
     }
     var groundY = panelY + panelH - Math.max(14, panelH * 0.045);
-    var houseTotal = panelH * 0.44;
-    var houseS = houseTotal / (78 / 1.1 * 1.36);
-    var houseW = 78 * houseS;
+    var houseTotal = panelH * (model.cramped ? 0.34 : 0.44);
+    var houseS = houseTotal / 118;
+    var houseW = 118 * houseS;
     var houseX = panelX + panelW * 0.46;
     var carS = houseTotal * 0.34 / 28;
     var carW = 96 * carS;
@@ -4055,12 +4466,12 @@
     ctx.strokeStyle = INK;
     ctx.fillStyle = INK;
     ctx.fillStyle = INK;
-    ctx.fillText("Home, New Orleans", panelX + 12, panelY + 22);
-    var sat = { x: panelX + panelW * 0.62, y: panelY + 34 };
+    ctx.fillText("Home, New Orleans", panelX + 12, panelY + 16);
+    var sat = { x: panelX + panelW * 0.62, y: panelY + 28 };
     ctx.strokeRect(sat.x - 6, sat.y - 3, 12, 5);
     ctx.strokeRect(sat.x - 14, sat.y - 1, 7, 3);
     ctx.strokeRect(sat.x + 7, sat.y - 1, 7, 3);
-    var dish = { x: dishX, y: groundY - 16 * dishS };
+    var dish = { x: dishX, y: groundY - 18 * dishS };
     ctx.restore();
     beamPackets(ctx, sat.x, sat.y + 4, dish.x, dish.y, t, 0.22, fade, true, {
       l: panelX + 8,
@@ -4125,6 +4536,6 @@
     active: active,
     frames: frames,
     FACTS: FACTS,
-    DURATION: T_END
+    DURATION: SHOW
   };
 })(window);

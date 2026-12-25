@@ -219,11 +219,13 @@ html.panel-open .callouts [data-side="right"] {
 
 .whisper {
     position: absolute;
-    right: 22px;
-    bottom: 20px;
-    width: 300px;
+    left: 28px;
+    top: 92px;
+    right: auto;
+    bottom: auto;
+    width: 240px;
     z-index: 5;
-    text-align: right;
+    text-align: left;
     color: rgba(243, 239, 230, 0.92);
 }
 
@@ -238,14 +240,14 @@ html.panel-open .callouts [data-side="right"] {
 .arrow {
     width: 78px;
     height: 42px;
-    display: block;
+    display: none;
     margin: 2px 8px 4px auto;
     color: rgba(243, 239, 230, 0.7);
 }
 
 .pill-row {
     display: flex;
-    justify-content: flex-end;
+    justify-content: flex-start;
     flex-wrap: wrap;
     gap: 8px;
 }
@@ -451,7 +453,7 @@ html:not(.scene) .dossier section {
 
 .dossier p { margin: 0 0 14px; }
 
-.portrait {
+img.portrait {
     width: 148px;
     height: 148px;
     object-fit: cover;
@@ -896,6 +898,24 @@ html:not(.scene) .colophon { padding: 36px 8px 12px; }
     font-size: 12.5px;
     line-height: 1.55;
     white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+.term-screen a {
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.term-screen a .url-keep {
+    white-space: nowrap;
+}
+
+.turnstile-local {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
 }
 
 .term-screen div + div { margin-top: 8px; }
@@ -929,6 +949,12 @@ html.cramped .term {
     z-index: 9;
 }
 
+html.cramped .term-screen {
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 12px 14px 6px;
+}
+
 html.cramped #term-in { font-size: 16px; }
 
 /* ---------- motion & small screens ---------- */
@@ -952,15 +978,15 @@ html.cramped .callouts {
     right: 0;
     bottom: 0;
     top: auto;
-    height: 124px;
+    height: 148px;
     z-index: 6;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     align-content: center;
-    gap: 0 12px;
-    padding: 4px 10px 8px;
-    overflow: hidden;
+    gap: 4px 14px;
+    padding: 10px 12px 12px;
+    overflow: visible;
     background: linear-gradient(transparent, rgba(12, 11, 14, 0.88) 28%);
 }
 
@@ -977,6 +1003,7 @@ html.mission.cramped .callouts a {
 
 html.scene.ready.mission.cramped .callouts,
 html.mission.cramped .callouts,
+html.mission .callouts,
 html.mission .whisper,
 html.mission .legal {
     opacity: 0 !important;
@@ -984,7 +1011,14 @@ html.mission .legal {
     pointer-events: none;
 }
 
-#skip-mission {
+html:not(.scene) #skip-mission,
+html:not(.scene) #replay-mission,
+html:not(.scene) #mission-caption {
+    display: none !important;
+}
+
+#skip-mission,
+#replay-mission {
     position: fixed;
     top: 18px;
     left: 50%;
@@ -993,7 +1027,8 @@ html.mission .legal {
     background: #121016;
 }
 
-html.cramped #skip-mission {
+html.cramped #skip-mission,
+html.cramped #replay-mission {
     top: 48px;
     left: 12px;
     transform: none;
@@ -1083,12 +1118,40 @@ html.cramped .legal { display: none; }
         width: auto;
     }
     .brand-sub { display: none; }
-    .whisper { width: 180px; right: 12px; bottom: 36px; }
+    .whisper { width: 180px; left: auto; right: 12px; top: auto; bottom: 36px; }
     .whisper p { font-size: 20px; }
     .coursework-grid, .skills-categories, .index-list li { grid-template-columns: 1fr; }
     .index-list span { display: block; }
     .top { left: 12px; right: 12px; }
     .legal { font-size: 10px; }
+    html:not(.scene) .dossier {
+        width: min(760px, calc(100% - 20px));
+        margin: 16px auto 40px;
+    }
+    .doc-head h1 {
+        font-size: 1.85rem;
+        line-height: 1.05;
+    }
+    .lede {
+        font-size: 0.88rem;
+        line-height: 1.4;
+    }
+    .crumbs {
+        gap: 14px 20px;
+        padding: 16px 18px 20px;
+    }
+    .crumbs a {
+        font-size: 13.5px;
+        padding: 7px 0;
+        line-height: 1.45;
+    }
+    .sheet-bar { padding: 12px 14px 0; }
+    .dossier {
+        scrollbar-gutter: stable;
+        scrollbar-width: auto;
+    }
+    html:not(.scene) .dossier { padding-right: 16px; }
+    html:not(.scene) body { padding-right: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
