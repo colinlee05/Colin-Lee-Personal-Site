@@ -56,7 +56,7 @@
 
                 <div class="intro-layout">
                     <figure class="portrait">
-                        <img src="assets/colin-plate.jpg" alt="Colin Lee in Baton Rouge" width="640" height="1102" fetchpriority="high">
+                        <img src="assets/colin-oaks-suit.webp" alt="Colin Lee in a navy suit and red tie under LSU live oak trees in Baton Rouge" width="1067" height="1600" fetchpriority="high">
                         <figcaption>Baton Rouge, Louisiana</figcaption>
                     </figure>
                     <div class="intro-copy">
@@ -65,9 +65,9 @@
                         <p class="bio">I’m a senior at LSU studying Information Systems and Analytics, with a Cyber Risk concentration and a Computer Science minor. I enjoy building useful websites for people in Louisiana, and I spend a lot of my free time following aviation, spaceflight, and new ways of getting around.</p>
                         <ul class="direct-links">
                             <li><a class="button button-primary" href="resume.pdf" target="_blank" rel="noopener noreferrer">Résumé PDF</a></li>
-                            <li><a class="button" href="https://github.com/colinlee05" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-                            <li><a class="button" href="https://www.linkedin.com/in/colinlee05" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-                            <li><a class="button" href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">Credly</a></li>
+                            <li><a class="button ext" href="https://github.com/colinlee05" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                            <li><a class="button ext" href="https://www.linkedin.com/in/colinlee05" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                            <li><a class="button ext" href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">Credly</a></li>
                         </ul>
                     </div>
                 </div>
@@ -102,7 +102,7 @@
                         <div class="browser-bar">
                             <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                             <p class="browser-url" id="stage-url">vexel.wtf</p>
-                            <a class="visit" id="stage-visit" href="https://vexel.wtf" target="_blank" rel="noopener noreferrer">Visit site</a>
+                            <a class="visit ext" id="stage-visit" href="https://vexel.wtf" target="_blank" rel="noopener noreferrer">Visit site</a>
                         </div>
                         <div class="browser-view">
                             <article class="plate shot is-active" data-plate="0" aria-label="Vexel live site screenshot">
@@ -155,6 +155,57 @@
 
                     <article class="interest-card">
                         <figure class="interest-photo">
+                            <div class="interest-stage">
+                                <img data-fit="cover" data-pos="zipline" src="assets/flight-deck/zipline-drone.webp" alt="Zipline delivery drone flying overhead against a clear blue sky in Dallas" width="1200" height="1600" loading="eager" decoding="async">
+                            </div>
+                        </figure>
+                        <div class="interest-note">
+                            <h3>Zipline Drone Delivery</h3>
+                            <p>I tried Zipline’s autonomous drone delivery in Dallas and watched a package come down from the sky.</p>
+                            <p class="photo-credit">Photo by Colin Lee</p>
+                        </div>
+                    </article>
+
+                    <article class="interest-card">
+                        <figure class="interest-photo">
+                            <div class="interest-stage" data-interest-stage>
+                                <img class="interest-view is-active" data-fit="contain" src="assets/flight-deck/starship-fullstack.webp" alt="Full-stack Starship, Booster 7 and Ship 24, on the Starbase orbital launch mount" width="897" height="1600" loading="eager" decoding="async">
+                                <img class="interest-view" data-fit="cover" src="assets/flight-deck/starlink.webp" alt="Falcon 9 launching Starlink 10-49 at night" width="1200" height="801" loading="eager" decoding="async">
+                                <img class="interest-view" data-fit="cover" data-pos="glenn" src="assets/flight-deck/new-glenn.webp" alt="Blue Origin New Glenn on the pad at sunset with exhaust and a flare stack nearby" width="1600" height="1065" loading="eager" decoding="async">
+                            </div>
+                            <div class="interest-views" role="group" aria-label="Rocket photo views">
+                                <button type="button" class="interest-view-btn is-active" data-view="0" aria-pressed="true">Starship</button>
+                                <button type="button" class="interest-view-btn" data-view="1" aria-pressed="false">Falcon 9</button>
+                                <button type="button" class="interest-view-btn" data-view="2" aria-pressed="false">New Glenn</button>
+                            </div>
+                            <div hidden data-interest-credits>
+                                <span data-credit="0">Photo by <a class="ext" href="https://commons.wikimedia.org/wiki/File:Full_Stack_starship.jpg" target="_blank" rel="noopener noreferrer">Jenny Hautmann / Supercluster</a>, <a class="ext" href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></span>
+                                <span data-credit="1">Photo by Noah Bachman / U.S. Space Force, Public Domain</span>
+                                <span data-credit="2">Photo by <a class="ext" href="https://commons.wikimedia.org/wiki/File:New_Glenn_-_BlueBird_7_Launch_(9628275).jpg" target="_blank" rel="noopener noreferrer">Gwendolyn Kurzen / U.S. Space Force</a>, Public Domain</span>
+                            </div>
+                        </figure>
+                        <div class="interest-note">
+                            <h3>Rockets</h3>
+                            <p>I follow reusable orbital rockets, from SpaceX’s Starship and Falcon 9 to Blue Origin’s New Glenn.</p>
+                            <p class="photo-credit" data-interest-credit>Photo by <a class="ext" href="https://commons.wikimedia.org/wiki/File:Full_Stack_starship.jpg" target="_blank" rel="noopener noreferrer">Jenny Hautmann / Supercluster</a>, <a class="ext" href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p>
+                        </div>
+                    </article>
+
+                    <article class="interest-card">
+                        <figure class="interest-photo">
+                            <div class="interest-stage">
+                                <img data-fit="contain" src="assets/flight-deck/starlink-dish.webp" alt="Pole-mounted Starlink dish and terminal in a grassy field" width="1228" height="1600" loading="eager" decoding="async">
+                            </div>
+                        </figure>
+                        <div class="interest-note">
+                            <h3>Starlink</h3>
+                            <p>I own and use Starlink myself, and I follow how satellite internet actually works.</p>
+                            <p class="photo-credit">Photo by <a class="ext" href="https://commons.wikimedia.org/wiki/File:Starlink_pole_mounted_antenna.webp" target="_blank" rel="noopener noreferrer">Wikideas1</a>, CC0</p>
+                        </div>
+                    </article>
+
+                    <article class="interest-card">
+                        <figure class="interest-photo">
                             <div class="interest-stage" data-interest-stage>
                                 <img class="interest-view is-active" data-fit="cover" src="assets/flight-deck/aviation-boarding.webp" alt="Young Colin Lee boarding a Southwest 737 via airstairs on the tarmac" width="1600" height="1200" loading="eager" decoding="async">
                                 <img class="interest-view" data-fit="cover" src="assets/flight-deck/aviation-window.webp" alt="Young Colin Lee at an airport window watching a Southwest 737" width="1600" height="1200" loading="eager" decoding="async">
@@ -172,28 +223,24 @@
                     </article>
 
                     <article class="interest-card">
-                        <figure class="interest-photo interest-photo-contain">
-                            <div class="interest-stage">
-                                <img src="assets/flight-deck/starship-fullstack.webp" alt="Full-stack Starship, Booster 7 and Ship 24, on the Starbase orbital launch mount" width="897" height="1600" loading="eager" decoding="async">
-                            </div>
-                        </figure>
-                        <div class="interest-note">
-                            <h3>SpaceX Starship</h3>
-                            <p>I follow Starship’s development closely and hope to catch a launch in person soon.</p>
-                            <p class="photo-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Full_Stack_starship.jpg" target="_blank" rel="noopener noreferrer">Jenny Hautmann / Supercluster</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)</p>
-                        </div>
-                    </article>
-
-                    <article class="interest-card">
                         <figure class="interest-photo">
-                            <div class="interest-stage">
-                                <img src="assets/flight-deck/starlink.webp" alt="Falcon 9 launching Starlink 10-49 at night" width="1200" height="801" loading="eager" decoding="async">
+                            <div class="interest-stage" data-interest-stage>
+                                <img class="interest-view is-active" data-fit="cover" data-pos="ireland" src="assets/flight-deck/ireland-causeway.webp" alt="Colin Lee with his cousins at Giant’s Causeway in Northern Ireland" width="1600" height="1200" loading="eager" decoding="async">
+                                <img class="interest-view" data-fit="contain" src="assets/flight-deck/flatiron-team.webp" alt="Colin Lee with his work team at Flatiron" width="1091" height="1600" loading="eager" decoding="async">
+                                <img class="interest-view" data-fit="contain" src="assets/flight-deck/creel-house.webp" alt="Colin Lee pointing at the Stranger Things Creel House" width="1200" height="1600" loading="eager" decoding="async">
+                                <img class="interest-view" data-fit="contain" src="assets/flight-deck/cats.webp" alt="Colin Lee’s two cats sitting on wall shelves at home" width="1200" height="1600" loading="eager" decoding="async">
+                            </div>
+                            <div class="interest-views" role="group" aria-label="Life and travel photo views">
+                                <button type="button" class="interest-view-btn is-active" data-view="0" aria-pressed="true" data-caption="Visiting Giant’s Causeway in Northern Ireland with my cousins.">Ireland</button>
+                                <button type="button" class="interest-view-btn" data-view="1" aria-pressed="false" data-caption="With my coworkers at Flatiron.">Flatiron</button>
+                                <button type="button" class="interest-view-btn" data-view="2" aria-pressed="false" data-caption="Visiting the Stranger Things Creel House.">Creel House</button>
+                                <button type="button" class="interest-view-btn" data-view="3" aria-pressed="false" data-caption="My two cats at home.">Cats</button>
                             </div>
                         </figure>
                         <div class="interest-note">
-                            <h3>Starlink</h3>
-                            <p>I’m fascinated by satellite internet bringing fast connectivity to planes and remote places.</p>
-                            <p class="photo-credit">Photo: Noah Bachman / U.S. Space Force (Public Domain)</p>
+                            <h3>Life &amp; Travel</h3>
+                            <p data-interest-caption>Visiting Giant’s Causeway in Northern Ireland with my cousins.</p>
+                            <p class="photo-credit">Photos by Colin Lee</p>
                         </div>
                     </article>
                 </div>
@@ -219,19 +266,19 @@
                         <h3>Certifications</h3>
                         <ul class="background-list">
                             <li>
-                                <a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">CompTIA Network+</a>
+                                <a class="ext" href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">CompTIA Network+</a>
                                 <span>December 2026</span>
                             </li>
                             <li>
-                                <a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">Certified AI-Empowered SAFe Scrum Master</a>
+                                <a class="ext" href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">Certified AI-Empowered SAFe Scrum Master</a>
                                 <span>November 2026</span>
                             </li>
                             <li>
-                                <a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">AWS Certified Cloud Practitioner</a>
+                                <a class="ext" href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">AWS Certified Cloud Practitioner</a>
                                 <span>November 2026</span>
                             </li>
                             <li>
-                                <a href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">Gemini for University Students</a>
+                                <a class="ext" href="https://www.credly.com/users/colinlee" target="_blank" rel="noopener noreferrer">Gemini for University Students</a>
                                 <span>Google · 2026</span>
                             </li>
                             <li>
@@ -292,11 +339,11 @@
                         <h3>Find me elsewhere</h3>
                         <p>I’m happy to talk about school, projects, or anything on this site.</p>
                         <ul class="direct-links stacked">
-                            <li><a href="https://socials.colinlee.me" target="_blank" rel="noopener noreferrer">Socials</a></li>
-                            <li><a href="https://twitter.com/colinlee05" target="_blank" rel="noopener noreferrer">X · @colinlee05</a></li>
-                            <li><a href="https://instagram.com/colinlee.05" target="_blank" rel="noopener noreferrer">Instagram · @colinlee.05</a></li>
-                            <li><a href="https://www.linkedin.com/in/colinlee05" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-                            <li><a href="https://github.com/colinlee05" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                            <li><a class="ext" href="https://socials.colinlee.me" target="_blank" rel="noopener noreferrer">Socials</a></li>
+                            <li><a class="ext" href="https://twitter.com/colinlee05" target="_blank" rel="noopener noreferrer">X · @colinlee05</a></li>
+                            <li><a class="ext" href="https://instagram.com/colinlee.05" target="_blank" rel="noopener noreferrer">Instagram · @colinlee.05</a></li>
+                            <li><a class="ext" href="https://www.linkedin.com/in/colinlee05" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                            <li><a class="ext" href="https://github.com/colinlee05" target="_blank" rel="noopener noreferrer">GitHub</a></li>
                         </ul>
                     </aside>
                 </div>
@@ -305,15 +352,15 @@
             <footer class="colophon">
                 <p>© 2025–2026 Colin Lee</p>
                 <p>
-                    <a href="https://socials.colinlee.me" target="_blank" rel="noopener noreferrer">Socials</a>
+                    <a class="ext" href="https://socials.colinlee.me" target="_blank" rel="noopener noreferrer">Socials</a>
                     ·
-                    <a href="https://twitter.com/colinlee05" target="_blank" rel="noopener noreferrer">X @colinlee05</a>
+                    <a class="ext" href="https://twitter.com/colinlee05" target="_blank" rel="noopener noreferrer">X @colinlee05</a>
                     ·
-                    <a href="https://instagram.com/colinlee.05" target="_blank" rel="noopener noreferrer">Instagram @colinlee.05</a>
+                    <a class="ext" href="https://instagram.com/colinlee.05" target="_blank" rel="noopener noreferrer">Instagram @colinlee.05</a>
                     ·
-                    <a href="https://www.linkedin.com/in/colinlee05" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                    <a class="ext" href="https://www.linkedin.com/in/colinlee05" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                     ·
-                    <a href="https://github.com/colinlee05" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a class="ext" href="https://github.com/colinlee05" target="_blank" rel="noopener noreferrer">GitHub</a>
                 </p>
             </footer>
         </main>

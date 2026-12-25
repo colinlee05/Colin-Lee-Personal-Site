@@ -214,6 +214,10 @@
     const buttons = Array.prototype.slice.call(card.querySelectorAll(".interest-view-btn"));
     if (!views.length || !buttons.length) return;
 
+    const caption = card.querySelector("[data-interest-caption]");
+    const credit = card.querySelector("[data-interest-credit]");
+    const creditBank = card.querySelector("[data-interest-credits]");
+
     function showView(index) {
       views.forEach(function (view, i) {
         const on = i === index;
@@ -225,6 +229,14 @@
         button.classList.toggle("is-active", on);
         button.setAttribute("aria-pressed", on ? "true" : "false");
       });
+      const activeButton = buttons[index];
+      if (caption && activeButton && activeButton.getAttribute("data-caption")) {
+        caption.textContent = activeButton.getAttribute("data-caption");
+      }
+      if (credit && creditBank) {
+        const nextCredit = creditBank.querySelector('[data-credit="' + index + '"]');
+        if (nextCredit) credit.innerHTML = nextCredit.innerHTML;
+      }
     }
 
     buttons.forEach(function (button) {
